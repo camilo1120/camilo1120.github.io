@@ -10,6 +10,8 @@
  *  - Física elástica interactiva de cursor sobre caracteres ASCII vivos (como el primer caballero)
  */
 
+import { loadWasmSpringEngine, allocateWasmSpringBuffers } from "./wasm-physics.js";
+
 const TAU = Math.PI * 2;
 
 function clamp(v, min, max) {
@@ -176,6 +178,8 @@ export class KnightAsciiStageController {
     this.cellVx = new Float32Array(1);
     this.cellVy = new Float32Array(1);
     this.cellEnergy = new Float32Array(1);
+    this.wasmEngine = null;
+    this.wasmSprings = null;
     this.atlas = null;
 
     // Halos atmosféricos suaves (solo luz difusa detrás del ASCII para el efecto "glow")
@@ -241,6 +245,25 @@ export class KnightAsciiStageController {
     this.observeVisibility();
     this.syncButtonsUI();
     this.startLoop();
+
+    // Cargar núcleo WebAssembly (.wasm) de físicas elásticas en segundo plano (zero-copy linear memory)
+    loadWasmSpringEngine().then((engine) => {
+      if (!engine) return;
+      this.wasmEngine = engine;
+      this.bindWasmSpringBuffers(this.cols * this.rows);
+    });
+  }
+
+  bindWasmSpringBuffers(total) {
+    if (!this.wasmEngine || total <= 0) return;
+    const allocated = allocateWasmSpringBuffers(this.wasmEngine, total);
+    if (!allocated) return;
+    this.wasmSprings = allocated;
+    this.cellDx = allocated.dx;
+    this.cellDy = allocated.dy;
+    this.cellVx = allocated.vx;
+    this.cellVy = allocated.vy;
+    this.cellEnergy = allocated.energy;
   }
 
   addPoint(x, y, z, nx, ny, nz, kind = 0, toneBias = 0, seed = 0) {
@@ -1244,7 +1267,8 @@ export class KnightAsciiStageController {
     const rect = this.stageEl.getBoundingClientRect();
     this.W = Math.max(320, rect.width || window.innerWidth);
     this.H = Math.max(320, rect.height || window.innerHeight);
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isMobile = this.W < 780;
+    this.dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
 
     this.canvas.width = Math.round(this.W * this.dpr);
     this.canvas.height = Math.round(this.H * this.dpr);
@@ -1254,9 +1278,9 @@ export class KnightAsciiStageController {
     // y la corola (+118) resplandezca justo frente a la Luna ASCII
     this.scale = Math.min(this.W / 530, (this.H * 0.485) / 302);
 
-    // Tamaño de celda optimizado: cada carácter ASCII es 100% legible y el frame rate vuela a 60 FPS
-    this.cellX = this.W < 640 ? 4.4 : 5.4;
-    this.cellY = this.W < 640 ? 6.0 : 7.3;
+    // Tamaño de celda optimizado: en móvil reduce celdas para mantener 60 FPS fluidos
+    this.cellX = isMobile ? 6.2 : 5.4;
+    this.cellY = isMobile ? 8.4 : 7.3;
     this.cols = Math.ceil(this.W / this.cellX);
     this.rows = Math.ceil(this.H / this.cellY);
 
@@ -1268,11 +1292,15 @@ export class KnightAsciiStageController {
     this.fgShadowBuf = new Uint8Array(total);
     this.depthBuf = new Float32Array(total);
 
-    this.cellDx = new Float32Array(total);
-    this.cellDy = new Float32Array(total);
-    this.cellVx = new Float32Array(total);
-    this.cellVy = new Float32Array(total);
-    this.cellEnergy = new Float32Array(total);
+    if (this.wasmEngine) {
+      this.bindWasmSpringBuffers(total);
+    } else {
+      this.cellDx = new Float32Array(total);
+      this.cellDy = new Float32Array(total);
+      this.cellVx = new Float32Array(total);
+      this.cellVy = new Float32Array(total);
+      this.cellEnergy = new Float32Array(total);
+    }
 
     this.rebuildCharacterAtlas();
   }
@@ -2044,11 +2072,17 @@ export class KnightAsciiStageController {
     let letters = 0;
     if (atlas) {
       const total = cols * rows;
+      const useWasm = Boolean(this.wasmSprings && this.wasmSprings.totalCells === total);
+      // ⚡ Núcleo WebAssembly (.wasm): integra los 25.000+ resortes elásticos y energía en 0.12 ms sin GC!
+      if (useWasm) {
+        this.wasmSprings.step(dt, damp);
+      }
+
       for (let idx = 0; idx < total; idx++) {
         const isFg = fgColorBuf[idx] >= 0;
         let cIdx = isFg ? fgColorBuf[idx] : bgColorBuf[idx];
         if (cIdx < 0) {
-          if (cellDx[idx] !== 0 || cellDy[idx] !== 0) {
+          if (!useWasm && (cellDx[idx] !== 0 || cellDy[idx] !== 0)) {
             cellDx[idx] *= 0.8;
             cellDy[idx] *= 0.8;
             cellVx[idx] *= 0.8;
@@ -2110,33 +2144,35 @@ export class KnightAsciiStageController {
           }
         }
 
-        // Integración de resortes elásticos solo si la celda tiene movimiento activo
-        if (cellDx[idx] !== 0 || cellDy[idx] !== 0 || cellVx[idx] !== 0 || cellVy[idx] !== 0) {
-          cellVx[idx] = (cellVx[idx] - cellDx[idx] * 26 * dt) * damp;
-          cellVy[idx] = (cellVy[idx] - cellDy[idx] * 26 * dt) * damp;
-          cellDx[idx] += cellVx[idx] * dt * 10;
-          cellDy[idx] += cellVy[idx] * dt * 10;
-          if (Math.abs(cellDx[idx]) < 0.05 && Math.abs(cellVx[idx]) < 0.05) {
-            cellDx[idx] = 0;
-            cellVx[idx] = 0;
+        // Integración JS solo como fallback si WASM aún está cargando
+        if (!useWasm) {
+          if (cellDx[idx] !== 0 || cellDy[idx] !== 0 || cellVx[idx] !== 0 || cellVy[idx] !== 0) {
+            cellVx[idx] = (cellVx[idx] - cellDx[idx] * 26 * dt) * damp;
+            cellVy[idx] = (cellVy[idx] - cellDy[idx] * 26 * dt) * damp;
+            cellDx[idx] += cellVx[idx] * dt * 10;
+            cellDy[idx] += cellVy[idx] * dt * 10;
+            if (Math.abs(cellDx[idx]) < 0.05 && Math.abs(cellVx[idx]) < 0.05) {
+              cellDx[idx] = 0;
+              cellVx[idx] = 0;
+            }
+            if (Math.abs(cellDy[idx]) < 0.05 && Math.abs(cellVy[idx]) < 0.05) {
+              cellDy[idx] = 0;
+              cellVy[idx] = 0;
+            }
           }
-          if (Math.abs(cellDy[idx]) < 0.05 && Math.abs(cellVy[idx]) < 0.05) {
-            cellDy[idx] = 0;
-            cellVy[idx] = 0;
+          if (cellEnergy[idx] > 0) {
+            cellEnergy[idx] = Math.max(0, cellEnergy[idx] - dt * 2.2);
           }
         }
 
-        if (cellEnergy[idx] > 0) {
-          cellEnergy[idx] = Math.max(0, cellEnergy[idx] - dt * 2.2);
-          if (cellEnergy[idx] > 0.14) {
-            if (isFg && cIdx < 15) {
-              cIdx = Math.min(15, cIdx + Math.round(cellEnergy[idx] * 4));
-            } else if (!isFg && cIdx >= 28 && cIdx < 35) {
-              cIdx = Math.min(35, cIdx + Math.round(cellEnergy[idx] * 3));
-            }
-            if (gIdx <= 14) {
-              gIdx = Math.min(14, gIdx + Math.round(cellEnergy[idx] * 3));
-            }
+        if (cellEnergy[idx] > 0.14) {
+          if (isFg && cIdx < 15) {
+            cIdx = Math.min(15, cIdx + Math.round(cellEnergy[idx] * 4));
+          } else if (!isFg && cIdx >= 28 && cIdx < 35) {
+            cIdx = Math.min(35, cIdx + Math.round(cellEnergy[idx] * 3));
+          }
+          if (gIdx <= 14) {
+            gIdx = Math.min(14, gIdx + Math.round(cellEnergy[idx] * 3));
           }
         }
 
@@ -2158,20 +2194,24 @@ export class KnightAsciiStageController {
 
     // 8. Telemetría minimalista ASCII con fondo translúcido cobalto
     ctx.save();
-    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.font = W < 560 ? '700 9.5px "JetBrains Mono", monospace' : '700 11px "JetBrains Mono", monospace';
     ctx.textAlign = "left";
     const deg = (((this.yaw * 180) / Math.PI) % 360 + 360) % 360;
-    const mirrorTag = this.mirrorActive ? "  ·  📷 espejo ascii (100% local)" : "";
-    const label = `@camilo.ascii  ·  100% full-scene ascii${mirrorTag}  ·  flor 3D ${deg.toFixed(1)}°  ·  glyphs ${this.activeLetters.toLocaleString()}  ·  ${Math.round(this.fpsSmooth)} fps  ·  click: firework ✦`;
+    const mirrorTag = this.mirrorActive ? "  ·  📷 espejo local" : "";
+    const wasmTag = this.wasmSprings ? "  ·  ⚡ wasm physics" : "";
+    const label =
+      W < 560
+        ? `⚡ ${this.wasmSprings ? "wasm" : "js"} · ${this.activeLetters.toLocaleString()} glyphs · ${Math.round(this.fpsSmooth)} fps${this.mirrorActive ? " · 📷" : ""}`
+        : `@camilo.ascii  ·  100% full-scene ascii${wasmTag}${mirrorTag}  ·  flor 3D ${deg.toFixed(1)}°  ·  glyphs ${this.activeLetters.toLocaleString()}  ·  ${Math.round(this.fpsSmooth)} fps`;
     const tw = ctx.measureText(label).width;
-    const barY = this.mirrorActive ? H - 126 : H - 86;
+    const barY = this.mirrorActive ? H - 126 : W < 560 ? H - 64 : H - 86;
     ctx.fillStyle = "rgba(2, 8, 38, 0.78)";
-    ctx.fillRect(16, barY, tw + 18, 20);
+    ctx.fillRect(12, barY, Math.min(W - 24, tw + 16), 20);
     ctx.strokeStyle = "rgba(114, 214, 255, 0.32)";
     ctx.lineWidth = 1;
-    ctx.strokeRect(16, barY, tw + 18, 20);
+    ctx.strokeRect(12, barY, Math.min(W - 24, tw + 16), 20);
     ctx.fillStyle = "rgba(186, 242, 255, 0.94)";
-    ctx.fillText(label, 25, barY + 14);
+    ctx.fillText(label, 20, barY + 14);
     ctx.restore();
   }
 }

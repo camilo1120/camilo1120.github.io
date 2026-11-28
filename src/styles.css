@@ -38,13 +38,15 @@ body {
    SCROLLABLE MULTI-STAGE PORTFOLIO CONTAINER (Smooth Fallout Vault Elevator)
    ========================================================================== */
 .portfolio-scroll-container {
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   overflow-y: auto;
   overflow-x: hidden;
   scroll-snap-type: y mandatory;
   scroll-behavior: smooth;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 .portfolio-scroll-container::-webkit-scrollbar {
@@ -53,8 +55,9 @@ body {
 
 .stage-section {
   position: relative;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   scroll-snap-align: start;
   scroll-snap-stop: always;
   overflow: hidden;
@@ -9578,5 +9581,732 @@ html.is-mobile-landscape .camilo-rig-wrap {
 .knight-mirror-btn[hidden] {
   display: none !important;
 }
+
+/* ============================================================================
+   AAA MOBILE PERFORMANCE & RESPONSIVE OVERHAUL (2026)
+   Fixes:
+   1. Zero startup GPU/CPU lag on mobile (disables CPU SVG feGaussianBlur filter
+      #ae-face-glow & heavy backdrop-filters on touch/small devices).
+   2. Zero horizontal overflow / Android zoom-out (100% width, overflow-x: clip).
+   3. Smooth native scroll on mobile (disables scroll-snap-type: y mandatory
+      fighting tall height:auto sections).
+   4. Clean, zero-overlap layouts for ALL 14 stages in BOTH Mobile Portrait
+      (390x844) and Mobile Landscape (844x390), especially Stage 01 & Stage 02.
+   ============================================================================ */
+
+/* GPU Fast-Path: Disable CPU-rasterized SVG feGaussianBlur on mobile/touch */
+@media (max-width: 900px), (pointer: coarse) {
+  .camilo-head-container {
+    filter: none !important;
+    will-change: transform;
+  }
+
+  .camilo-rig-wrap {
+    filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.42)) !important;
+  }
+
+  .petdex-service-card,
+  .stage07-util-pill,
+  .cereal-assembly-toggle {
+    backdrop-filter: none !important;
+  }
+}
+
+/* Compact, non-intrusive rotate icon button on mobile (never blocks CTAs or face) */
+html.is-mobile-device .mobile-experience-bar {
+  left: auto !important;
+  right: 10px !important;
+  bottom: 10px !important;
+  z-index: 9990 !important;
+}
+
+html.is-mobile-device .mobile-landscape-btn {
+  padding: 5px 7px !important;
+  gap: 0 !important;
+  transform: none !important;
+  border-width: 2px !important;
+  border-radius: 10px !important;
+  background: rgba(11, 7, 24, 0.88) !important;
+  box-shadow: 2px 2px 0 #38bdf8, 0 6px 18px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.is-mobile-device .mobile-landscape-btn .mlb-label {
+  display: none !important;
+}
+
+/* Never show intrusive bottom greeter popup blocking Stage 01 CTA */
+.mobile-camilo-greeter {
+  display: none !important;
+}
+
+/* ==========================================================================
+   MOBILE PORTRAIT & TABLET (<= 900px) — ALL 14 STAGES
+   ========================================================================== */
+@media (max-width: 900px) {
+  html,
+  body {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .portfolio-scroll-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scroll-snap-type: none !important;
+  }
+
+  .stage-section {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 100svh !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    scroll-snap-align: none !important;
+    padding-bottom: 36px;
+  }
+
+  /* Hide desktop side rail & fixed bottom docks on phones so nothing blocks reading */
+  .recruiter-quick-nav,
+  .game-side-menu,
+  .petdex-toggle-dock,
+  .pixel-cassette-dock {
+    display: none !important;
+  }
+
+  /* --- STAGE 01: PORTADA CRT (Crisp 1-screen mobile hero, zero clutter) --- */
+  #stage-01-portada.stage-section {
+    height: 100svh !important;
+    min-height: 100svh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding-bottom: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  #stage-01-portada .game-topbar {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: max(10px, env(safe-area-inset-top)) 12px 4px !important;
+    width: 100% !important;
+  }
+
+  #stage-01-portada .game-title-cluster {
+    align-items: center !important;
+    text-align: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 3px !important;
+  }
+
+  #stage-01-portada .game-badge-tag {
+    font-size: 9px !important;
+    padding: 2px 8px !important;
+    transform: skewX(-6deg) !important;
+  }
+
+  #stage-01-portada .game-main-banner {
+    transform: skewX(-6deg) !important;
+    font-size: clamp(20px, 6.2vw, 28px) !important;
+    gap: 4px !important;
+  }
+
+  #stage-01-portada .banner-word {
+    padding: 2px 8px !important;
+    font-size: inherit !important;
+  }
+
+  #stage-01-portada .game-sub-banner {
+    font-size: 9.5px !important;
+    padding: 2px 8px !important;
+    transform: skewX(-5deg) !important;
+    max-width: 96% !important;
+  }
+
+  #stage-01-portada .game-role-ribbon {
+    font-size: 8.5px !important;
+    line-height: 1.3 !important;
+    padding: 3px 8px !important;
+    transform: none !important;
+    white-space: normal !important;
+    text-align: center !important;
+    max-width: 96% !important;
+  }
+
+  /* Compact 2x2 action grid on Stage 01 mobile (hide desktop-only TV TURN-ON) */
+  #stage-01-portada .game-top-controls {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+    max-width: 360px !important;
+  }
+
+  #stage-01-portada #btn-replay-crt {
+    display: none !important;
+  }
+
+  #stage-01-portada .cartoon-game-btn {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 6px 7px !important;
+    font-size: 9.5px !important;
+    gap: 5px !important;
+    transform: none !important;
+    --btn-tilt: 0deg !important;
+    box-shadow: 3px 3px 0 var(--btn-shadow, #38bdf8), 5px 5px 0 #090612 !important;
+  }
+
+  #stage-01-portada .game-key-badge {
+    font-size: 8.5px !important;
+    padding: 1px 4px !important;
+  }
+
+  #stage-01-portada .cover-hero {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 4px 0 !important;
+  }
+
+  #stage-01-portada .camilo-rig-wrap {
+    width: min(64vw, 34svh, 290px) !important;
+    height: auto !important;
+    aspect-ratio: 760 / 720 !important;
+  }
+
+  /* Hide desktop keyboard/mouse prompts on touch phones */
+  #stage-01-portada .game-key-prompts {
+    display: none !important;
+  }
+
+  #stage-01-portada .game-bottombar {
+    padding: 6px 14px max(14px, env(safe-area-inset-bottom)) !important;
+    justify-content: center !important;
+    width: 100% !important;
+  }
+
+  #stage-01-portada .game-start-btn {
+    max-width: calc(100% - 52px) !important;
+    padding: 9px 14px !important;
+    font-size: 11px !important;
+    transform: skewX(-5deg) !important;
+  }
+
+  #stage-01-portada .start-tag {
+    display: none !important;
+  }
+
+  /* --- STAGE 02: PERSONA 5 COMMAND HUB (Zero overlap over face!) --- */
+  #stage-03-persona-hub.persona-hub-stage {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100svh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 12px 10px 44px !important;
+  }
+
+  #stage-03-persona-hub .game-topbar--p5 {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 4px 4px 0 !important;
+  }
+
+  #stage-03-persona-hub .game-title-cluster {
+    align-items: center !important;
+    text-align: center !important;
+  }
+
+  #stage-03-persona-hub .game-top-controls {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+    max-width: 360px !important;
+  }
+
+  #stage-03-persona-hub .game-top-controls .cartoon-game-btn:first-child {
+    grid-column: span 2;
+  }
+
+  #stage-03-persona-hub .cartoon-game-btn {
+    transform: none !important;
+    justify-content: center !important;
+    font-size: 9.5px !important;
+    padding: 6px 8px !important;
+  }
+
+  /* Critical fix: switch from position:absolute inset:0 to normal flow! */
+  #stage-03-persona-hub .p5-stage-center {
+    position: relative !important;
+    inset: auto !important;
+    padding: 4px 0 !important;
+    width: 100% !important;
+    flex: 0 0 auto !important;
+  }
+
+  #stage-03-persona-hub .p5-scene-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    box-shadow: 5px 5px 0 #a855f7, 9px 9px 0 #090612 !important;
+  }
+
+  #stage-03-persona-hub .game-bottombar--p5 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    padding: 6px 2px 10px !important;
+    width: 100% !important;
+  }
+
+  #stage-03-persona-hub .game-bottombar--p5 .game-key-prompts {
+    display: contents !important;
+  }
+
+  #stage-03-persona-hub .game-bottombar--p5 .game-prompt-pill,
+  #stage-03-persona-hub .game-bottombar--p5 .game-start-btn {
+    width: 100% !important;
+    justify-content: center !important;
+    transform: none !important;
+    font-size: 9.5px !important;
+    padding: 7px 6px !important;
+  }
+
+  #stage-03-persona-hub .game-bottombar--p5 .game-start-btn {
+    grid-column: span 2;
+    order: 99;
+    margin-top: 2px;
+  }
+
+  /* --- STAGES 03 & 04: SERVICIOS + ECOSISTEMA IA & EL ARSENAL --- */
+  .petdex-stage-section,
+  .ai-arsenal-stage-section {
+    padding: 24px 14px 48px !important;
+  }
+
+  .stage07-editorial-header {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .stage07-giant-title {
+    font-size: clamp(26px, 8.2vw, 40px) !important;
+  }
+
+  .bento-span-7,
+  .bento-span-6,
+  .bento-span-5,
+  .bento-span-4,
+  .bento-span-12 {
+    grid-column: span 12 !important;
+  }
+
+  .petdex-service-card {
+    padding: 16px 15px !important;
+    min-height: 0 !important;
+  }
+
+  .service-ai-advisory-layout,
+  .camilo-arsenal-layout {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+  }
+
+  .service-ai-advisory-layout .service-card-body,
+  .camilo-arsenal-copy {
+    flex: 1 1 auto !important;
+  }
+
+  .camilo-arsenal-counters {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .arsenal-kpi-box {
+    min-width: 0 !important;
+    padding: 9px 6px !important;
+    transform: none !important;
+  }
+
+  .arsenal-kpi-num {
+    font-size: 22px !important;
+  }
+
+  .arsenal-kpi-label {
+    font-size: 8px !important;
+    white-space: normal !important;
+    line-height: 1.2 !important;
+  }
+
+  .stage07-petdex-strip {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  /* --- STAGE 05: TV VINTAGE CRT REELS --- */
+  .crt-tv-stage {
+    padding: 24px 14px 48px !important;
+  }
+
+  .crt-tv-shell {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+
+  .crt-stage-headline {
+    font-size: clamp(26px, 8vw, 38px) !important;
+  }
+
+  .crt-channel-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .crt-channel-card {
+    transform: none !important;
+    padding: 9px 10px !important;
+  }
+
+  /* --- STAGE 06: PACKAGING 3D + WEBAR --- */
+  .packaging-lab-stage {
+    padding: 24px 14px 48px !important;
+  }
+
+  .stage08-packaging-shell {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+  }
+
+  .stage08-viewer-frame {
+    height: clamp(280px, 44svh, 380px) !important;
+    box-shadow: 8px 8px 0 rgba(244, 63, 94, 0.2), 0 16px 40px rgba(0, 0, 0, 0.72) !important;
+  }
+
+  .stage08-giant-title {
+    font-size: clamp(26px, 8vw, 40px) !important;
+  }
+
+  .stage08-troquel-tabs,
+  .stage08-troquel-tabs--7 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .stage08-troquel-tab--shirt {
+    grid-column: span 2 !important;
+  }
+
+  /* --- STAGE 07: PREMIOS ÉLITE 3D --- */
+  .stage09-gallery-section {
+    padding: 24px 14px 48px !important;
+  }
+
+  /* --- STAGE 08: LO-FI GAMER ROOM 3D (Keep full-screen interactive 3D canvas) --- */
+  #stage-02-lofi-room.lofi-room-viewport {
+    height: 100svh !important;
+    min-height: 100svh !important;
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #stage-02-lofi-room .game-topbar--room {
+    padding: 10px 10px 4px !important;
+    gap: 6px !important;
+  }
+
+  #stage-02-lofi-room .game-top-controls {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+
+  #stage-02-lofi-room .cartoon-game-btn {
+    transform: none !important;
+    font-size: 9px !important;
+    padding: 5px 8px !important;
+  }
+
+  #stage-02-lofi-room .game-bottombar {
+    padding: 6px 10px 14px !important;
+    gap: 6px !important;
+  }
+
+  /* --- STAGE 09: MOON IA --- */
+  #stage-06-moon-ascii.moon-ascii-stage {
+    width: 100% !important;
+    height: 100svh !important;
+    min-height: 100svh !important;
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .moon-electron-titlebar {
+    padding: 6px 10px !important;
+  }
+
+  .moon-workspace-header {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+  }
+
+  /* --- STAGE 10: BOOMBOX ARCADE --- */
+  #stage-boombox-arcade {
+    padding: 24px 14px 48px !important;
+  }
+
+  .boombox-main-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* --- STAGE 11: CUARTO PIXEL GAMER --- */
+  #stage-pokemon-petdex {
+    padding: 24px 14px 48px !important;
+  }
+
+  .pokemon-dialog-box {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* --- STAGE 12: ÉXODO 31 --- */
+  #stage-04-exodo .exodo-topbar {
+    padding: 10px 12px !important;
+  }
+
+  #stage-04-exodo .exodo-editorial-frame {
+    padding: 18px 14px 36px !important;
+  }
+
+  /* --- STAGE 13: FLOR & ESPEJO ASCII 3D (Full-screen interactive canvas) --- */
+  #stage-05-knight-ascii.knight-ascii-stage {
+    width: 100% !important;
+    height: 100svh !important;
+    min-height: 100svh !important;
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #stage-05-knight-ascii .knight-ascii-topbar {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+
+  #stage-05-knight-ascii .knight-ctrl-chip,
+  #stage-05-knight-ascii .knight-action-btn {
+    font-size: 9px !important;
+    padding: 4px 7px !important;
+  }
+
+  #stage-05-knight-ascii .knight-ascii-bottombar {
+    padding: 0 54px 12px 10px !important;
+  }
+
+  #stage-05-knight-ascii .knight-ascii-hint-pill {
+    font-size: 8.5px !important;
+    padding: 5px 8px !important;
+    line-height: 1.3 !important;
+  }
+
+  /* --- STAGE 14: CONTACTO & REDES --- */
+  #stage-11-contact.stage11-contact-section {
+    padding: 28px 14px 64px !important;
+  }
+
+  .stage11-main-stage,
+  .stage11-stickers-board {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* Prevent skewed headings or buttons from ever causing horizontal scroll */
+  .banner-word,
+  .game-main-banner,
+  .game-sub-banner,
+  .game-badge-tag {
+    max-width: 100% !important;
+  }
+}
+
+/* ==========================================================================
+   MOBILE LANDSCAPE (Short Viewports <= 540px height, e.g. 844x390 Phone Rotated)
+   Fixes Stage 01 & Stage 02 (Persona Hub) so ZERO UI ever covers Camilo's face!
+   ========================================================================== */
+@media (max-height: 540px) and (max-width: 980px), (max-height: 540px) and (pointer: coarse) {
+  .portfolio-scroll-container {
+    scroll-snap-type: none !important;
+  }
+
+  .recruiter-quick-nav,
+  .game-side-menu,
+  .petdex-toggle-dock,
+  .pixel-cassette-dock {
+    display: none !important;
+  }
+
+  /* STAGE 01 LANDSCAPE */
+  #stage-01-portada.stage-section {
+    height: 100svh !important;
+    min-height: 100svh !important;
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  #stage-01-portada .game-topbar {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 6px 12px 2px !important;
+    gap: 8px !important;
+  }
+
+  #stage-01-portada .game-title-cluster {
+    align-items: flex-start !important;
+    text-align: left !important;
+    width: auto !important;
+  }
+
+  #stage-01-portada .game-role-ribbon,
+  #stage-01-portada #btn-replay-crt {
+    display: none !important;
+  }
+
+  #stage-01-portada .game-main-banner {
+    font-size: 16px !important;
+  }
+
+  #stage-01-portada .game-top-controls {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: auto !important;
+    max-width: none !important;
+    gap: 5px !important;
+  }
+
+  #stage-01-portada .cartoon-game-btn {
+    width: auto !important;
+    padding: 4px 7px !important;
+    font-size: 9px !important;
+  }
+
+  #stage-01-portada .camilo-rig-wrap {
+    width: min(46svh, 195px) !important;
+    height: auto !important;
+  }
+
+  #stage-01-portada .game-key-prompts {
+    display: none !important;
+  }
+
+  #stage-01-portada .game-bottombar {
+    padding: 4px 12px 8px !important;
+  }
+
+  #stage-01-portada .game-start-btn {
+    padding: 6px 14px !important;
+    font-size: 10px !important;
+  }
+
+  /* STAGE 02 PERSONA HUB LANDSCAPE — ZERO COLLISION OVER FACE! */
+  #stage-03-persona-hub.persona-hub-stage {
+    height: 100svh !important;
+    min-height: 100svh !important;
+    padding: 4px 10px 6px !important;
+    gap: 4px !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  #stage-03-persona-hub .game-topbar--p5 {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 2px 4px !important;
+    gap: 8px !important;
+  }
+
+  #stage-03-persona-hub .game-title-cluster {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
+  #stage-03-persona-hub .game-sub-banner {
+    display: none !important;
+  }
+
+  #stage-03-persona-hub .game-badge-tag {
+    font-size: 8px !important;
+    padding: 2px 6px !important;
+  }
+
+  #stage-03-persona-hub .game-main-banner {
+    font-size: 14px !important;
+  }
+
+  #stage-03-persona-hub .game-top-controls {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: auto !important;
+    max-width: none !important;
+    gap: 5px !important;
+  }
+
+  #stage-03-persona-hub .game-top-controls .cartoon-game-btn {
+    width: auto !important;
+    padding: 4px 7px !important;
+    font-size: 8.5px !important;
+  }
+
+  #stage-03-persona-hub .p5-stage-center {
+    position: relative !important;
+    inset: auto !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  #stage-03-persona-hub .p5-scene-wrap {
+    height: 100% !important;
+    width: auto !important;
+    max-width: 96% !important;
+    max-height: calc(100svh - 46px) !important;
+    box-shadow: 4px 4px 0 #a855f7, 7px 7px 0 #090612 !important;
+  }
+
+  /* In short mobile landscape, all 6 Persona SVG blades on the photo are directly clickable —
+     hiding the duplicate bottom bar leaves Camilo's face 100% unobstructed! */
+  #stage-03-persona-hub .game-bottombar--p5 {
+    display: none !important;
+  }
+}
+
 
 

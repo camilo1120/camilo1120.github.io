@@ -1,22 +1,14 @@
+/**
+ * MULTIVERSE ROOM — AAA Dynamic Stage-Streaming Engine (`src/main.js`)
+ *
+ * Frame 0 boots ONLY Stage 01 (CRT Hero + Web Audio + i18n) — ZERO Three.js,
+ * ZERO WebGL contexts, ZERO off-screen texture/spritesheet downloads on startup.
+ * Stages 02–14 dynamically stream via ES `import()` + `IntersectionObserver`
+ * (450px ahead of viewport) or on-demand when clicked from navigation.
+ */
 import { SoundEngine } from "./modules/sound-engine.js";
 import { CrtHeroController } from "./modules/crt-hero.js";
-import { LofiRoom3DController } from "./modules/lofi-room-3d.js";
-import { PersonaHubController } from "./modules/persona-hub.js";
-import { HermesStageController } from "./modules/hermes-stage.js";
-import { KnightAsciiStageController } from "./modules/knight-ascii-stage.js";
-import { MoonAsciiStageController } from "./modules/moon-ascii-stage.js";
-import { PetdexStageController } from "./modules/petdex-stage.js";
-import {
-  PackagingLab3DController,
-  PACKAGING_TROQUELES,
-} from "./modules/packaging-lab-3d.js";
-import { CrtTvStageController } from "./modules/crt-tv-stage.js";
-import { Stage09GalleryController } from "./modules/stage09-gallery.js";
-import { PixelCassettePlayer } from "./modules/cassette-player.js";
-import { initStage11CamiloWatcher } from "./modules/stage11-camilo-watcher.js";
 import { PortfolioI18nController } from "./modules/i18n.js";
-import { PackagingARController } from "./modules/packaging-ar.js";
-import { initAudit10Upgrades } from "./modules/vibe-lab-modal.js";
 
 const sound = new SoundEngine();
 sound.bindGlobalKeyboard();
@@ -37,52 +29,33 @@ const stageBoomboxEl = document.getElementById("stage-boombox-deck");
 const stagePokemonEl = document.getElementById("stage-pokemon-petdex");
 const stage11ContactEl = document.getElementById("stage-11-contact");
 
-// 2026 Recruiter-Optimized Order of all 14 Stages (Hook -> Hub -> Services -> Dedicated AI & Arsenal Stage -> Commercial Proof [TV Reels + Packaging 3D + Premios 3D] -> Lo-Fi Room 3D -> MOON IA -> Boombox -> Cuarto Pixel Gamer -> Knights -> Contact Stickers)
+// 2026 Recruiter-Optimized Order of all 14 Stages
 const ORDERED_STAGES = [
   stage01El,        // Stage 01: Portada Interactiva + Rol Híbrido + CTAs
   stage03El,        // Stage 02: Persona Command Hub & Stack 100%
   stage07El,        // Stage 03: Servicios Creativos & Social Proof Strip
   stageAiArsenalEl, // Stage 04: Ecosistema IA, Automatizaciones, Mentoría 1:1 & El Arsenal de Camilo
   stage09TvEl,      // Stage 05: TV Retro 90s (Reels IKAR, VFX & D5 Render + Master HD)
-  stage08El,        // Stage 06: Packaging 3D & Camisa Oversized
+  stage08El,        // Stage 06: Packaging 3D & Camisa Oversized + WebAR
   stage10GalleryEl, // Stage 07: Salón 3D de Premios, Gran Prix Plata & Pósters
   stage02El,        // Stage 08: Habitación Lo-Fi Gamer Room 3D
-  stage06El,        // Stage 09: MOON IA (Asistente Conversacional ElevenLabs Kate v4)
-  stageBoomboxEl,   // Stage 10: Grabadora de Casete Retro (Quitar o Cambiar Canción)
+  stage06El,        // Stage 09: MOON IA (Asistente Conversacional)
+  stageBoomboxEl,   // Stage 10: Grabadora de Casete Retro
   stagePokemonEl,   // Stage 11: Cuarto Pixel Gamer Interactivo
   stage04El,        // Stage 12: Éxodo 31:3-5 Caballero Cobalto Halftone
-  stage05El,        // Stage 13: Flor Azul Neón 3D + Espejo ASCII en Vivo
+  stage05El,        // Stage 13: Flor Azul Neón 3D + Espejo ASCII + WASM Physics
   stage11ContactEl, // Stage 14: Contacto Pegatinas Holográficas + Camilo Silbando + CV PDF
 ].filter(Boolean);
 
-// Reordenar físicamente las secciones en el DOM para que el scroll siga exactamente el orden recomendado por los reclutadores 2026
 if (scrollContainer) {
   ORDERED_STAGES.forEach((sec) => {
     scrollContainer.appendChild(sec);
   });
 }
 
-// Global Pixel-Art Dynamic Cassette Music Player (Side A / Side B)
-const cassettePlayer = new PixelCassettePlayer({ soundEngine: sound });
-
-// Stage 09: Retro Phosphor-Green CRT TV — Videos, Reels & Renders 3D
-const crtTvStage = new CrtTvStageController({
-  stageEl: stage09TvEl,
-  soundEngine: sound,
-});
-
-// Stage 10: Showroom 3D de Premios, Diplomas, Pósters & Contacto Holográfico
-const stage09Gallery = new Stage09GalleryController({
-  stageEl: stage10GalleryEl,
-  soundEngine: sound,
-});
-
-// Stage 11: Camilo Sentado Animado (Silbando, Moviendo la Cabeza y Viendo los Links)
-initStage11CamiloWatcher({
-  soundEngine: sound,
-});
-
-// Stage 01: CRT Hero Portada
+// ============================================================================
+// STAGE 01: INSTANT FRAME-0 BOOT (ZERO WEBGL, ZERO HEAVY DEPENDENCIES)
+// ============================================================================
 const stageEl = document.getElementById("hero-stage");
 const vortexCanvas = document.getElementById("vortex-canvas");
 const lastKeyEl = document.getElementById("mech-last-key");
@@ -93,53 +66,72 @@ const hero = new CrtHeroController({
   soundEngine: sound,
 });
 
-// Stage 02: 3D Low-Poly "Fallout Shelter" Lo-Fi Gamer Room
-const lofiCanvas = document.getElementById("lofi-room-canvas");
-const lofiStatusEl = document.getElementById("lofi-mode-status");
+// ============================================================================
+// AAA DYNAMIC STAGE STREAMING REGISTRY (ON-DEMAND CHUNK LOADING)
+// ============================================================================
+const loadedControllers = {
+  personaHub: null,
+  crtTvStage: null,
+  packagingLab: null,
+  packagingTroqueles: null,
+  packagingAR: null,
+  stage09Gallery: null,
+  lofiRoom: null,
+  moonStage: null,
+  cassettePlayer: null,
+  petdexStage: null,
+  hermesStage: null,
+  knightAsciiStage: null,
+  stage11WatcherReady: false,
+  auditUpgrades: null,
+};
 
-const lofiRoom = new LofiRoom3DController({
-  canvas: lofiCanvas,
-  statusLabelEl: lofiStatusEl,
-  soundEngine: sound,
-});
+const pendingLoads = new Map();
 
-// Stage 03: Persona 5 Battle Command Hub & 100% Software Arsenal
-const personaHub = new PersonaHubController({
-  stageEl: stage03El,
-  soundEngine: sound,
-});
+function loadOnce(key, loaderFn) {
+  if (pendingLoads.has(key)) return pendingLoads.get(key);
+  const p = Promise.resolve()
+    .then(loaderFn)
+    .catch((err) => {
+      console.warn(`[StageStream] Deferred load error (${key}):`, err);
+      pendingLoads.delete(key);
+      return null;
+    });
+  pendingLoads.set(key, p);
+  return p;
+}
 
-// Stage 04: Éxodo 31:3-5 // Hermes Purple Medieval Knight Sanctuary
-const hermesCanvas = document.getElementById("hermes-dither-canvas");
-const hermesStage = new HermesStageController({
-  stageEl: stage04El,
-  canvasEl: hermesCanvas,
-  soundEngine: sound,
-});
+const ensurePersonaHub = () =>
+  loadOnce("personaHub", async () => {
+    const { PersonaHubController } = await import("./modules/persona-hub.js");
+    loadedControllers.personaHub = new PersonaHubController({
+      stageEl: stage03El,
+      soundEngine: sound,
+    });
+    return loadedControllers.personaHub;
+  });
 
-// Stage 05: Golden Medieval Knight & Crimson Rose — Interactive Multi-Character ASCII Engine
-const knightAsciiCanvas = document.getElementById("knight-ascii-canvas");
-const knightAsciiStage = new KnightAsciiStageController({
-  stageEl: stage05El,
-  canvasEl: knightAsciiCanvas,
-  soundEngine: sound,
-});
+const ensureAuditUpgrades = () =>
+  loadOnce("auditUpgrades", async () => {
+    const { initAudit10Upgrades } = await import("./modules/vibe-lab-modal.js");
+    loadedControllers.auditUpgrades = initAudit10Upgrades({
+      soundEngine: sound,
+    });
+    window.__auditUpgrades = loadedControllers.auditUpgrades;
+    return loadedControllers.auditUpgrades;
+  });
 
-// Stage 06: MOON — Electron Personal Assistant & Web-Native Camilo Knowledge Engine
-const moonAsciiCanvas = document.getElementById("moon-ascii-canvas");
-const moonStage = new MoonAsciiStageController({
-  stageEl: stage06El,
-  canvasEl: moonAsciiCanvas,
-  soundEngine: sound,
-});
+const ensureCrtTvStage = () =>
+  loadOnce("crtTvStage", async () => {
+    const { CrtTvStageController } = await import("./modules/crt-tv-stage.js");
+    loadedControllers.crtTvStage = new CrtTvStageController({
+      stageEl: stage09TvEl,
+      soundEngine: sound,
+    });
+    return loadedControllers.crtTvStage;
+  });
 
-// Stage 07: PetDex Companions (Spider-Man Detective Noir + Tiny Floating Cartoon Camilo Head) & Servicios Creativos
-const petdexStage = new PetdexStageController({
-  stageEl: stage07El,
-  soundEngine: sound,
-});
-
-// Stage 08: Packaging Lab 3D — Galería interactiva de 6 troqueles reales en 3D
+// Stage 06 Packaging Metadata elements
 const cereal3dHost = document.getElementById("cereal-3d-host");
 const stage08ConceptCodeEl = document.getElementById("stage08-concept-code");
 const stage08CaptionEl = document.getElementById("stage08-viewer-caption");
@@ -155,10 +147,11 @@ const dielineModalGalleryEl = document.getElementById("dieline-modal-gallery");
 const stage08TroquelTabs = Array.from(document.querySelectorAll("[data-troquel-id]"));
 
 function syncStage08Metadata(meta, isAssembled = true) {
-  if (!meta) return;
-  const idx = PACKAGING_TROQUELES.findIndex((p) => p.id === meta.id);
+  const list = loadedControllers.packagingTroqueles;
+  if (!meta || !list) return;
+  const idx = list.findIndex((p) => p.id === meta.id);
   const numStr = String(idx + 1).padStart(2, "0");
-  const totalStr = String(PACKAGING_TROQUELES.length).padStart(2, "0");
+  const totalStr = String(list.length).padStart(2, "0");
 
   if (stage08ConceptCodeEl) stage08ConceptCodeEl.textContent = meta.code;
   if (stage08EyebrowEl) stage08EyebrowEl.textContent = meta.eyebrow;
@@ -227,6 +220,8 @@ function syncStage08Metadata(meta, isAssembled = true) {
         fig.append(cap);
       }
       const img = document.createElement("img");
+      img.loading = "lazy";
+      img.decoding = "async";
       img.src = item.src;
       img.alt = item.alt;
       img.className = "cereal-dieline-full-img";
@@ -242,26 +237,179 @@ function syncStage08Metadata(meta, isAssembled = true) {
   });
 }
 
-const packagingLab = cereal3dHost
-  ? new PackagingLab3DController(cereal3dHost, {
-      initialPieceId: "cereal",
-      onPieceChange: (meta) => {
-        syncStage08Metadata(meta, true);
-        petdexStage.reactToPackagingPiece(meta);
-      },
-      onFoldStateChange: (isAssembled, meta) => {
-        if (stage08CtaFoldLabelEl && meta) {
-          stage08CtaFoldLabelEl.textContent = isAssembled
-            ? meta.foldActionLabel
-            : meta.unfoldActionLabel;
+const ensurePackagingLab = () =>
+  loadOnce("packagingLab", async () => {
+    const [{ PackagingLab3DController, PACKAGING_TROQUELES }, { PackagingARController }] =
+      await Promise.all([
+        import("./modules/packaging-lab-3d.js"),
+        import("./modules/packaging-ar.js"),
+      ]);
+    loadedControllers.packagingTroqueles = PACKAGING_TROQUELES;
+    if (cereal3dHost) {
+      loadedControllers.packagingLab = new PackagingLab3DController(cereal3dHost, {
+        initialPieceId: "cereal",
+        onPieceChange: (meta) => {
+          syncStage08Metadata(meta, true);
+          loadedControllers.petdexStage?.reactToPackagingPiece(meta);
+        },
+        onFoldStateChange: (isAssembled, meta) => {
+          if (stage08CtaFoldLabelEl && meta) {
+            stage08CtaFoldLabelEl.textContent = isAssembled
+              ? meta.foldActionLabel
+              : meta.unfoldActionLabel;
+          }
+        },
+      });
+      syncStage08Metadata(PACKAGING_TROQUELES[0], true);
+      loadedControllers.packagingAR = new PackagingARController({
+        packagingLab: loadedControllers.packagingLab,
+        soundEngine: sound,
+      });
+      window.__packagingAR = loadedControllers.packagingAR;
+    }
+    return loadedControllers.packagingLab;
+  });
+
+const ensureStage09Gallery = () =>
+  loadOnce("stage09Gallery", async () => {
+    const { Stage09GalleryController } = await import("./modules/stage09-gallery.js");
+    loadedControllers.stage09Gallery = new Stage09GalleryController({
+      stageEl: stage10GalleryEl,
+      soundEngine: sound,
+    });
+    return loadedControllers.stage09Gallery;
+  });
+
+const ensureLofiRoom = () =>
+  loadOnce("lofiRoom", async () => {
+    const { LofiRoom3DController } = await import("./modules/lofi-room-3d.js");
+    const lofiCanvas = document.getElementById("lofi-room-canvas");
+    const lofiStatusEl = document.getElementById("lofi-mode-status");
+    loadedControllers.lofiRoom = new LofiRoom3DController({
+      canvas: lofiCanvas,
+      statusLabelEl: lofiStatusEl,
+      soundEngine: sound,
+    });
+    return loadedControllers.lofiRoom;
+  });
+
+const ensureMoonStage = () =>
+  loadOnce("moonStage", async () => {
+    const { MoonAsciiStageController } = await import("./modules/moon-ascii-stage.js");
+    const moonAsciiCanvas = document.getElementById("moon-ascii-canvas");
+    loadedControllers.moonStage = new MoonAsciiStageController({
+      stageEl: stage06El,
+      canvasEl: moonAsciiCanvas,
+      soundEngine: sound,
+    });
+    return loadedControllers.moonStage;
+  });
+
+const ensureCassettePlayer = () =>
+  loadOnce("cassettePlayer", async () => {
+    const { PixelCassettePlayer } = await import("./modules/cassette-player.js");
+    loadedControllers.cassettePlayer = new PixelCassettePlayer({ soundEngine: sound });
+    return loadedControllers.cassettePlayer;
+  });
+
+const ensurePetdexStage = () =>
+  loadOnce("petdexStage", async () => {
+    const { PetdexStageController } = await import("./modules/petdex-stage.js");
+    loadedControllers.petdexStage = new PetdexStageController({
+      stageEl: stage07El,
+      soundEngine: sound,
+    });
+    return loadedControllers.petdexStage;
+  });
+
+const ensureHermesStage = () =>
+  loadOnce("hermesStage", async () => {
+    const { HermesStageController } = await import("./modules/hermes-stage.js");
+    const hermesCanvas = document.getElementById("hermes-dither-canvas");
+    loadedControllers.hermesStage = new HermesStageController({
+      stageEl: stage04El,
+      canvasEl: hermesCanvas,
+      soundEngine: sound,
+    });
+    return loadedControllers.hermesStage;
+  });
+
+const ensureKnightAsciiStage = () =>
+  loadOnce("knightAsciiStage", async () => {
+    const { KnightAsciiStageController } = await import("./modules/knight-ascii-stage.js");
+    const knightAsciiCanvas = document.getElementById("knight-ascii-canvas");
+    loadedControllers.knightAsciiStage = new KnightAsciiStageController({
+      stageEl: stage05El,
+      canvasEl: knightAsciiCanvas,
+      soundEngine: sound,
+    });
+    return loadedControllers.knightAsciiStage;
+  });
+
+const ensureStage11Watcher = () =>
+  loadOnce("stage11Watcher", async () => {
+    const { initStage11CamiloWatcher } = await import("./modules/stage11-camilo-watcher.js");
+    initStage11CamiloWatcher({ soundEngine: sound });
+    loadedControllers.stage11WatcherReady = true;
+    return true;
+  });
+
+const STAGE_LOADERS = new Map([
+  [stage03El, ensurePersonaHub],
+  [stageAiArsenalEl, ensureAuditUpgrades],
+  [stage09TvEl, ensureCrtTvStage],
+  [stage08El, ensurePackagingLab],
+  [stage10GalleryEl, ensureStage09Gallery],
+  [stage02El, ensureLofiRoom],
+  [stage06El, ensureMoonStage],
+  [stageBoomboxEl, ensureCassettePlayer],
+  [stagePokemonEl, ensurePetdexStage],
+  [stage04El, ensureHermesStage],
+  [stage05El, ensureKnightAsciiStage],
+  [stage11ContactEl, ensureStage11Watcher],
+]);
+
+// Stream each heavy stage automatically ~450px before it enters the viewport!
+if ("IntersectionObserver" in window) {
+  const streamObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const loader = STAGE_LOADERS.get(entry.target);
+        if (loader) {
+          loader();
+          streamObserver.unobserve(entry.target);
         }
-      },
-    })
-  : null;
+      });
+    },
+    { rootMargin: "450px 0px 450px 0px", threshold: 0.01 }
+  );
+  STAGE_LOADERS.forEach((_fn, el) => {
+    if (el) streamObserver.observe(el);
+  });
+} else {
+  STAGE_LOADERS.forEach((fn) => fn());
+}
 
-syncStage08Metadata(PACKAGING_TROQUELES[0], true);
+// Deep-link support (?for=Empresa or ?ar=piece) loads only what's needed
+try {
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get("for")) ensureAuditUpgrades();
+  if (urlParams.get("ar")) ensurePackagingLab();
+} catch (_e) {
+  // ignore URL errors
+}
 
-// Top Header Cartoon Game Controls (Stage 01)
+function jumpToStage(el) {
+  if (!el) return;
+  const loader = STAGE_LOADERS.get(el);
+  if (loader) loader();
+  el.scrollIntoView({ behavior: "smooth" });
+}
+
+// ============================================================================
+// STAGE 01 CONTROLS & GLOBAL SEQUENTIAL NAVIGATION (STAGES 01 -> 14)
+// ============================================================================
 const replayBtn = document.getElementById("btn-replay-crt");
 replayBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
 replayBtn?.addEventListener("click", () => {
@@ -279,11 +427,8 @@ function toggleAudioMute() {
 }
 
 audioToggleBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-audioToggleBtn?.addEventListener("click", () => {
-  toggleAudioMute();
-});
+audioToggleBtn?.addEventListener("click", () => toggleAudioMute());
 
-// Bottom Bar Cartoon Game Key Prompts (Stage 01)
 const blinkKeyBtn = document.getElementById("btn-blink-key");
 blinkKeyBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
 blinkKeyBtn?.addEventListener("click", () => {
@@ -291,217 +436,64 @@ blinkKeyBtn?.addEventListener("click", () => {
   hero.triggerPacManReaction();
 });
 
-// Navegación secuencial sincronizada 100% con el orden real STAGE 01 -> STAGE 13:
-// 01 Portada -> 02 Persona Hub -> 03 Servicios -> 04 TV Retro -> 05 Packaging 3D ->
-// 06 Premios 3D -> 07 Lo-Fi Room 3D -> 08 MOON IA -> 09 Grabadora -> 10 Cuarto Pixel ->
-// 11 Éxodo 31 -> 12 Flor Azul Neón ASCII -> 13 Contacto Pegatinas
+function bindJumpBtn(id, targetEl, keyName = "Enter", onExtra = null) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.addEventListener("mouseenter", () => sound.playHoverBlip());
+  btn.addEventListener("click", () => {
+    sound.playKeyDown(keyName);
+    onExtra?.();
+    jumpToStage(targetEl);
+  });
+}
 
-// Stage 01 (Portada) ↓ -> Stage 02 (Persona Hub)
-const enterBtn = document.getElementById("btn-enter-portfolio");
-enterBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-enterBtn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  hero.triggerPacManReaction();
-  stage03El?.scrollIntoView({ behavior: "smooth" });
-});
+bindJumpBtn("btn-enter-portfolio", stage03El, "Enter", () => hero.triggerPacManReaction());
+bindJumpBtn("btn-back-stage02", stage01El, "Escape");
+bindJumpBtn("btn-go-stage04", stage07El, "Enter");
+bindJumpBtn("btn-back-stage06", stage03El, "Escape");
+bindJumpBtn("btn-go-stage08", stageAiArsenalEl || stage09TvEl, "Enter");
+bindJumpBtn("btn-ai-stage-prev", stage07El, "Escape");
+bindJumpBtn("btn-ai-stage-next", stage09TvEl, "Enter");
+bindJumpBtn("btn-ai-stage-go-moon", stage06El, "Enter");
+bindJumpBtn("btn-crt-back-stage08", stageAiArsenalEl || stage07El, "Escape");
+bindJumpBtn("btn-crt-go-stage10", stage08El, "Enter");
+bindJumpBtn("btn-back-stage07", stage09TvEl, "Escape");
+bindJumpBtn("btn-go-stage09", stage10GalleryEl, "Enter");
+bindJumpBtn("btn-back-stage08", stage08El, "Escape");
+bindJumpBtn("btn-gallery-go-knights", stage02El, "Enter");
+bindJumpBtn("btn-back-top", stage10GalleryEl, "Escape");
+bindJumpBtn("btn-go-stage03", stage06El, "Enter");
+bindJumpBtn("btn-bottom-stage03", stage06El, "Enter");
+bindJumpBtn("btn-back-stage05", stage02El, "Escape");
+bindJumpBtn("btn-go-stage07", stageBoomboxEl, "Enter");
+bindJumpBtn("btn-back-stage03", stagePokemonEl, "Escape");
+bindJumpBtn("btn-go-stage05", stage05El, "Enter");
+bindJumpBtn("btn-back-stage04", stage04El, "Escape");
+bindJumpBtn("btn-go-stage06", stage11ContactEl, "Enter");
+bindJumpBtn("btn-stage11-back", stage05El, "Escape");
+bindJumpBtn("btn-stage09-top", stage01El, "Escape");
+bindJumpBtn("btn-hero-fast-cases", stage09TvEl, "Enter");
+bindJumpBtn("btn-stage07-go-pokemon", stagePokemonEl, "Enter");
 
-// Stage 07 (Lo-Fi Room 3D) ↑ -> Stage 06 (Premios 3D)
-const backTopBtn = document.getElementById("btn-back-top");
-backTopBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-backTopBtn?.addEventListener("click", () => {
-  sound.playKeyDown("Escape");
-  stage10GalleryEl?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 07 (Lo-Fi Room 3D) ↓ -> Stage 08 (MOON IA)
-const goStage03Btn = document.getElementById("btn-go-stage03");
-goStage03Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-goStage03Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  stage06El?.scrollIntoView({ behavior: "smooth" });
-});
-
-const bottomStage03Btn = document.getElementById("btn-bottom-stage03");
-bottomStage03Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-bottomStage03Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  stage06El?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 02 (Persona Hub) ↑ -> Stage 01 (Portada)
-const backStage02Btn = document.getElementById("btn-back-stage02");
-backStage02Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-backStage02Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Escape");
-  stage01El?.scrollIntoView({ behavior: "smooth" });
-});
-
+// Stage 02: Open All 12 Programs Modal (loads PersonaHub on demand)
 const openAllProgramsBtn = document.getElementById("btn-open-all-programs");
 openAllProgramsBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-openAllProgramsBtn?.addEventListener("click", () => {
+openAllProgramsBtn?.addEventListener("click", async () => {
   sound.playKeyDown("Enter");
-  personaHub.openCommandModal("persona");
+  const hub = await ensurePersonaHub();
+  hub?.openCommandModal("persona");
 });
 
-// Stage 02 (Persona Hub) ↓ -> Stage 03 (Servicios)
-const goStage04Btn = document.getElementById("btn-go-stage04");
-goStage04Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-goStage04Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  stage07El?.scrollIntoView({ behavior: "smooth" });
+// Stage 04: Vibe Coding Live Lab button (ensures modal is initialized if clicked early)
+const openVibeSandboxBtn = document.getElementById("btn-open-vibe-sandbox");
+openVibeSandboxBtn?.addEventListener("click", async () => {
+  if (!loadedControllers.auditUpgrades) {
+    await ensureAuditUpgrades();
+    openVibeSandboxBtn.click();
+  }
 });
 
-// Stage 08 (MOON IA) ↑ -> Stage 07 (Lo-Fi Room 3D)
-const backStage05Btn = document.getElementById("btn-back-stage05");
-backStage05Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-backStage05Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Escape");
-  stage02El?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 08 (MOON IA) ↓ -> Stage 09 (Grabadora Retro)
-const goStage07Btn = document.getElementById("btn-go-stage07");
-goStage07Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-goStage07Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  stageBoomboxEl?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 03 (Servicios) ↑ -> Stage 02 (Persona Hub)
-const backStage06Btn = document.getElementById("btn-back-stage06");
-backStage06Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-backStage06Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Escape");
-  stage03El?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 03 (Servicios) ↓ -> Stage 04 (IA, Automatizaciones & El Arsenal)
-const goStage08Btn = document.getElementById("btn-go-stage08");
-goStage08Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-goStage08Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  (stageAiArsenalEl || stage09TvEl)?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 04 (IA & El Arsenal) botones de navegación
-const aiStagePrevBtn = document.getElementById("btn-ai-stage-prev");
-aiStagePrevBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-aiStagePrevBtn?.addEventListener("click", () => {
-  sound.playKeyDown("Escape");
-  stage07El?.scrollIntoView({ behavior: "smooth" });
-});
-
-const aiStageNextBtn = document.getElementById("btn-ai-stage-next");
-aiStageNextBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-aiStageNextBtn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  stage09TvEl?.scrollIntoView({ behavior: "smooth" });
-});
-
-const aiStageGoMoonBtn = document.getElementById("btn-ai-stage-go-moon");
-aiStageGoMoonBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-aiStageGoMoonBtn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  stage06El?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 05 (Packaging 3D) ↑ -> Stage 04 (TV Retro)
-const backStage07Btn = document.getElementById("btn-back-stage07");
-backStage07Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-backStage07Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Escape");
-  stage09TvEl?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 05 (Packaging 3D) ↓ -> Stage 06 (Premios 3D)
-const goStage09Btn = document.getElementById("btn-go-stage09");
-goStage09Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-goStage09Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  stage10GalleryEl?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 05 (TV Retro) ↑ -> Stage 04 (IA & El Arsenal)
-const crtBackStage08Btn = document.getElementById("btn-crt-back-stage08");
-crtBackStage08Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-crtBackStage08Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Escape");
-  (stageAiArsenalEl || stage07El)?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 04 (TV Retro) ↓ -> Stage 05 (Packaging 3D)
-const crtGoStage10Btn = document.getElementById("btn-crt-go-stage10");
-crtGoStage10Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-crtGoStage10Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  stage08El?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 06 (Premios 3D) ↑ -> Stage 05 (Packaging 3D)
-const backStage08Btn = document.getElementById("btn-back-stage08");
-backStage08Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-backStage08Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Escape");
-  stage08El?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 06 (Premios 3D) ↓ -> Stage 07 (Lo-Fi Room 3D)
-const galleryGoKnightsBtn = document.getElementById("btn-gallery-go-knights");
-galleryGoKnightsBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-galleryGoKnightsBtn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  stage02El?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 11 (Éxodo 31) ↑ -> Stage 10 (Cuarto Pixel)
-const backStage03Btn = document.getElementById("btn-back-stage03");
-backStage03Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-backStage03Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Escape");
-  stagePokemonEl?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 09 (Éxodo 31 Caballero) ↓ -> Stage 10 (Caballero & Rosa ASCII)
-const goStage05Btn = document.getElementById("btn-go-stage05");
-goStage05Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-goStage05Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  stage05El?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 10 (Caballero ASCII) ↑ -> Stage 09 (Éxodo 31 Caballero)
-const backStage04Btn = document.getElementById("btn-back-stage04");
-backStage04Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-backStage04Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Escape");
-  stage04El?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 10 (Caballero ASCII) ↓ -> Stage 11 (Contacto & Redes Pegatinas)
-const goStage06Btn = document.getElementById("btn-go-stage06");
-goStage06Btn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-goStage06Btn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  stage11ContactEl?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 11 (Contacto Pegatinas) ↑ -> Stage 10 (Caballero ASCII)
-const stage11BackBtn = document.getElementById("btn-stage11-back");
-stage11BackBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-stage11BackBtn?.addEventListener("click", () => {
-  sound.playKeyDown("Escape");
-  stage05El?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Stage 11 (Contacto Pegatinas) ⤒ -> Stage 01 (Portada)
-const stage09TopBtn = document.getElementById("btn-stage09-top");
-stage09TopBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-stage09TopBtn?.addEventListener("click", () => {
-  sound.playKeyDown("Escape");
-  stage01El?.scrollIntoView({ behavior: "smooth" });
-});
-
-// Live Interactive Holographic Foil Glare Tracking across all Stage 11 Social Stickers
+// Stage 14: Holographic Foil Glare Tracking
 document.querySelectorAll(".holo-contact-sticker").forEach((sticker) => {
   sticker.addEventListener("pointermove", (e) => {
     const r = sticker.getBoundingClientRect();
@@ -516,61 +508,52 @@ document.querySelectorAll(".holo-contact-sticker").forEach((sticker) => {
   });
 });
 
+// Stage 06: Packaging 3D controls (on-demand PackagingLab)
 const toggleCerealFoldBtn = document.getElementById("btn-toggle-cereal-fold");
-toggleCerealFoldBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-toggleCerealFoldBtn?.addEventListener("click", () => {
+toggleCerealFoldBtn?.addEventListener("click", async () => {
   sound.playKeyDown("Enter");
-  packagingLab?.toggleFold();
+  const lab = await ensurePackagingLab();
+  lab?.toggleFold();
 });
 
-// Selector de troqueles 3D (6 piezas + flechas Prev / Next)
 stage08TroquelTabs.forEach((tab) => {
-  tab.addEventListener("mouseenter", () => sound.playHoverBlip());
-  tab.addEventListener("click", () => {
+  tab.addEventListener("click", async () => {
     const pieceId = tab.getAttribute("data-troquel-id");
     if (!pieceId) return;
     sound.playKeyDown("Enter");
-    packagingLab?.selectPiece(pieceId);
+    const lab = await ensurePackagingLab();
+    lab?.selectPiece(pieceId);
   });
 });
 
-function cycleStage08Piece(dir) {
-  if (!packagingLab) return;
-  const currentIdx = PACKAGING_TROQUELES.findIndex(
-    (p) => p.id === packagingLab.activePieceId
-  );
-  const nextIdx =
-    (currentIdx + dir + PACKAGING_TROQUELES.length) % PACKAGING_TROQUELES.length;
-  packagingLab.selectPiece(PACKAGING_TROQUELES[nextIdx].id);
+async function cycleStage08Piece(dir) {
+  const lab = await ensurePackagingLab();
+  const list = loadedControllers.packagingTroqueles;
+  if (!lab || !list) return;
+  const currentIdx = list.findIndex((p) => p.id === lab.activePieceId);
+  const nextIdx = (currentIdx + dir + list.length) % list.length;
+  lab.selectPiece(list[nextIdx].id);
 }
 
-const prevTroquelBtn = document.getElementById("btn-troquel-prev");
-const nextTroquelBtn = document.getElementById("btn-troquel-next");
-prevTroquelBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-prevTroquelBtn?.addEventListener("click", () => {
+document.getElementById("btn-troquel-prev")?.addEventListener("click", () => {
   sound.playKeyDown("ArrowLeft");
   cycleStage08Piece(-1);
 });
-nextTroquelBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-nextTroquelBtn?.addEventListener("click", () => {
+document.getElementById("btn-troquel-next")?.addEventListener("click", () => {
   sound.playKeyDown("ArrowRight");
   cycleStage08Piece(1);
 });
 
 const dielineModalEl = document.getElementById("cereal-dieline-modal");
-const openDielineModalBtn = document.getElementById("btn-open-dieline-modal");
-const closeDielineModalBtn = document.getElementById("btn-close-dieline-modal");
-
-openDielineModalBtn?.addEventListener("click", () => {
+document.getElementById("btn-open-dieline-modal")?.addEventListener("click", async () => {
   sound.playKeyDown("Enter");
+  await ensurePackagingLab();
   dielineModalEl?.removeAttribute("hidden");
 });
-
-closeDielineModalBtn?.addEventListener("click", () => {
+document.getElementById("btn-close-dieline-modal")?.addEventListener("click", () => {
   sound.playKeyDown("Escape");
   dielineModalEl?.setAttribute("hidden", "");
 });
-
 dielineModalEl?.addEventListener("click", (e) => {
   if (e.target === dielineModalEl) {
     sound.playKeyDown("Escape");
@@ -578,54 +561,36 @@ dielineModalEl?.addEventListener("click", (e) => {
   }
 });
 
-// Stage 02 Animation Mode Buttons ([1] CODING, [2] GAMING, [3] CREATIVE)
-const modeCodingBtn = document.getElementById("btn-mode-coding");
-const modeGamingBtn = document.getElementById("btn-mode-gaming");
-const modeDesignBtn = document.getElementById("btn-mode-design");
+// Stage 08: Lo-Fi Gamer Room 3D controls
 const modeBtns = {
-  coding: modeCodingBtn,
-  gaming: modeGamingBtn,
-  design: modeDesignBtn,
+  coding: document.getElementById("btn-mode-coding"),
+  gaming: document.getElementById("btn-mode-gaming"),
+  design: document.getElementById("btn-mode-design"),
 };
 
-function selectLofiMode(mode) {
-  lofiRoom.setMode(mode);
+async function selectLofiMode(mode) {
+  const room = await ensureLofiRoom();
+  room?.setMode(mode);
   Object.entries(modeBtns).forEach(([key, btn]) => {
     btn?.classList.toggle("is-active-mode", key === mode);
   });
 }
 
-modeCodingBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-modeCodingBtn?.addEventListener("click", () => {
-  sound.playKeyDown("1");
-  selectLofiMode("coding");
-});
+modeBtns.coding?.addEventListener("click", () => { sound.playKeyDown("1"); selectLofiMode("coding"); });
+modeBtns.gaming?.addEventListener("click", () => { sound.playKeyDown("2"); selectLofiMode("gaming"); });
+modeBtns.design?.addEventListener("click", () => { sound.playKeyDown("3"); selectLofiMode("design"); });
 
-modeGamingBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-modeGamingBtn?.addEventListener("click", () => {
-  sound.playKeyDown("2");
-  selectLofiMode("gaming");
-});
-
-modeDesignBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-modeDesignBtn?.addEventListener("click", () => {
-  sound.playKeyDown("3");
-  selectLofiMode("design");
-});
-
-// Stage 02 Camera Zoom Button (KEY C)
-const zoomRoomBtn = document.getElementById("btn-zoom-room");
 const zoomRoomLabel = document.getElementById("zoom-room-label");
-zoomRoomBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-zoomRoomBtn?.addEventListener("click", () => {
+document.getElementById("btn-zoom-room")?.addEventListener("click", async () => {
   sound.playKeyDown("c");
-  const isZoomed = lofiRoom.toggleCameraZoom();
+  const room = await ensureLofiRoom();
+  const isZoomed = room?.toggleCameraZoom();
   if (zoomRoomLabel) {
     zoomRoomLabel.textContent = isZoomed ? "VER BÚNKER COMPLETO -" : "ACERCAR AL SETUP 3D +";
   }
 });
 
-// Stage 02 "¿QUIÉN SOY? // INFO" Character Dossier (KEY I)
+// Stage 08: "¿QUIÉN SOY? // INFO" Dossier
 const bioOverlayEl = document.getElementById("camilo-bio-overlay");
 const toggleBioBtn = document.getElementById("btn-toggle-bio");
 const bottomBioBtn = document.getElementById("btn-bottom-bio");
@@ -636,43 +601,24 @@ let isBioOpen = false;
 
 function setBioDossierOpen(openState) {
   isBioOpen = Boolean(openState);
-  lofiRoom.setBioOpen(isBioOpen);
+  loadedControllers.lofiRoom?.setBioOpen(isBioOpen);
   if (bioOverlayEl) {
     bioOverlayEl.classList.toggle("is-open", isBioOpen);
     bioOverlayEl.setAttribute("aria-hidden", String(!isBioOpen));
   }
   toggleBioBtn?.setAttribute("aria-expanded", String(isBioOpen));
   bottomBioBtn?.classList.toggle("is-active-mode", isBioOpen);
-  if (bioTopLabelEl) {
-    bioTopLabelEl.textContent = isBioOpen ? "CERRAR INFO ✕" : "¿QUIÉN SOY? // INFO";
-  }
-  if (bioBottomLabelEl) {
-    bioBottomLabelEl.textContent = isBioOpen ? "CERRAR INFO ✕" : "¿QUIÉN SOY? / INFO";
-  }
+  if (bioTopLabelEl) bioTopLabelEl.textContent = isBioOpen ? "CERRAR INFO ✕" : "¿QUIÉN SOY? // INFO";
+  if (bioBottomLabelEl) bioBottomLabelEl.textContent = isBioOpen ? "CERRAR INFO ✕" : "¿QUIÉN SOY? / INFO";
 }
 
 function toggleBioDossier() {
   setBioDossierOpen(!isBioOpen);
 }
 
-toggleBioBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-toggleBioBtn?.addEventListener("click", () => {
-  sound.playKeyDown("i");
-  toggleBioDossier();
-});
-
-bottomBioBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-bottomBioBtn?.addEventListener("click", () => {
-  sound.playKeyDown("i");
-  toggleBioDossier();
-});
-
-closeBioBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
-closeBioBtn?.addEventListener("click", () => {
-  sound.playKeyDown("Escape");
-  setBioDossierOpen(false);
-});
-
+toggleBioBtn?.addEventListener("click", () => { sound.playKeyDown("i"); toggleBioDossier(); });
+bottomBioBtn?.addEventListener("click", () => { sound.playKeyDown("i"); toggleBioDossier(); });
+closeBioBtn?.addEventListener("click", () => { sound.playKeyDown("Escape"); setBioDossierOpen(false); });
 bioOverlayEl?.addEventListener("click", (e) => {
   if (e.target === bioOverlayEl) {
     sound.playKeyDown("Escape");
@@ -680,12 +626,10 @@ bioOverlayEl?.addEventListener("click", (e) => {
   }
 });
 
-// Keyboard shortcuts & mechanical switch keycap telemetry
+// Keyboard shortcuts
 sound.onKeyActivity = ({ type, key }) => {
   if (type !== "down") return;
-
-  // Trigger typing burst in 3D Lo-Fi Room whenever any key is pressed!
-  lofiRoom.triggerKeyActivity();
+  loadedControllers.lofiRoom?.triggerKeyActivity();
 
   const label =
     key === " "
@@ -707,28 +651,25 @@ sound.onKeyActivity = ({ type, key }) => {
     }
   }
 
-  // Ignore global letter shortcuts if typing inside an input/textarea (e.g. MOON chat)
   const activeTag = document.activeElement?.tagName?.toLowerCase();
-  if (activeTag === "input" || activeTag === "textarea") {
-    return;
-  }
+  if (activeTag === "input" || activeTag === "textarea") return;
 
   if (key === " ") {
     hero.triggerPacManReaction();
   } else if (key === "Escape") {
-    if (personaHub.isModalOpen) {
-      personaHub.closeCommandModal();
+    if (loadedControllers.personaHub?.isModalOpen) {
+      loadedControllers.personaHub.closeCommandModal();
     } else if (isBioOpen) {
       setBioDossierOpen(false);
     } else {
       hero.playTurnOnSequence();
     }
   } else if (key.toLowerCase() === "i") {
-    stage02El?.scrollIntoView({ behavior: "smooth" });
+    jumpToStage(stage02El);
     toggleBioDossier();
   } else if (key.toLowerCase() === "p") {
-    stage03El?.scrollIntoView({ behavior: "smooth" });
-    personaHub.openCommandModal("persona");
+    jumpToStage(stage03El);
+    ensurePersonaHub().then((hub) => hub?.openCommandModal("persona"));
   } else if (key.toLowerCase() === "m") {
     toggleAudioMute();
   } else if (key === "1") {
@@ -738,10 +679,12 @@ sound.onKeyActivity = ({ type, key }) => {
   } else if (key === "3") {
     selectLofiMode("design");
   } else if (key.toLowerCase() === "c") {
-    const isZoomed = lofiRoom.toggleCameraZoom();
-    if (zoomRoomLabel) {
-      zoomRoomLabel.textContent = isZoomed ? "VER BÚNKER COMPLETO -" : "ACERCAR AL SETUP 3D +";
-    }
+    ensureLofiRoom().then((room) => {
+      const isZoomed = room?.toggleCameraZoom();
+      if (zoomRoomLabel) {
+        zoomRoomLabel.textContent = isZoomed ? "VER BÚNKER COMPLETO -" : "ACERCAR AL SETUP 3D +";
+      }
+    });
   } else if (key === "ArrowDown" || key === "PageDown") {
     const vh = window.innerHeight || 800;
     const activeIdx = ORDERED_STAGES.findIndex((el) => {
@@ -749,7 +692,7 @@ sound.onKeyActivity = ({ type, key }) => {
       return r.top <= vh * 0.45 && r.bottom > vh * 0.45;
     });
     const nextIdx = Math.min(ORDERED_STAGES.length - 1, Math.max(0, activeIdx) + 1);
-    ORDERED_STAGES[nextIdx]?.scrollIntoView({ behavior: "smooth" });
+    jumpToStage(ORDERED_STAGES[nextIdx]);
   } else if (key === "ArrowUp" || key === "PageUp") {
     const vh = window.innerHeight || 800;
     const activeIdx = ORDERED_STAGES.findIndex((el) => {
@@ -757,19 +700,17 @@ sound.onKeyActivity = ({ type, key }) => {
       return r.top <= vh * 0.45 && r.bottom > vh * 0.45;
     });
     const prevIdx = Math.max(0, (activeIdx === -1 ? ORDERED_STAGES.length - 1 : activeIdx) - 1);
-    ORDERED_STAGES[prevIdx]?.scrollIntoView({ behavior: "smooth" });
+    jumpToStage(ORDERED_STAGES[prevIdx]);
   }
 };
 
-// Trigger initial CRT TV Turn-On Choreography reliably (works even when module executes after DOMContentLoaded)
+// Trigger CRT Turn-On choreography cleanly right after first paint
 let crtBootPlayed = false;
 function bootCrtTurnOnOnce() {
   if (crtBootPlayed) return;
   crtBootPlayed = true;
   requestAnimationFrame(() => {
-    setTimeout(() => {
-      hero.playTurnOnSequence();
-    }, 180);
+    hero.playTurnOnSequence();
   });
 }
 
@@ -779,22 +720,19 @@ if (document.readyState === "complete" || document.readyState === "interactive")
   window.addEventListener("DOMContentLoaded", bootCrtTurnOnOnce, { once: true });
 }
 
-// Universal Cartoon Button Tactile Sound + Squish Press Micro-Animation across ALL 10 Stages
+// Universal tactile sound & button press micro-interaction
 let lastHoveredBtn = null;
 document.addEventListener("pointerover", (e) => {
   const btn = e.target?.closest?.("button, .holo-contact-sticker, .stage08-cta-btn");
   if (!btn || btn === lastHoveredBtn) return;
   lastHoveredBtn = btn;
-  // Soft mechanical hover tick (SoundEngine throttles rapid hovers cleanly)
   sound.playHoverBlip();
 });
-
 document.addEventListener("pointerout", (e) => {
   if (lastHoveredBtn && !lastHoveredBtn.contains(e.relatedTarget)) {
     lastHoveredBtn = null;
   }
 });
-
 document.addEventListener("pointerdown", (e) => {
   const btn = e.target?.closest?.("button, .holo-contact-sticker, .stage08-cta-btn");
   if (!btn) return;
@@ -805,25 +743,7 @@ document.addEventListener("pointerdown", (e) => {
   setTimeout(() => btn.classList.remove("is-cartoon-squish"), 180);
 });
 
-// ============================================================================
-// SOLUCIONES AUDITORÍA RECLUTADORES 2026:
-// 1. Fast-Track CTA en Hero ("⚡ VER CASOS & REELS")
-// 2. Salto directo al Mundo Pokémon PetDex ("🌿 IR AL MUNDO POKÉMON PETDEX")
-// 3. Copiar Correo en 1 Clic ("✉️ COPIAR CORREO: camilo1120@gmail.com")
-// 4. Riel Flotante de Salto Rápido (Stages 01 a 13 + Indicador Activo en Vivo)
-// ============================================================================
-const heroFastCasesBtn = document.getElementById("btn-hero-fast-cases");
-heroFastCasesBtn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  stage09TvEl?.scrollIntoView({ behavior: "smooth" });
-});
-
-const goPokemonBtn = document.getElementById("btn-stage07-go-pokemon");
-goPokemonBtn?.addEventListener("click", () => {
-  sound.playKeyDown("Enter");
-  stagePokemonEl?.scrollIntoView({ behavior: "smooth" });
-});
-
+// Copy email in 1 click (Stage 14)
 const copyEmailBtn = document.getElementById("btn-stage11-copy-email");
 const copyEmailLabel = document.getElementById("stage11-email-label");
 copyEmailBtn?.addEventListener("click", () => {
@@ -835,21 +755,17 @@ copyEmailBtn?.addEventListener("click", () => {
     copyEmailLabel.textContent = `✓ ¡CORREO COPIADO: ${email}!`;
     setTimeout(() => {
       copyEmailLabel.textContent = `✉️ COPIAR CORREO: ${email}`;
-    }, 2800);
+    }, 2600);
   }
 });
 
-const quickNavBtns = Array.from(
-  document.querySelectorAll("#recruiter-quick-nav [data-jump-stage]")
-);
-
+// Right-hand Quick Navigation Rail (Stages 01 -> 14)
+const quickNavBtns = Array.from(document.querySelectorAll("#recruiter-quick-nav [data-jump-stage]"));
 quickNavBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
     const targetId = btn.getAttribute("data-jump-stage");
     const targetEl = targetId ? document.getElementById(targetId) : null;
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: "smooth" });
-    }
+    jumpToStage(targetEl);
   });
 });
 
@@ -857,45 +773,39 @@ if ("IntersectionObserver" in window && quickNavBtns.length > 0) {
   const navObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        if (entry.target === stage06El) {
-          // Audio Ducking suave en el Stage de MOON IA: la música baja al 26% como fondo ambiental (jamás desaparece)
-          cassettePlayer.setAmbientDuck(entry.isIntersecting, 0.26, 850);
+        if (entry.target === stage06El && loadedControllers.cassettePlayer) {
+          loadedControllers.cassettePlayer.setAmbientDuck(entry.isIntersecting, 0.26, 850);
         }
         if (!entry.isIntersecting) return;
         const id = entry.target.id;
         quickNavBtns.forEach((btn) => {
-          btn.classList.toggle(
-            "is-active",
-            btn.getAttribute("data-jump-stage") === id
-          );
+          btn.classList.toggle("is-active", btn.getAttribute("data-jump-stage") === id);
         });
       });
     },
-    { threshold: 0.35 }
+    { threshold: 0.25 }
   );
   ORDERED_STAGES.forEach((sec) => navObserver.observe(sec));
 }
 
-// ============================================================================
-// CASE BOARD GRAN PRIX PLATA (SOLUCIÓN 10/10 AGENCIA DE PUBLICIDAD)
-// ============================================================================
-const openGranPrixCaseBtn = document.getElementById("btn-open-gran-prix-case");
-openGranPrixCaseBtn?.addEventListener("click", () => {
+// Gran Prix Case Board button (loads Stage 07 Gallery on demand)
+document.getElementById("btn-open-gran-prix-case")?.addEventListener("click", async () => {
   sound.playKeyDown("Enter");
-  stage09Gallery?.openLightbox("premio-elite");
+  const gallery = await ensureStage09Gallery();
+  gallery?.openLightbox("premio-elite");
 });
 
 // ============================================================================
-// SISTEMA MÓVIL DUAL INTELIGENTE (DETECCIÓN AUTOMÁTICA + MODO HORIZONTAL)
-// 1) Detecta dispositivo móvil/táctil y redistribuye la interfaz automáticamente
-//    para lectura vertical fluida sin desbordes.
-// 2) Habilita el botón "⤢ MODO HORIZONTAL" en celulares verticales para activar
-//    pantalla completa + orientación horizontal (Android) o guía panorámica (iOS).
+// NATIVE MOBILE-FIRST RESPONSIVE CONTROLLER (NO INTRUSIVE OVERLAYS!)
 // ============================================================================
 const mobileLandscapeBtn = document.getElementById("btn-mobile-landscape");
 const mobileLandscapeLabel = document.getElementById("mobile-landscape-label");
 const mobileRotateToast = document.getElementById("mobile-rotate-toast");
 const closeRotateToastBtn = document.getElementById("btn-close-rotate-toast");
+const mobileGreeterEl = document.getElementById("mobile-camilo-greeter");
+
+// Mantener oculto el popup invasivo en Stage 01 porque ahora la web es 100% nativa en vertical!
+if (mobileGreeterEl) mobileGreeterEl.hidden = true;
 
 function syncDeviceExperienceClasses() {
   const isTouch = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
@@ -911,8 +821,7 @@ function syncDeviceExperienceClasses() {
 
   if (mobileLandscapeLabel) {
     const inFs = Boolean(document.fullscreenElement);
-    mobileLandscapeLabel.textContent =
-      inFs || isLandscape ? "SALIR HORIZONTAL" : "MODO HORIZONTAL";
+    mobileLandscapeLabel.textContent = inFs ? "✕" : "⤢";
   }
   if (isLandscape && mobileRotateToast) {
     mobileRotateToast.hidden = true;
@@ -926,49 +835,26 @@ document.addEventListener("fullscreenchange", syncDeviceExperienceClasses);
 
 mobileLandscapeBtn?.addEventListener("click", async () => {
   sound.playKeyDown("Enter");
-  const isCurrentlyLandscape = window.innerWidth > window.innerHeight;
   const inFs = Boolean(document.fullscreenElement);
-
   if (inFs) {
     try {
       screen.orientation?.unlock?.();
       await document.exitFullscreen();
-    } catch {
+    } catch (_e) {
       // ignore
     }
     syncDeviceExperienceClasses();
     return;
   }
-
-  if (isCurrentlyLandscape) {
-    try {
-      screen.orientation?.unlock?.();
-    } catch {
-      // ignore
-    }
-    syncDeviceExperienceClasses();
-    return;
-  }
-
-  let locked = false;
   try {
     if (document.documentElement.requestFullscreen) {
       await document.documentElement.requestFullscreen();
     }
     if (screen.orientation?.lock) {
       await screen.orientation.lock("landscape");
-      locked = true;
     }
-  } catch {
-    locked = false;
-  }
-
-  if (!locked && mobileRotateToast) {
-    mobileRotateToast.hidden = false;
-    clearTimeout(window.__rotateToastTimer);
-    window.__rotateToastTimer = setTimeout(() => {
-      mobileRotateToast.hidden = true;
-    }, 6500);
+  } catch (_e) {
+    // Fallback cleanly without blocking screen
   }
   syncDeviceExperienceClasses();
 });
@@ -977,82 +863,21 @@ closeRotateToastBtn?.addEventListener("click", () => {
   if (mobileRotateToast) mobileRotateToast.hidden = true;
 });
 
-// Tarjeta de bienvenida móvil con Camilo saludando (lista para conectar tu audio real en /assets/audio/camilo-saludo-mobile.mp3)
-const mobileGreeterEl = document.getElementById("mobile-camilo-greeter");
-const closeMobileGreeterBtn = document.getElementById("btn-close-mobile-greeter");
-const mcgLandscapeBtn = document.getElementById("btn-mcg-landscape");
-const mcgVoiceBtn = document.getElementById("btn-mcg-voice");
-
-function maybeShowMobileGreeter() {
-  if (!mobileGreeterEl) return;
-  const dismissed = sessionStorage.getItem("camilo_mobile_greeter_dismissed") === "1";
-  const isMobilePort = document.documentElement.classList.contains("is-mobile-portrait");
-  mobileGreeterEl.hidden = dismissed || !isMobilePort;
-}
-
-setTimeout(maybeShowMobileGreeter, 2300);
-window.addEventListener("orientationchange", maybeShowMobileGreeter, { passive: true });
-window.addEventListener("resize", maybeShowMobileGreeter, { passive: true });
-
-closeMobileGreeterBtn?.addEventListener("click", () => {
-  sessionStorage.setItem("camilo_mobile_greeter_dismissed", "1");
-  if (mobileGreeterEl) mobileGreeterEl.hidden = true;
-});
-
-mcgLandscapeBtn?.addEventListener("click", () => {
-  sessionStorage.setItem("camilo_mobile_greeter_dismissed", "1");
-  if (mobileGreeterEl) mobileGreeterEl.hidden = true;
-  mobileLandscapeBtn?.click();
-});
-
-mcgVoiceBtn?.addEventListener("click", () => {
-  sound.playKeyDown(" ");
-  const isEn = document.documentElement.lang === "en";
-  const voiceAudio = new Audio("/assets/audio/camilo-saludo-mobile.mp3");
-  voiceAudio.volume = 0.92;
-  voiceAudio.play().catch(() => {
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(
-        isEn
-          ? "Hi! I'm Camilo Álvarez. For the best 3D experience on mobile, switch to Landscape Mode."
-          : "¡Hola! Soy Camilo Álvarez. Para una mejor experiencia con mis escenarios 3D, te recomiendo activar el modo horizontal."
-      );
-      u.lang = isEn ? "en-US" : "es-CO";
-      u.rate = 1.03;
-      window.speechSynthesis.speak(u);
-    }
-  });
-});
-
-// Motor Bilingüe Automático (detecta idioma del navegador ES/EN + switch manual persistente)
+// Bilingual Engine (ES / EN)
 const i18n = new PortfolioI18nController({
   onLanguageChange: (lang) => {
     sound.playHoverBlip();
-    if (stage08FooterCounterEl && packagingLab?.activeMeta) {
-      const idx = PACKAGING_TROQUELES.findIndex(
-        (p) => p.id === packagingLab.activeMeta.id
-      );
+    const lab = loadedControllers.packagingLab;
+    const list = loadedControllers.packagingTroqueles;
+    if (stage08FooterCounterEl && lab?.activeMeta && list) {
+      const idx = list.findIndex((p) => p.id === lab.activeMeta.id);
       const numStr = String(Math.max(1, idx + 1)).padStart(2, "0");
-      const totalStr = String(PACKAGING_TROQUELES.length).padStart(2, "0");
+      const totalStr = String(list.length).padStart(2, "0");
       stage08FooterCounterEl.textContent =
         lang === "en"
-          ? `STAGE 05 // PIECE ${numStr} OF ${totalStr}`
-          : `STAGE 05 // PIEZA ${numStr} DE ${totalStr}`;
+          ? `STAGE 06 // PIECE ${numStr} OF ${totalStr}`
+          : `STAGE 06 // PIEZA ${numStr} DE ${totalStr}`;
     }
   },
 });
 window.__portfolioI18n = i18n;
-
-// Stage 05 WebAR ("Ver empaque en tu escritorio AR" con <model-viewer> + QR escaneable)
-const packagingAR = new PackagingARController({
-  packagingLab,
-  soundEngine: sound,
-});
-window.__packagingAR = packagingAR;
-
-// Upgrades 10/10 discretos (Demo Vibe Coding en Tarjeta 05 + Modo VIP ?for=Empresa)
-const auditUpgrades = initAudit10Upgrades({
-  soundEngine: sound,
-});
-window.__auditUpgrades = auditUpgrades;

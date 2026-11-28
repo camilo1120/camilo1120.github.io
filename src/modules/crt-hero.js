@@ -247,6 +247,9 @@ export class CrtHeroController {
     ].filter(Boolean);
     gsap.killTweensOf(animatedEls);
 
+    const isLightGpu =
+      window.matchMedia?.("(max-width: 900px), (pointer: coarse)")?.matches || false;
+
     gsap.set(this.crtCurtainEl, { opacity: 1, scaleY: 1 });
     gsap.set(this.crtSparkEl, { opacity: 0, scale: 0 });
     gsap.set(this.crtBeamEl, { opacity: 0, scaleX: 0.008, scaleY: 1 });
@@ -254,12 +257,16 @@ export class CrtHeroController {
     gsap.set(this.vortexCanvas, { opacity: 0 });
     gsap.set(this.rigWrap, {
       opacity: 0,
-      scaleX: 1.42,
-      scaleY: 0.015,
-      filter:
-        "brightness(3.8) contrast(1.55) saturate(1.4) drop-shadow(0 0 36px rgba(255, 236, 255, 0.98)) drop-shadow(0 0 70px rgba(192, 132, 252, 0.95))",
+      scaleX: isLightGpu ? 1.18 : 1.42,
+      scaleY: isLightGpu ? 0.08 : 0.015,
+      ...(isLightGpu
+        ? { filter: "none" }
+        : {
+            filter:
+              "brightness(2.4) contrast(1.3) drop-shadow(0 0 24px rgba(192, 132, 252, 0.85))",
+          }),
     });
-    gsap.set(uiBlocks, { opacity: 0, y: 16 });
+    gsap.set(uiBlocks, { opacity: 0, y: 12 });
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -328,18 +335,22 @@ export class CrtHeroController {
           opacity: 1,
           scaleX: 1,
           scaleY: 1,
-          filter:
-            "brightness(1.06) contrast(1.04) saturate(1.04) drop-shadow(0 0 18px rgba(255, 228, 255, 0.28)) drop-shadow(0 0 48px rgba(168, 85, 247, 0.42)) drop-shadow(0 0 95px rgba(126, 34, 206, 0.28))",
-          duration: 0.78,
-          ease: "elastic.out(1, 0.68)",
+          ...(isLightGpu
+            ? { filter: "none" }
+            : {
+                filter:
+                  "brightness(1.05) drop-shadow(0 0 28px rgba(168, 85, 247, 0.45))",
+              }),
+          duration: isLightGpu ? 0.52 : 0.72,
+          ease: "elastic.out(1, 0.72)",
         },
-        1.08
+        1.02
       );
 
     tl.to(
       uiBlocks,
-      { opacity: 1, y: 0, duration: 0.50, stagger: 0.08, ease: "back.out(1.4)" },
-      1.54
+      { opacity: 1, y: 0, duration: 0.42, stagger: 0.06, ease: "back.out(1.3)" },
+      1.32
     );
 
     tl.add(() => {
@@ -359,28 +370,26 @@ export class CrtHeroController {
   }
 
   initVortexCanvas() {
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = this.vortexCanvas.parentElement.getBoundingClientRect();
-      this.vortexCanvas.width = Math.max(320, Math.floor(rect.width * dpr));
-      this.vortexCanvas.height = Math.max(320, Math.floor(rect.height * dpr));
-    };
-    resize();
-    window.addEventListener("resize", resize);
+    // Buffer liviano 220x220 escalado por GPU vía CSS (100x menos píxeles que 2880x1800 -> cero trabas en móvil/PC!)
+    if (!this.vortexCanvas) return;
+    this.vortexCanvas.width = 220;
+    this.vortexCanvas.height = 220;
+    this.vortexCtx = this.vortexCanvas.getContext("2d", { alpha: false });
+    this.lastGlowDrawAt = 0;
   }
 
   renderAmbientPurpleLight(now) {
-    const canvas = this.vortexCanvas;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const W = canvas.width;
-    const H = canvas.height;
+    if (!this.vortexCanvas || !this.vortexCtx) return;
+    if (now - this.lastGlowDrawAt < 33) return; // 30 FPS suave para el halo ambiental
+    this.lastGlowDrawAt = now;
+    const ctx = this.vortexCtx;
+    const W = this.vortexCanvas.width;
+    const H = this.vortexCanvas.height;
     const breath = 1 + Math.sin(now * 0.0016) * 0.045;
-    const cx = W * 0.5 + this.headTilt.x * 2.2;
-    const cy = H * 0.5 + this.headTilt.y * 2.2;
+    const cx = W * 0.5 + this.headTilt.x * 0.45;
+    const cy = H * 0.5 + this.headTilt.y * 0.45;
     const glowR = Math.min(W, H) * 0.48 * breath;
 
-    ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = "#06040b";
     ctx.fillRect(0, 0, W, H);
 
