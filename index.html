@@ -78,13 +78,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Cinzel:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&display=swap"
-      rel="stylesheet"
-    />
-    <script type="module" crossorigin src="/assets/index-DOGSZttQ.js"></script>
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Cinzel:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <script type="module" crossorigin src="/assets/index-ClKfH_Qb.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/gsap-DdEiTQuA.js">
-    <link rel="modulepreload" crossorigin href="/assets/three-DyiEve6n.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-DaRSYI4j.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-BvOBKslT.css">
   </head>
   <body>
     <!-- SCROLLABLE MULTI-STAGE PORTFOLIO CONTAINER -->
@@ -228,6 +235,8 @@
                 class="rig-dom-layer rig-dom-layer--head-base"
                 src="/assets/face-rig/camilo-head-base.png"
                 alt="Rostro interactivo de Camilo Álvarez"
+                fetchpriority="high"
+                decoding="async"
                 draggable="false"
               />
 
