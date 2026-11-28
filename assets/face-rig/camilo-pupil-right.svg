@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 112" width="96" height="112">
+  <!-- Subtle chromatic fringe -->
+  <path d="M 48 10 A 34 46 0 0 1 79.5 39 L 50 56 L 79.5 73 A 34 46 0 1 1 48 10 Z" fill="#1b782c" transform="translate(2.2, 0)" opacity="0.85"/>
+  <!-- Deep ink-black Pac-Man pie-cut pupil -->
+  <path d="M 48 10 A 34 46 0 0 1 79.5 39 L 50 56 L 79.5 73 A 34 46 0 1 1 48 10 Z" fill="#171314"/>
+</svg>
