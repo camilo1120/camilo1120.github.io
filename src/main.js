@@ -9,6 +9,7 @@
 import { SoundEngine } from "./modules/sound-engine.js";
 import { CrtHeroController } from "./modules/crt-hero.js";
 import { PortfolioI18nController } from "./modules/i18n.js";
+import { PixelCassettePlayer } from "./modules/cassette-player.js";
 
 const sound = new SoundEngine();
 sound.bindGlobalKeyboard();
@@ -305,12 +306,52 @@ const ensureMoonStage = () =>
     return loadedControllers.moonStage;
   });
 
-const ensureCassettePlayer = () =>
-  loadOnce("cassettePlayer", async () => {
-    const { PixelCassettePlayer } = await import("./modules/cassette-player.js");
-    loadedControllers.cassettePlayer = new PixelCassettePlayer({ soundEngine: sound });
-    return loadedControllers.cassettePlayer;
-  });
+const audioToggleBtn = document.getElementById("btn-toggle-audio");
+const audioLabelEl = document.getElementById("audio-status-label");
+const audioUnlockPill = document.getElementById("audio-unlock-pill");
+
+function syncAudioHud(state) {
+  const isEn = document.documentElement.lang === "en";
+  const isMuted = Boolean(sound.muted);
+  const isPlaying = Boolean(state?.isPlaying);
+  const needsUnlock = Boolean(state?.needsGestureUnlock) && !isMuted && !isPlaying;
+
+  if (audioUnlockPill) {
+    audioUnlockPill.hidden = !needsUnlock;
+    const lbl = document.getElementById("audio-unlock-label");
+    if (lbl) lbl.textContent = isEn ? "ENABLE SOUND" : "ACTIVAR SONIDO";
+  }
+
+  if (audioToggleBtn) {
+    audioToggleBtn.setAttribute("aria-pressed", String(!isMuted && isPlaying));
+    audioToggleBtn.classList.toggle("is-audio-waiting", needsUnlock);
+  }
+  if (audioLabelEl) {
+    if (isMuted) {
+      audioLabelEl.textContent = isEn ? "SOUND: OFF" : "SONIDO: OFF";
+    } else if (needsUnlock) {
+      audioLabelEl.textContent = isEn ? "TAP FOR SOUND" : "ACTIVAR SONIDO";
+    } else {
+      audioLabelEl.textContent = isEn ? "SOUND: ON" : "SONIDO: ON";
+    }
+  }
+}
+
+// Boot lightweight soundtrack controller on Frame 0 (4.6 kB gzip, artwork lazy-loaded at Stage 10)
+const cassettePlayer = new PixelCassettePlayer({
+  soundEngine: sound,
+  onStateChange: syncAudioHud,
+});
+window.__camiloCassette = cassettePlayer;
+
+audioUnlockPill?.addEventListener("click", () => {
+  // Synchronous play() call directly inside click handler for iOS Safari & Chrome Mobile!
+  sound.setMuted(false);
+  sound.unlockFromGesture();
+  cassettePlayer.unlockAndPlaySync();
+});
+
+const ensureCassettePlayer = () => Promise.resolve(cassettePlayer);
 
 const ensurePetdexStage = () =>
   loadOnce("petdexStage", async () => {
@@ -369,6 +410,8 @@ const STAGE_LOADERS = new Map([
   [stage11ContactEl, ensureStage11Watcher],
 ]);
 
+  loadedControllers.cassettePlayer = cassettePlayer;
+
 // Stream each heavy stage automatically ~450px before it enters the viewport!
 if ("IntersectionObserver" in window) {
   const streamObserver = new IntersectionObserver(
@@ -382,7 +425,7 @@ if ("IntersectionObserver" in window) {
         }
       });
     },
-    { rootMargin: "450px 0px 450px 0px", threshold: 0.01 }
+    { root: scrollContainer || null, rootMargin: "450px 0px 450px 0px", threshold: 0.01 }
   );
   STAGE_LOADERS.forEach((_fn, el) => {
     if (el) streamObserver.observe(el);
@@ -417,13 +460,19 @@ replayBtn?.addEventListener("click", () => {
   hero.playTurnOnSequence();
 });
 
-const audioToggleBtn = document.getElementById("btn-toggle-audio");
-const audioLabelEl = document.getElementById("audio-status-label");
-
 function toggleAudioMute() {
+  // If browser blocked autoplay and audio is waiting for a gesture, clicking the HUD audio button unlocks & starts it!
+  if (!sound.muted && cassettePlayer.needsGestureUnlock && !cassettePlayer.isPlaying) {
+    sound.unlockFromGesture();
+    cassettePlayer.unlockAndPlaySync();
+    return;
+  }
   const isMuted = sound.toggleMute();
-  if (audioToggleBtn) audioToggleBtn.setAttribute("aria-pressed", String(!isMuted));
-  if (audioLabelEl) audioLabelEl.textContent = isMuted ? "SONIDO: OFF" : "SONIDO: ON";
+  cassettePlayer.setMasterMuted(isMuted);
+  syncAudioHud({
+    isPlaying: cassettePlayer.isPlaying,
+    needsGestureUnlock: cassettePlayer.needsGestureUnlock,
+  });
 }
 
 audioToggleBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
@@ -769,7 +818,7 @@ quickNavBtns.forEach((btn) => {
   });
 });
 
-if ("IntersectionObserver" in window && quickNavBtns.length > 0) {
+  if ("IntersectionObserver" in window && quickNavBtns.length > 0) {
   const navObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -783,7 +832,7 @@ if ("IntersectionObserver" in window && quickNavBtns.length > 0) {
         });
       });
     },
-    { threshold: 0.25 }
+    { root: scrollContainer || null, threshold: 0.25 }
   );
   ORDERED_STAGES.forEach((sec) => navObserver.observe(sec));
 }
@@ -867,6 +916,10 @@ closeRotateToastBtn?.addEventListener("click", () => {
 const i18n = new PortfolioI18nController({
   onLanguageChange: (lang) => {
     sound.playHoverBlip();
+    syncAudioHud({
+      isPlaying: cassettePlayer.isPlaying,
+      needsGestureUnlock: cassettePlayer.needsGestureUnlock,
+    });
     const lab = loadedControllers.packagingLab;
     const list = loadedControllers.packagingTroqueles;
     if (stage08FooterCounterEl && lab?.activeMeta && list) {

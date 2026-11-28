@@ -593,6 +593,7 @@ export class LofiRoom3DController {
       return;
     }
     const target = this.canvas.closest("section") || this.canvas;
+    const scrollRoot = document.getElementById("portfolio-scroll-container") || null;
     const preloadObs = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !this.propsLoaded) {
@@ -601,22 +602,30 @@ export class LofiRoom3DController {
           preloadObs.disconnect();
         }
       },
-      { rootMargin: "900px 0px" }
+      { root: scrollRoot, rootMargin: "900px 0px" }
     );
     preloadObs.observe(target);
 
     const obs = new IntersectionObserver(
       ([entry]) => {
         this.isVisible = entry.isIntersecting;
-        if (this.isVisible) {
+        if (this.isVisible && document.visibilityState === "visible") {
           this.startLoop();
         } else {
           this.stopLoop();
         }
       },
-      { threshold: 0.05 }
+      { root: scrollRoot, threshold: 0.05 }
     );
     obs.observe(target);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && this.isVisible) {
+        this.startLoop();
+      } else {
+        this.stopLoop();
+      }
+    });
   }
 
   initScene() {
@@ -624,6 +633,14 @@ export class LofiRoom3DController {
       canvas: this.canvas,
       antialias: true,
       powerPreference: "high-performance",
+    });
+    this.canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      this.stopLoop();
+    });
+    this.canvas.addEventListener("webglcontextrestored", () => {
+      this.handleResize?.();
+      if (this.isVisible) this.startLoop();
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;

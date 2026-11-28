@@ -1392,6 +1392,18 @@ export class PackagingLab3DController {
       return;
     }
 
+    this.canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      if (this.frameRequest) {
+        cancelAnimationFrame(this.frameRequest);
+        this.frameRequest = 0;
+      }
+    });
+    this.canvas.addEventListener("webglcontextrestored", () => {
+      this.resize();
+      this.wake();
+    });
+
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1747,6 +1759,7 @@ export class PackagingLab3DController {
     this._resizeObserver = "ResizeObserver" in window ? new ResizeObserver(this._onResize) : null;
     this._resizeObserver?.observe(this.host);
 
+    const scrollRoot = document.getElementById("portfolio-scroll-container") || null;
     this._intersectionObserver =
       "IntersectionObserver" in window
         ? new IntersectionObserver(
@@ -1764,7 +1777,7 @@ export class PackagingLab3DController {
                 this.frameRequest = 0;
               }
             },
-            { threshold: 0.1 }
+            { root: scrollRoot, threshold: 0.06 }
           )
         : null;
     this._intersectionObserver?.observe(this.host);

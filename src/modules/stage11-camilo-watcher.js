@@ -295,24 +295,48 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     whistleNotes[i].y -= i * 18;
   }
 
-  // Observador de visibilidad para ahorrar 100% GPU cuando Stage 13 está fuera de pantalla
+  // Observador de visibilidad para ahorrar 100% GPU cuando Stage 14 está fuera de pantalla (cancela RAF real)
   let isStageVisible = false;
+  let watcherRafId = 0;
   const contactSection = document.getElementById('stage-11-contact') || canvas;
+  const scrollRoot = document.getElementById('portfolio-scroll-container') || null;
+  const resumeWatcherLoop = () => {
+    if (!watcherRafId && isStageVisible && document.visibilityState === 'visible') {
+      watcherRafId = requestAnimationFrame(renderFrame);
+    }
+  };
   if ('IntersectionObserver' in window && contactSection) {
     new IntersectionObserver(
       ([entry]) => {
         isStageVisible = entry.isIntersecting;
+        if (isStageVisible) {
+          resumeWatcherLoop();
+        } else if (watcherRafId) {
+          cancelAnimationFrame(watcherRafId);
+          watcherRafId = 0;
+        }
       },
-      { threshold: 0.03 }
+      { root: scrollRoot, threshold: 0.03 }
     ).observe(contactSection);
   } else {
     isStageVisible = true;
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      resumeWatcherLoop();
+    } else if (watcherRafId) {
+      cancelAnimationFrame(watcherRafId);
+      watcherRafId = 0;
+    }
+  });
 
   // Render Loop 60fps (Mesh-Warp 2D + Ticks Cómic + Notas de Silbido)
   function renderFrame(now) {
-    requestAnimationFrame(renderFrame);
-    if (!isStageVisible || document.visibilityState !== 'visible') return;
+    if (!isStageVisible || document.visibilityState !== 'visible') {
+      watcherRafId = 0;
+      return;
+    }
+    watcherRafId = requestAnimationFrame(renderFrame);
 
     // Rotación automática de mirada cada 3.6s cuando el usuario no hace hover
     if (!isHoverLocked && now - lastAutoSwitch > 3600) {
@@ -543,7 +567,7 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
   }
 
   setGazeTarget('wa', { fromHover: false, burstNotes: false });
-  requestAnimationFrame(renderFrame);
+  resumeWatcherLoop();
 
   return {
     setGazeTarget,

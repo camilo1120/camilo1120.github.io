@@ -7,21 +7,68 @@ export class SoundEngine {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.gestureUnlocked = false;
     this.activeKeys = new Set();
     this.onKeyActivity = null;
+    this._bindGestureUnlock();
   }
 
-   ensureContext() {
+  _bindGestureUnlock() {
+    const unlock = () => {
+      this.unlockFromGesture();
+      ["pointerdown", "touchstart", "click", "keydown"].forEach((ev) => {
+        window.removeEventListener(ev, unlock, true);
+      });
+    };
+    ["pointerdown", "touchstart", "click", "keydown"].forEach((ev) => {
+      window.addEventListener(ev, unlock, { capture: true, passive: true });
+    });
+  }
+
+  unlockFromGesture() {
+    this.gestureUnlocked = true;
     if (this.muted) return null;
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
-      this.ctx = new AudioCtx();
+      try {
+        this.ctx = new AudioCtx();
+      } catch (_e) {
+        return null;
+      }
+    }
+    if (this.ctx.state === "suspended") {
+      try {
+        const res = this.ctx.resume();
+        if (res && typeof res.catch === "function") res.catch(() => {});
+      } catch (_e) {
+        // ignore
+      }
+    }
+    return this.ctx;
+  }
+
+  ensureContext() {
+    // Never instantiate AudioContext before a user gesture (prevents Chrome autoplay console warnings)
+    if (this.muted || !this.gestureUnlocked) return null;
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      try {
+        this.ctx = new AudioCtx();
+      } catch (_e) {
+        return null;
+      }
     }
     if (this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  setMuted(isMuted) {
+    this.muted = Boolean(isMuted);
+    return this.muted;
   }
 
   toggleMute() {

@@ -358,22 +358,41 @@ export class PetdexStageController {
 
     this.bindUI();
     this.isVisible = false;
+    this.rafId = 0;
     const pokemonSection =
       document.getElementById("stage-pokemon-petdex") || this.canvas?.parentElement;
+    const scrollRoot = document.getElementById("portfolio-scroll-container") || null;
+    const resumeLoop = () => {
+      if (!this.rafId && this.isVisible && document.visibilityState === "visible") {
+        this.lastFrameTime = performance.now();
+        this.rafId = requestAnimationFrame((now) => this.loop(now));
+      }
+    };
     if ("IntersectionObserver" in window && pokemonSection) {
       new IntersectionObserver(
         ([entry]) => {
           this.isVisible = entry.isIntersecting;
           if (this.isVisible) {
-            this.lastFrameTime = performance.now();
+            resumeLoop();
+          } else if (this.rafId) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = 0;
           }
         },
-        { threshold: 0.03 }
+        { root: scrollRoot, threshold: 0.03 }
       ).observe(pokemonSection);
     } else {
       this.isVisible = true;
+      resumeLoop();
     }
-    requestAnimationFrame((now) => this.loop(now));
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        resumeLoop();
+      } else if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = 0;
+      }
+    });
   }
 
   get activeActorMeta() {
@@ -1162,11 +1181,11 @@ export class PetdexStageController {
   }
 
   loop(now) {
-    requestAnimationFrame((t) => this.loop(t));
     if (!this.isVisible || document.visibilityState !== "visible") {
-      this.lastFrameTime = now;
+      this.rafId = 0;
       return;
     }
+    this.rafId = requestAnimationFrame((t) => this.loop(t));
     if (!this.ctx || !this.canvas) return;
     const dt = Math.min(0.05, Math.max(0.004, (now - this.lastFrameTime) / 1000));
     this.lastFrameTime = now;

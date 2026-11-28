@@ -364,6 +364,17 @@ export class Stage09GalleryController {
       alpha: false,
       powerPreference: "high-performance",
     });
+    this.canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = 0;
+      }
+    });
+    this.canvas.addEventListener("webglcontextrestored", () => {
+      this.handleResize();
+      if (this.isVisible) this.startLoop();
+    });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -917,10 +928,11 @@ export class Stage09GalleryController {
       this.startLoop();
       return;
     }
+    const scrollRoot = document.getElementById("portfolio-scroll-container") || null;
     const obs = new IntersectionObserver(
       ([entry]) => {
         this.isVisible = entry.isIntersecting;
-        if (this.isVisible) {
+        if (this.isVisible && document.visibilityState === "visible") {
           this.lastTime = performance.now();
           this.startLoop();
         } else if (this.rafId) {
@@ -928,9 +940,19 @@ export class Stage09GalleryController {
           this.rafId = 0;
         }
       },
-      { threshold: 0.08 }
+      { root: scrollRoot, threshold: 0.06 }
     );
     obs.observe(this.stageEl);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && this.isVisible) {
+        this.lastTime = performance.now();
+        this.startLoop();
+      } else if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = 0;
+      }
+    });
   }
 
   startLoop() {

@@ -1248,18 +1248,38 @@ export class KnightAsciiStageController {
       this.isVisible = true;
       return;
     }
+    const scrollRoot = document.getElementById("portfolio-scroll-container") || null;
     this.observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           this.isVisible = entry.isIntersecting;
-          if (!this.isVisible && this.mirrorActive) {
-            this.stopAsciiMirror();
+          if (this.isVisible && document.visibilityState === "visible") {
+            this.lastFrameAt = performance.now();
+            this.startLoop();
+          } else {
+            if (this.rafId) {
+              cancelAnimationFrame(this.rafId);
+              this.rafId = 0;
+            }
+            if (this.mirrorActive) {
+              this.stopAsciiMirror();
+            }
           }
         });
       },
-      { threshold: 0.06 }
+      { root: scrollRoot, threshold: 0.04 }
     );
     this.observer.observe(this.stageEl);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && this.isVisible) {
+        this.lastFrameAt = performance.now();
+        this.startLoop();
+      } else if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = 0;
+      }
+    });
   }
 
   handleResize() {
@@ -1306,12 +1326,13 @@ export class KnightAsciiStageController {
   }
 
   startLoop() {
+    if (this.rafId || !this.isVisible) return;
     const tick = (now) => {
-      this.rafId = requestAnimationFrame(tick);
       if (!this.isVisible || document.visibilityState !== "visible") {
-        this.lastFrameAt = now;
+        this.rafId = 0;
         return;
       }
+      this.rafId = requestAnimationFrame(tick);
       const dt = clamp((now - this.lastFrameAt) / 1000, 0.004, 0.055);
       this.lastFrameAt = now;
       this.time += dt;

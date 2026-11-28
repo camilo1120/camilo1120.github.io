@@ -47,11 +47,20 @@ export const CASSETTE_TRACKS = [
 ];
 
 export class PixelCassettePlayer {
-  constructor({ soundEngine } = {}) {
+  constructor({ soundEngine, onStateChange = null } = {}) {
+    // Singleton guard: prevent double music playback
+    if (window.__camiloCassetteSingleton) {
+      return window.__camiloCassetteSingleton;
+    }
+    window.__camiloCassetteSingleton = this;
+
     this.sound = soundEngine;
+    this.onStateChange = onStateChange;
     this.trackIndex = 0; // Track 0 = NEON OVERDRIVE (default on entry!)
     this.isPlaying = false;
     this.userStopped = false;
+    this.needsGestureUnlock = false;
+    this.isMutedByMaster = false;
     this.pendingSeekTime = 48;
     this.targetVolume = 0.72;
     this.fadeMultiplier = 1.0;
@@ -65,31 +74,63 @@ export class PixelCassettePlayer {
     this.vuPhase = 0;
     this.floatingNotes = [];
     this.lastNoteAt = 0;
+    this._unlockCleanup = null;
 
-    // Cargar imagen pixel-art oficial de la grabadora
+    // Lazy-load boombox pixel art image when Stage 10 approaches (keeps Frame-0 startup instant!)
     this.boomboxImg = new Image();
     this.boomboxImgLoaded = false;
+    this._boomboxImgRequested = false;
     this.boomboxImg.onload = () => {
       this.boomboxImgLoaded = true;
       this.drawBoombox(performance.now());
     };
-    this.boomboxImg.src = BOOMBOX_IMG_URL;
 
     const legacyDock = document.getElementById("pixel-cassette-dock");
     if (legacyDock) legacyDock.remove();
 
     this.audio = new Audio();
-    this.audio.preload = "auto";
+    this.audio.preload = "metadata";
+    this.audio.playsInline = true;
+    this.audio.setAttribute?.("playsinline", "");
     this.audio.volume = 0; // Comienza en silencio para hacer fade-in suave
-    this.audio.crossOrigin = "anonymous";
 
     this.bindStageElements();
     this.bindEvents();
+    this.observeBoomboxVisibility();
 
-    // Cargar NEON OVERDRIVE en el segundo 48 y arrancar con aparición gradual de volumen
+    // Cargar NEON OVERDRIVE en el segundo 48 e intentar arranque inmediato + desbloqueo síncrono
     this.loadTrack(0, { autoplay: true, startAtSec: 48 });
     this.setupAutoStartOnEntry();
-    this.drawBoombox(performance.now());
+  }
+
+  ensureBoomboxArtwork() {
+    if (this._boomboxImgRequested) return;
+    this._boomboxImgRequested = true;
+    this.boomboxImg.src = BOOMBOX_IMG_URL;
+  }
+
+  observeBoomboxVisibility() {
+    if (!this.stageEl || !("IntersectionObserver" in window)) {
+      this.isStageVisible = true;
+      this.ensureBoomboxArtwork();
+      return;
+    }
+    this.isStageVisible = false;
+    const scrollRoot = document.getElementById("portfolio-scroll-container") || null;
+    new IntersectionObserver(
+      ([entry]) => {
+        this.isStageVisible = entry.isIntersecting;
+        if (this.isStageVisible) {
+          this.ensureBoomboxArtwork();
+          this.drawBoombox(performance.now());
+          if (this.isPlaying) this.startLoop();
+        } else if (this.rafId) {
+          cancelAnimationFrame(this.rafId);
+          this.rafId = 0;
+        }
+      },
+      { root: scrollRoot, rootMargin: "350px 0px", threshold: 0.02 }
+    ).observe(this.stageEl);
   }
 
   get currentTrack() {
@@ -226,47 +267,94 @@ export class PixelCassettePlayer {
   }
 
   setupAutoStartOnEntry() {
-    const unlockEvents = [
-      "pointerdown",
-      "keydown",
-      "wheel",
-      "touchstart",
-      "click",
-      "mousemove",
-    ];
-    const onFirstInteraction = () => {
-      if (this.userStopped) {
+    // Only trusted activation gestures that unlock audio synchronously on Chrome + iOS Safari
+    const unlockEvents = ["pointerdown", "touchstart", "click", "keydown"];
+    const onFirstInteraction = (e) => {
+      // Let explicit mute / stop button clicks handle their own state without forcing play
+      if (e?.target?.closest?.("#btn-toggle-audio, #btn-boombox-stop, #btn-boombox-play")) {
+        return;
+      }
+      if (this.userStopped || this.isMutedByMaster) {
         cleanup();
         return;
       }
       if (!this.isPlaying) {
-        this.applyPendingSeek();
-        this.audio.volume = 0;
-        this.audio
-          .play()
-          .then(() => {
-            this.isPlaying = true;
-            this.applyPendingSeek();
-            this.startVolumeFadeIn(this.currentTrack.fadeInMs || 3800);
-            this.syncPlayUI();
-            this.startLoop();
-            cleanup();
-          })
-          .catch(() => {
-            // Reintentará en el próximo gesto real (pointerdown / click / keydown)
-          });
+        this.unlockAndPlaySync();
       } else {
         cleanup();
       }
     };
     const cleanup = () => {
       unlockEvents.forEach((ev) =>
-        window.removeEventListener(ev, onFirstInteraction)
+        window.removeEventListener(ev, onFirstInteraction, true)
       );
+      this._unlockCleanup = null;
     };
+    this._unlockCleanup = cleanup;
     unlockEvents.forEach((ev) =>
-      window.addEventListener(ev, onFirstInteraction, { passive: true })
+      window.addEventListener(ev, onFirstInteraction, { capture: true, passive: true })
     );
+  }
+
+  /**
+   * Synchronous gesture-safe unlock (zero `await` before `this.audio.play()` so iOS Safari
+   * and Chrome Mobile unlock immediately on the very first touch or key press).
+   */
+  unlockAndPlaySync() {
+    this.sound?.unlockFromGesture?.();
+    if (this.userStopped || this.isMutedByMaster) return;
+    this.applyPendingSeek();
+    try {
+      this.audio.muted = false;
+      this.audio.volume = 0;
+    } catch (_e) {
+      // iOS Safari volume is hardware-controlled (read-only)
+    }
+    const playPromise = this.audio.play();
+    if (playPromise && typeof playPromise.then === "function") {
+      playPromise
+        .then(() => {
+          this.isPlaying = true;
+          this.needsGestureUnlock = false;
+          this.applyPendingSeek();
+          this.startVolumeFadeIn(this.currentTrack.fadeInMs || 3800);
+          this._unlockCleanup?.();
+          this.syncPlayUI();
+          if (this.isStageVisible) this.startLoop();
+        })
+        .catch(() => {
+          this.isPlaying = false;
+          this.needsGestureUnlock = true;
+          this.syncPlayUI();
+        });
+    } else {
+      this.isPlaying = true;
+      this.needsGestureUnlock = false;
+      this._unlockCleanup?.();
+      this.startVolumeFadeIn(this.currentTrack.fadeInMs || 3800);
+      this.syncPlayUI();
+      if (this.isStageVisible) this.startLoop();
+    }
+  }
+
+  setMasterMuted(muted) {
+    this.isMutedByMaster = Boolean(muted);
+    if (this.isMutedByMaster) {
+      this.userStopped = true;
+      this.needsGestureUnlock = false;
+      this.cancelVolumeFade();
+      this.audio.pause();
+      this.isPlaying = false;
+      this.syncPlayUI();
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = 0;
+      }
+      this.drawBoombox(performance.now());
+    } else {
+      this.userStopped = false;
+      this.unlockAndPlaySync();
+    }
   }
 
   loadTrack(index, { autoplay = false, startAtSec = null } = {}) {
@@ -280,7 +368,11 @@ export class PixelCassettePlayer {
       startAtSec !== null ? startAtSec : track.startTime || 0;
 
     this.audio.src = track.src;
-    this.audio.volume = 0;
+    try {
+      this.audio.volume = 0;
+    } catch (_e) {
+      // iOS hardware volume
+    }
     this.audio.load();
 
     this.stageEl?.setAttribute("data-boombox-theme", track.theme);
@@ -295,10 +387,12 @@ export class PixelCassettePlayer {
     this.btnSideA?.classList.toggle("is-active", track.id === "everything-new");
     this.btnSideB?.classList.toggle("is-active", track.id === "neon-overdrive");
 
-    this.drawBoombox(performance.now());
+    if (this.isStageVisible) {
+      this.drawBoombox(performance.now());
+    }
     this.updateProgressUI();
 
-    if (autoplay) {
+    if (autoplay && !this.isMutedByMaster) {
       this.userStopped = false;
       this.play();
     } else {
@@ -306,25 +400,40 @@ export class PixelCassettePlayer {
     }
   }
 
-  async play() {
+  play() {
     this.userStopped = false;
+    this.isMutedByMaster = false;
     this.applyPendingSeek();
-    this.audio.volume = 0;
     try {
-      await this.audio.play();
-      this.applyPendingSeek();
-      this.isPlaying = true;
-      this.startVolumeFadeIn(this.currentTrack.fadeInMs || 3800);
-      this.syncPlayUI();
-      this.startLoop();
-    } catch {
-      this.isPlaying = false;
-      this.syncPlayUI();
+      this.audio.muted = false;
+      this.audio.volume = 0;
+    } catch (_e) {
+      // ignore iOS read-only volume
     }
+    const playPromise = this.audio.play();
+    if (playPromise && typeof playPromise.then === "function") {
+      return playPromise
+        .then(() => {
+          this.applyPendingSeek();
+          this.isPlaying = true;
+          this.needsGestureUnlock = false;
+          this._unlockCleanup?.();
+          this.startVolumeFadeIn(this.currentTrack.fadeInMs || 3800);
+          this.syncPlayUI();
+          if (this.isStageVisible) this.startLoop();
+        })
+        .catch(() => {
+          this.isPlaying = false;
+          this.needsGestureUnlock = true;
+          this.syncPlayUI();
+        });
+    }
+    return Promise.resolve();
   }
 
   pause() {
     this.userStopped = true;
+    this.needsGestureUnlock = false;
     this.cancelVolumeFade();
     this.audio.pause();
     this.isPlaying = false;
@@ -333,11 +442,12 @@ export class PixelCassettePlayer {
       cancelAnimationFrame(this.rafId);
       this.rafId = 0;
     }
-    this.drawBoombox(performance.now());
+    if (this.isStageVisible) this.drawBoombox(performance.now());
   }
 
   stopAndMuteMusic() {
     this.userStopped = true;
+    this.needsGestureUnlock = false;
     this.cancelVolumeFade();
     this.audio.pause();
     this.audio.currentTime = this.currentTrack.startTime || 0;
@@ -348,14 +458,14 @@ export class PixelCassettePlayer {
       this.rafId = 0;
     }
     this.updateProgressUI();
-    this.drawBoombox(performance.now());
+    if (this.isStageVisible) this.drawBoombox(performance.now());
   }
 
   togglePlay() {
     if (this.isPlaying) {
       this.pause();
     } else {
-      this.play();
+      this.unlockAndPlaySync();
     }
   }
 
@@ -368,7 +478,9 @@ export class PixelCassettePlayer {
     if (this.statusBadgeEl) {
       this.statusBadgeEl.textContent = this.isPlaying
         ? `● SONANDO EN EL SITIO · ${this.currentTrack.side}`
-        : "⏹ MÚSICA QUITAR / EN PAUSA";
+        : this.needsGestureUnlock
+          ? "🔊 TOCA PARA ACTIVAR SONIDO"
+          : "⏹ MÚSICA QUITAR / EN PAUSA";
       this.statusBadgeEl.classList.toggle("is-live", this.isPlaying);
     }
     if (this.btnPlay) {
@@ -376,6 +488,12 @@ export class PixelCassettePlayer {
         ? "<span>⏸ PAUSAR CASETE</span>"
         : "<span>▶ REPRODUCIR CASETE</span>";
     }
+    this.onStateChange?.({
+      isPlaying: this.isPlaying,
+      needsGestureUnlock: this.needsGestureUnlock,
+      isMuted: this.isMutedByMaster || this.userStopped,
+      trackTitle: this.currentTrack.title,
+    });
   }
 
   updateProgressUI() {
@@ -463,32 +581,11 @@ export class PixelCassettePlayer {
   }
 
   startLoop() {
-    if (this.rafId) return;
-    if (typeof this.isStageVisible === "undefined") {
-      if (this.stageEl && "IntersectionObserver" in window) {
-        this.isStageVisible = false;
-        new IntersectionObserver(
-          ([entry]) => {
-            this.isStageVisible = entry.isIntersecting;
-            if (this.isStageVisible) {
-              this.drawBoombox(performance.now());
-            }
-          },
-          { threshold: 0.03 }
-        ).observe(this.stageEl);
-      } else {
-        this.isStageVisible = true;
-      }
-    }
+    if (this.rafId || !this.isPlaying || !this.isStageVisible) return;
     this.lastTick = performance.now();
     const tick = (now) => {
-      if (!this.isPlaying) {
+      if (!this.isPlaying || !this.isStageVisible || document.visibilityState !== "visible") {
         this.rafId = 0;
-        return;
-      }
-      if (!this.isStageVisible || document.visibilityState !== "visible") {
-        this.lastTick = now;
-        this.rafId = requestAnimationFrame(tick);
         return;
       }
       const dt = Math.min(50, now - this.lastTick);

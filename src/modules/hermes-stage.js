@@ -298,10 +298,11 @@ export class HermesStageController {
 
   observeVisibility() {
     if ("IntersectionObserver" in window) {
+      const scrollRoot = document.getElementById("portfolio-scroll-container") || null;
       const obs = new IntersectionObserver(
         ([entry]) => {
           this.isVisible = entry.isIntersecting;
-          if (this.isVisible) {
+          if (this.isVisible && document.visibilityState === "visible") {
             this.handleResize();
             if (!this.hasPlayedEntrance) {
               this.hasPlayedEntrance = true;
@@ -318,7 +319,7 @@ export class HermesStageController {
             }
           }
         },
-        { threshold: 0.05 }
+        { root: scrollRoot, threshold: 0.05 }
       );
       obs.observe(this.stageEl);
     } else {

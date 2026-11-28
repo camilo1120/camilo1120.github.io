@@ -254,23 +254,20 @@ export class CrtHeroController {
     gsap.set(this.crtSparkEl, { opacity: 0, scale: 0 });
     gsap.set(this.crtBeamEl, { opacity: 0, scaleX: 0.008, scaleY: 1 });
     gsap.set(this.crtFlashEl, { opacity: 0 });
-    gsap.set(this.vortexCanvas, { opacity: 0 });
+    gsap.set(this.vortexCanvas, { opacity: 0.25 });
     gsap.set(this.rigWrap, {
       opacity: 0,
-      scaleX: isLightGpu ? 1.18 : 1.42,
-      scaleY: isLightGpu ? 0.08 : 0.015,
-      ...(isLightGpu
-        ? { filter: "none" }
-        : {
-            filter:
-              "brightness(2.4) contrast(1.3) drop-shadow(0 0 24px rgba(192, 132, 252, 0.85))",
-          }),
+      scaleX: isLightGpu ? 1.16 : 1.38,
+      scaleY: isLightGpu ? 0.08 : 0.02,
+      clearProps: "filter",
     });
     gsap.set(uiBlocks, { opacity: 0, y: 12 });
 
     const tl = gsap.timeline({
       onComplete: () => {
         this.isPoweredOn = true;
+        // Restore full CSS multi-layer optical neon glow cleanly after intro
+        gsap.set(this.rigWrap, { clearProps: "filter" });
         this.scheduleNextBlink();
       },
     });
@@ -279,55 +276,55 @@ export class CrtHeroController {
     tl.fromTo(
       this.crtSparkEl,
       { opacity: 0, scale: 0.1 },
-      { opacity: 1, scale: 1.65, duration: 0.30, ease: "power2.out" },
-      0.08
+      { opacity: 1, scale: 1.65, duration: 0.26, ease: "power2.out" },
+      0.06
     ).to(
       this.crtSparkEl,
-      { scale: 1.0, duration: 0.14, ease: "sine.inOut" },
-      0.38
+      { scale: 1.0, duration: 0.12, ease: "sine.inOut" },
+      0.32
     );
 
     tl.fromTo(
       this.crtBeamEl,
       { opacity: 1, scaleX: 0.015, scaleY: 1 },
-      { opacity: 1, scaleX: 1, scaleY: 1.35, duration: 0.58, ease: "power3.inOut" },
-      0.42
+      { opacity: 1, scaleX: 1, scaleY: 1.35, duration: 0.48, ease: "power3.inOut" },
+      0.36
     )
       .to(
         this.crtSparkEl,
-        { opacity: 0, scale: 2.6, duration: 0.30, ease: "power2.out" },
-        0.64
+        { opacity: 0, scale: 2.6, duration: 0.26, ease: "power2.out" },
+        0.54
       )
       .to(
         this.crtFlashEl,
-        { opacity: 0.50, duration: 0.48, ease: "power2.in" },
-        0.52
+        { opacity: 0.52, duration: 0.40, ease: "power2.in" },
+        0.44
       );
 
     tl.to(
       this.crtCurtainEl,
-      { opacity: 0, duration: 0.52, ease: "power3.out" },
-      1.04
+      { opacity: 0, duration: 0.46, ease: "power3.out" },
+      0.86
     )
       .to(
         this.crtBeamEl,
-        { scaleY: 120, opacity: 0, duration: 0.64, ease: "expo.out" },
-        1.02
+        { scaleY: 120, opacity: 0, duration: 0.54, ease: "expo.out" },
+        0.84
       )
       .to(
         this.crtFlashEl,
-        { opacity: 0.92, duration: 0.16, ease: "power2.out" },
-        1.02
+        { opacity: 0.90, duration: 0.14, ease: "power2.out" },
+        0.84
       )
       .to(
         this.crtFlashEl,
-        { opacity: 0, duration: 0.78, ease: "power2.out" },
-        1.18
+        { opacity: 0, duration: 0.68, ease: "power2.out" },
+        0.98
       )
       .to(
         this.vortexCanvas,
-        { opacity: 1, duration: 0.80, ease: "power2.out" },
-        1.06
+        { opacity: 1, duration: 0.72, ease: "power2.out" },
+        0.88
       )
       .to(
         this.rigWrap,
@@ -335,27 +332,21 @@ export class CrtHeroController {
           opacity: 1,
           scaleX: 1,
           scaleY: 1,
-          ...(isLightGpu
-            ? { filter: "none" }
-            : {
-                filter:
-                  "brightness(1.05) drop-shadow(0 0 28px rgba(168, 85, 247, 0.45))",
-              }),
-          duration: isLightGpu ? 0.52 : 0.72,
+          duration: isLightGpu ? 0.50 : 0.68,
           ease: "elastic.out(1, 0.72)",
         },
-        1.02
+        0.86
       );
 
     tl.to(
       uiBlocks,
-      { opacity: 1, y: 0, duration: 0.42, stagger: 0.06, ease: "back.out(1.3)" },
-      1.32
+      { opacity: 1, y: 0, duration: 0.38, stagger: 0.05, ease: "back.out(1.3)" },
+      1.10
     );
 
     tl.add(() => {
       this.triggerBlink(true);
-    }, 1.86);
+    }, 1.56);
   }
 
   scheduleNextBlink() {
@@ -370,34 +361,53 @@ export class CrtHeroController {
   }
 
   initVortexCanvas() {
-    // Buffer liviano 220x220 escalado por GPU vía CSS (100x menos píxeles que 2880x1800 -> cero trabas en móvil/PC!)
     if (!this.vortexCanvas) return;
-    this.vortexCanvas.width = 220;
-    this.vortexCanvas.height = 220;
-    this.vortexCtx = this.vortexCanvas.getContext("2d", { alpha: false });
+    this.vortexCtx = this.vortexCanvas.getContext("2d", { alpha: true });
     this.lastGlowDrawAt = 0;
+
+    this.resizeVortexCanvas();
+    this._onVortexResize = () => this.resizeVortexCanvas();
+    window.addEventListener("resize", this._onVortexResize, { passive: true });
+    // Paint Frame 0 immediately so Stage 01 NEVER renders a dead/empty canvas
+    this.renderAmbientPurpleLight(performance.now(), true);
   }
 
-  renderAmbientPurpleLight(now) {
+  resizeVortexCanvas() {
+    if (!this.vortexCanvas) return;
+    const rect = this.stageEl?.getBoundingClientRect() || this.vortexCanvas.getBoundingClientRect();
+    const cssW = Math.max(320, rect.width || window.innerWidth || 390);
+    const cssH = Math.max(240, rect.height || window.innerHeight || 600);
+    const maxDim = cssW < 760 ? 300 : 420;
+    const scale = Math.min(1, maxDim / Math.max(cssW, cssH));
+    const targetW = Math.max(180, Math.round(cssW * scale));
+    const targetH = Math.max(180, Math.round(cssH * scale));
+    if (this.vortexCanvas.width !== targetW || this.vortexCanvas.height !== targetH) {
+      this.vortexCanvas.width = targetW;
+      this.vortexCanvas.height = targetH;
+    }
+  }
+
+  renderAmbientPurpleLight(now, force = false) {
     if (!this.vortexCanvas || !this.vortexCtx) return;
-    if (now - this.lastGlowDrawAt < 33) return; // 30 FPS suave para el halo ambiental
+    if (!force && now - this.lastGlowDrawAt < 33) return; // Smooth 30 FPS subtle dark-purple cathode ambiance
     this.lastGlowDrawAt = now;
+
     const ctx = this.vortexCtx;
     const W = this.vortexCanvas.width;
     const H = this.vortexCanvas.height;
     const breath = 1 + Math.sin(now * 0.0016) * 0.045;
-    const cx = W * 0.5 + this.headTilt.x * 0.45;
-    const cy = H * 0.5 + this.headTilt.y * 0.45;
-    const glowR = Math.min(W, H) * 0.48 * breath;
+    const cx = W * 0.5 + this.headTilt.x * (W * 0.0032);
+    const cy = H * 0.5 + this.headTilt.y * (H * 0.0032);
+    const glowR = Math.min(W, H) * 0.54 * breath;
 
-    ctx.fillStyle = "#06040b";
-    ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);
 
-    const purpleGrad = ctx.createRadialGradient(cx, cy, glowR * 0.08, cx, cy, glowR * 1.25);
-    purpleGrad.addColorStop(0, "rgba(192, 132, 252, 0.36)");
-    purpleGrad.addColorStop(0.32, "rgba(147, 51, 234, 0.26)");
-    purpleGrad.addColorStop(0.64, "rgba(88, 28, 135, 0.12)");
-    purpleGrad.addColorStop(1, "rgba(6, 4, 11, 0)");
+    // Subtle moody cathode purple ambient haze matching Camilo's exact reference (no harsh disc, no dots)
+    const purpleGrad = ctx.createRadialGradient(cx, cy, glowR * 0.06, cx, cy, glowR * 1.45);
+    purpleGrad.addColorStop(0, "rgba(168, 85, 247, 0.24)");
+    purpleGrad.addColorStop(0.32, "rgba(126, 34, 206, 0.15)");
+    purpleGrad.addColorStop(0.64, "rgba(88, 28, 135, 0.065)");
+    purpleGrad.addColorStop(1, "rgba(5, 3, 10, 0)");
 
     ctx.fillStyle = purpleGrad;
     ctx.fillRect(0, 0, W, H);
@@ -405,20 +415,15 @@ export class CrtHeroController {
 
   startLoop() {
     this.isVisible = true;
-    const hostSection =
-      document.getElementById("stage-01-portada") || this.stageEl;
-    if ("IntersectionObserver" in window && hostSection) {
-      new IntersectionObserver(
-        ([entry]) => {
-          this.isVisible = entry.isIntersecting;
-        },
-        { threshold: 0.02 }
-      ).observe(hostSection);
-    }
+    this.rafId = 0;
 
     const tick = (now) => {
-      requestAnimationFrame(tick);
-      if (!this.isVisible || document.visibilityState !== "visible") return;
+      if (!this.isVisible || document.visibilityState !== "visible") {
+        this.rafId = 0;
+        return;
+      }
+      this.rafId = requestAnimationFrame(tick);
+
       if (now - this.pointer.lastMoveAt > 2400) {
         if (now > this.gaze.nextSaccadeAt) {
           const choices = [0, 0, -19, 19, -14, 14];
@@ -467,6 +472,41 @@ export class CrtHeroController {
 
       this.renderAmbientPurpleLight(now);
     };
-    requestAnimationFrame(tick);
+
+    const resumeLoop = () => {
+      if (!this.rafId && this.isVisible && document.visibilityState === "visible") {
+        this.resizeVortexCanvas();
+        this.rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const hostSection =
+      document.getElementById("stage-01-portada") || this.stageEl;
+    const scrollRoot = document.getElementById("portfolio-scroll-container") || null;
+    if ("IntersectionObserver" in window && hostSection) {
+      new IntersectionObserver(
+        ([entry]) => {
+          this.isVisible = entry.isIntersecting;
+          if (this.isVisible) {
+            resumeLoop();
+          } else if (this.rafId) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = 0;
+          }
+        },
+        { root: scrollRoot, threshold: 0.02 }
+      ).observe(hostSection);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        resumeLoop();
+      } else if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = 0;
+      }
+    });
+
+    resumeLoop();
   }
 }

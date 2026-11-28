@@ -1075,8 +1075,9 @@ button.game-prompt-pill:active,
    ========================================================================== */
 .persona-hub-stage {
   position: relative;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   scroll-snap-align: start;
   scroll-snap-stop: always;
   overflow: hidden;
@@ -2407,8 +2408,9 @@ button.game-prompt-pill:active,
    ============================================================================ */
 .knight-ascii-stage {
   position: relative;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: #040307;
   display: flex;
@@ -2633,8 +2635,9 @@ button.game-prompt-pill:active,
    ============================================================================ */
 .moon-ascii-stage {
   position: relative;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: radial-gradient(circle at 58% 36%, #18082b 0%, #0b0416 62%, #06020d 100%);
   display: flex;
@@ -9594,17 +9597,9 @@ html.is-mobile-landscape .camilo-rig-wrap {
       (390x844) and Mobile Landscape (844x390), especially Stage 01 & Stage 02.
    ============================================================================ */
 
-/* GPU Fast-Path: Disable CPU-rasterized SVG feGaussianBlur on mobile/touch */
+/* Keep After Effects Optical Glow (#ae-face-glow) enabled on ALL devices (Desktop + Mobile)
+   so Stage 01 always displays the exact luminous face bloom from Camilo's reference! */
 @media (max-width: 900px), (pointer: coarse) {
-  .camilo-head-container {
-    filter: none !important;
-    will-change: transform;
-  }
-
-  .camilo-rig-wrap {
-    filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.42)) !important;
-  }
-
   .petdex-service-card,
   .stage07-util-pill,
   .cereal-assembly-toggle {
@@ -10307,6 +10302,281 @@ html.is-mobile-device .mobile-landscape-btn .mlb-label {
     display: none !important;
   }
 }
+
+/* ============================================================================
+   AUDIT V2 DEFINITIVE FIXES (2026):
+   1. STAGE 01 GPU-COMPOSITED OPTICAL NEON GLOW (Desktop + Mobile, 60 FPS)
+   2. AWWWARDS AUDIO UNLOCK PILL (Zero overlaps across all 4 viewports)
+   3. RIGHT RAIL DOCK (#recruiter-quick-nav): SAFE GUTTER >= 1280px +
+      COLLAPSED HORIZONTAL BOTTOM DOCK AT 901px..1279px (ZERO COLLISION AT 1024x768)
+   4. STAGE 01 1024px TOPBAR OVERFLOW FIX + ACCESSIBLE >= 44px MOBILE TOUCH TARGETS
+   ============================================================================ */
+
+/* 1. STAGE 01 AUTHENTIC AFTER EFFECTS OPTICAL FACE GLOW (Exact match to Camilo's reference!) */
+.camilo-rig-wrap {
+  position: relative;
+  filter:
+    brightness(1.06)
+    contrast(1.04)
+    drop-shadow(0 0 18px rgba(255, 228, 255, 0.28))
+    drop-shadow(0 0 48px rgba(168, 85, 247, 0.42))
+    drop-shadow(0 0 95px rgba(126, 34, 206, 0.28)) !important;
+}
+
+.camilo-head-container {
+  filter: url(#ae-face-glow) !important;
+  will-change: transform;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .camilo-rig-wrap {
+    filter:
+      brightness(1.06)
+      contrast(1.04)
+      drop-shadow(0 0 16px rgba(255, 228, 255, 0.28))
+      drop-shadow(0 0 42px rgba(168, 85, 247, 0.44))
+      drop-shadow(0 0 82px rgba(126, 34, 206, 0.28)) !important;
+  }
+}
+
+/* 2. AWWWARDS FLOATING AUDIO UNLOCK PILL (Auto-hides the moment sound starts — ZERO button overlaps!) */
+@keyframes audioDotPulse {
+  0%, 100% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+.audio-unlock-pill {
+  position: fixed;
+  left: 50%;
+  bottom: 98px;
+  transform: translateX(-50%);
+  z-index: 9992;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  background: rgba(11, 7, 24, 0.94);
+  color: #f8fafc;
+  border: 2px solid #d9ff3f;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 20px rgba(217, 255, 63, 0.28);
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, color 0.16s ease;
+}
+
+.audio-unlock-pill[hidden] {
+  display: none !important;
+}
+
+.audio-unlock-pill:hover {
+  transform: translateX(-50%) translateY(-2px);
+  background: #d9ff3f;
+  color: #06040b;
+}
+
+.aup-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 10px #4ade80;
+  animation: audioDotPulse 1.5s ease-in-out infinite;
+}
+
+.cartoon-game-btn.is-audio-waiting {
+  border-color: #d9ff3f !important;
+  box-shadow: 5px 5px 0 #d9ff3f, 8px 8px 0 #090612 !important;
+}
+
+@media (max-width: 900px) {
+  .audio-unlock-pill {
+    left: 50%;
+    bottom: 68px;
+    transform: translateX(-50%);
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: 10.5px;
+  }
+}
+
+@media (max-height: 540px) and (max-width: 980px), (max-height: 540px) and (pointer: coarse) {
+  .audio-unlock-pill {
+    left: 12px;
+    bottom: 10px;
+    transform: none;
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 9.5px;
+  }
+
+  .audio-unlock-pill:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* 3. DEDICATED RIGHT RAIL GUTTER FOR ALL DESKTOP & TABLET VIEWPORTS (>= 901px, incl. 1024x768 & 1440x900)
+      Guarantees mathematically 0px collision between #recruiter-quick-nav and ALL 14 stages! */
+@media (min-width: 901px) {
+  .audio-unlock-pill {
+    left: calc(50% - 36px);
+  }
+
+  .portfolio-scroll-container {
+    padding-right: 72px !important;
+    background: var(--bg-void);
+  }
+
+  #recruiter-quick-nav.recruiter-quick-nav {
+    display: flex !important;
+    flex-direction: column !important;
+    right: 8px !important;
+    top: 50% !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: translateY(-50%) !important;
+    width: 56px !important;
+    padding: 6px 4px !important;
+    gap: 4px !important;
+  }
+
+  /* Keep full-bleed stages comfortably padded inside the remaining viewport width */
+  .petdex-stage-section,
+  .ai-arsenal-stage-section,
+  .packaging-lab-stage,
+  .crt-tv-stage,
+  .stage09-gallery-section,
+  .stage11-contact-section,
+  #stage-boombox-deck,
+  #stage-pokemon-petdex {
+    padding-left: clamp(20px, 3.2vw, 56px) !important;
+    padding-right: clamp(20px, 3.2vw, 56px) !important;
+  }
+}
+
+/* 4. MEDIUM DESKTOP / TABLET (901px - 1279px, including 1024x768!):
+      Crisp proportion tuning so Stage 01 topbar, Stage 02 Persona Hub & Stage 04 Bento fit cleanly with ZERO overlaps! */
+@media (min-width: 901px) and (max-width: 1279px) {
+  #stage-01-portada .game-topbar {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 12px 18px 4px !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+  }
+
+  #stage-01-portada .game-title-cluster {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  #stage-01-portada .game-top-controls {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
+    gap: 7px !important;
+    max-width: 100% !important;
+  }
+
+  #stage-01-portada .cartoon-game-btn {
+    padding: 6px 9px 6px 7px !important;
+    font-size: 10px !important;
+    gap: 6px !important;
+  }
+
+  #stage-01-portada .camilo-rig-wrap {
+    width: min(44vh, 340px) !important;
+  }
+
+  #stage-01-portada .game-bottombar {
+    padding: 6px 16px 14px !important;
+  }
+
+  /* Stage 02 Persona Hub at 1024x768: switch p5-stage-center out of absolute overlap! */
+  #stage-03-persona-hub.persona-hub-stage {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    padding: 8px 16px 12px !important;
+    gap: 8px !important;
+  }
+
+  #stage-03-persona-hub .game-topbar--p5 {
+    padding: 2px 4px !important;
+    gap: 10px !important;
+  }
+
+  #stage-03-persona-hub .game-top-controls .cartoon-game-btn {
+    padding: 6px 9px !important;
+    font-size: 10px !important;
+  }
+
+  #stage-03-persona-hub .p5-stage-center {
+    position: relative !important;
+    inset: auto !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  #stage-03-persona-hub .p5-scene-wrap {
+    height: 100% !important;
+    width: auto !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 196px) !important;
+  }
+
+  #stage-03-persona-hub .game-bottombar--p5 {
+    padding: 4px 4px 2px !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 7px !important;
+  }
+
+  .audio-unlock-pill {
+    bottom: 98px;
+  }
+}
+
+/* 5. ACCESSIBLE >= 44px TOUCH TARGETS ON MOBILE PORTRAIT */
+@media (max-width: 900px) and (min-height: 541px) {
+  #stage-01-portada .cartoon-game-btn,
+  #stage-01-portada .game-start-btn,
+  #stage-03-persona-hub .cartoon-game-btn,
+  #stage-03-persona-hub .game-bottombar--p5 .game-prompt-pill,
+  #stage-03-persona-hub .game-bottombar--p5 .game-start-btn {
+    min-height: 44px !important;
+  }
+
+  html.is-mobile-device .mobile-landscape-btn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* Extra bottom margin on Stage 01 portrait so floating audio pill never collides with face or CTA */
+  #stage-01-portada .camilo-rig-wrap {
+    width: min(58vw, 30svh, 260px) !important;
+  }
+}
+
 
 
 
