@@ -1,0 +1,3287 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#06040b" />
+    <title>MULTIVERSE ROOM — Portafolio Web Camilo Álvarez | 3D, VFX, Publicidad &amp; IA</title>
+    <meta
+      name="description"
+      content="Portafolio web interactivo 3D de Camilo Álvarez — Mercadeo &amp; Publicidad (UDES), Gran Prix Plata Mundial BTL, Dirección de Arte 3D (Blender/D5), Packaging 3D, Motion VFX e Inteligencia Artificial."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://camilo1120.github.io/" />
+    <link rel="canonical" href="https://camilo1120.github.io/" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:title" content="MULTIVERSE ROOM — Portafolio 3D de Camilo Álvarez" />
+    <meta
+      property="og:description"
+      content="Premios Élite 2024 (Ktronix) &amp; 2025 (Alkosto y Ktronix) con Vibra Creativa · Dirección de Arte 3D, Packaging WebGL, Motion VFX, Ecosistema IA, Cuarto Pixel Gamer y Espejo ASCII 3D."
+    />
+    <meta property="og:image" content="https://camilo1120.github.io/og-camilo-2026.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MULTIVERSE ROOM — Portafolio Interactivo 3D | Camilo Álvarez" />
+    <meta
+      name="twitter:description"
+      content="Explora 14 stages interactivos: reels comerciales IKAR, troqueles 3D + WebAR, premios Ktronix/Alkosto, El Arsenal de Camilo, cuarto pixel gamer, MOON IA y espejo ASCII 3D."
+    />
+    <meta name="twitter:image" content="https://camilo1120.github.io/og-camilo-2026.jpg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Camilo Andrés Álvarez Morera",
+        "alternateName": "Camilo Álvarez",
+        "url": "https://camilo1120.github.io/",
+        "jobTitle": "Creative Technologist, 3D Art Director & Marketing Strategist",
+        "email": "mailto:alvarez12345morera@gmail.com",
+        "telephone": "+57-313-802-0261",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Bucaramanga",
+          "addressRegion": "Santander",
+          "addressCountry": "CO"
+        },
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Universidad de Santander (UDES)"
+        },
+        "award": [
+          "Gran Prix Plata — Premios Élite 2024 (Cliente: Ktronix, Agencia: Vibra Creativa)",
+          "Mención Especial Mundial BTL — Premios Élite 2025 (Clientes: Alkosto y Ktronix, Agencia: Vibra Creativa)",
+          "Google AI Professional Certificate"
+        ],
+        "sameAs": [
+          "https://github.com/camilo1120",
+          "https://www.linkedin.com/in/camilo-andr%C3%A9s-%C3%A1lvarez-morera-ba32403b1/",
+          "https://www.instagram.com/camilo1120_/"
+        ],
+        "knowsAbout": [
+          "Marketing Strategy",
+          "3D Packaging Design",
+          "Three.js & WebGL",
+          "Blender 3D",
+          "D5 Render",
+          "Motion Graphics & VFX",
+          "Generative AI & Voice Assistants"
+        ]
+      }
+    </script>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0616'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='20' fill='%23d9ff3f'%3EC%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Cinzel:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <!-- SCROLLABLE MULTI-STAGE PORTFOLIO CONTAINER -->
+    <div id="portfolio-scroll-container" class="portfolio-scroll-container">
+      <!-- ==================================================================
+           STAGE 01: PORTADA INTERACTIVA (Clean Face Rig + AE Glow + Cartoon Game UI)
+           ================================================================== -->
+      <section id="stage-01-portada" class="crt-viewport stage-section">
+        <!-- CRT Scanlines & Vignette scoped ONLY to Stage 01 so Stage 03+ text is 100% crisp -->
+        <div class="crt-scanlines" aria-hidden="true"></div>
+        <div class="crt-vignette-glass" aria-hidden="true"></div>
+
+        <!-- CRT Turn-On Curtain, Central Phosphor Spark, Electron Beam & Flash -->
+        <div id="crt-power-curtain" class="crt-power-curtain" aria-hidden="true"></div>
+        <div id="crt-spark-dot" class="crt-spark-dot" aria-hidden="true"></div>
+        <div id="crt-beam-line" class="crt-beam-line" aria-hidden="true"></div>
+        <div id="crt-phosphor-flash" class="crt-phosphor-flash" aria-hidden="true"></div>
+        <!-- TOP CARTOON GAME UI HEADER (Persona / Comic Cut Style) -->
+        <header class="game-topbar">
+          <div class="game-title-cluster">
+            <div class="game-badge-tag">STAGE 01 // PORTADA</div>
+            <div class="game-main-banner">
+              <span class="banner-word banner-word--box">MULTIVERSE</span>
+              <span class="banner-word banner-word--accent">ROOM</span>
+            </div>
+            <div class="game-sub-banner">
+              <span>PORTAFOLIO WEB — CAMILO ÁLVAREZ</span>
+            </div>
+            <div class="game-role-ribbon">
+              <span>MERCADEO &amp; PUBLICIDAD · DIRECCIÓN DE ARTE 3D · MOTION VFX &amp; IA</span>
+            </div>
+          </div>
+
+          <div class="game-top-controls">
+            <button
+              type="button"
+              id="btn-hero-fast-cases"
+              class="cartoon-game-btn"
+              style="--btn-shadow: #4ade80; --btn-tilt: -1.8deg"
+              title="Saltar directo a los videos comerciales, reels y casos 3D (Modo Reclutador)"
+            >
+              <span class="game-key-badge" style="--key-color: #4ade80">⚡</span>
+              <span class="game-btn-label">VER CASOS &amp; REELS</span>
+            </button>
+
+            <a
+              href="/assets/CV-Camilo-Alvarez-2026.pdf"
+              download="CV-Camilo-Alvarez-2026.pdf"
+              id="btn-hero-download-cv"
+              class="cartoon-game-btn"
+              style="--btn-shadow: #38bdf8; --btn-tilt: 1.5deg; text-decoration: none"
+              title="Descargar Hoja de Vida / CV en PDF compatible con ATS"
+            >
+              <span class="game-key-badge" style="--key-color: #38bdf8">CV</span>
+              <span class="game-btn-label">DESCARGAR CV PDF</span>
+            </a>
+
+            <button
+              type="button"
+              id="btn-replay-crt"
+              class="cartoon-game-btn"
+              style="--btn-shadow: #a855f7; --btn-tilt: -2.5deg"
+            >
+              <span class="game-key-badge" style="--key-color: #38bdf8">ESC</span>
+              <span class="game-btn-label">TV TURN-ON</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-toggle-audio"
+              class="cartoon-game-btn"
+              style="--btn-shadow: #f43f5e; --btn-tilt: 2deg"
+              aria-pressed="true"
+            >
+              <span class="game-key-badge" style="--key-color: #facc15">M</span>
+              <span id="audio-status-label" class="game-btn-label">SONIDO: ON</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-hero-lang-toggle"
+              class="cartoon-game-btn"
+              style="--btn-shadow: #d9ff3f; --btn-tilt: -1.5deg"
+              title="Switch portfolio language (Español / English)"
+            >
+              <span class="game-key-badge" style="--key-color: #d9ff3f" id="hero-lang-badge">ES</span>
+              <span id="hero-lang-label" class="game-btn-label">ES / EN</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- CENTER HERO STAGE: Soft Purple Light + Clean Face with After Effects Optical Glow -->
+        <div id="hero-stage" class="cover-hero" aria-label="Portada interactiva Multiverse Room">
+          <canvas id="vortex-canvas" class="vortex-canvas"></canvas>
+
+          <!-- After Effects Optical Glow Filter (filter-only SVG: zero <image> tags, immune to broken-image icons).
+               Applied via CSS `filter: url(#ae-face-glow)` to the whole DOM face rig. -->
+          <svg class="ae-filter-defs" width="0" height="0" aria-hidden="true" focusable="false">
+            <defs>
+              <filter
+                id="ae-face-glow"
+                x="-20%"
+                y="-20%"
+                width="140%"
+                height="140%"
+                color-interpolation-filters="sRGB"
+              >
+                <!-- Extract bright skin/eye highlights (Threshold ~ 55%) -->
+                <feColorMatrix
+                  in="SourceGraphic"
+                  type="matrix"
+                  values="1.35 0 0 0 -0.28
+                          0 1.35 0 0 -0.28
+                          0 0 1.45 0 -0.22
+                          0 0 0 1 0"
+                  result="brightHighlights"
+                />
+                <!-- Tight After Effects Glow Radius 1 -->
+                <feGaussianBlur in="brightHighlights" stdDeviation="7" result="glowTight" />
+                <!-- Wide After Effects Glow Radius 2 -->
+                <feGaussianBlur in="brightHighlights" stdDeviation="20" result="glowWide" />
+                <!-- Combine glows softly -->
+                <feMerge result="combinedGlow">
+                  <feMergeNode in="glowWide" />
+                  <feMergeNode in="glowTight" />
+                </feMerge>
+                <!-- Screen the bloom over the crisp original -->
+                <feBlend in="SourceGraphic" in2="combinedGlow" mode="screen" />
+              </filter>
+            </defs>
+          </svg>
+
+          <div id="camilo-rig-wrap" class="camilo-rig-wrap">
+            <div
+              id="camilo-head-container"
+              class="camilo-head-container"
+              title="Haz clic o presiona SPACE para parpadear"
+            >
+              <img
+                id="layer-head-base"
+                class="rig-dom-layer rig-dom-layer--head-base"
+                src="/assets/face-rig/camilo-head-base.png"
+                alt="Rostro interactivo de Camilo Álvarez"
+                draggable="false"
+              />
+
+              <svg
+                class="rig-svg-layer"
+                viewBox="0 0 760 720"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-label="Ojos interactivos de Camilo Álvarez"
+              >
+                <defs>
+                  <!-- Pure Vector Sclera ClipPath (Zero external SVG images, 100% immune to broken-image icons) -->
+                  <clipPath id="sclera-interior-clip" clipPathUnits="userSpaceOnUse">
+                    <path
+                      d="M 244,360 L 244,363 L 244,366 L 241,369 L 239,372 L 237,375 L 236,378 L 234,381 L 233,384 L 232,387 L 231,390 L 230,393 L 229,396 L 229,399 L 228,402 L 227,405 L 227,408 L 227,411 L 226,414 L 226,417 L 226,420 L 225,423 L 225,426 L 225,429 L 225,432 L 225,435 L 226,438 L 226,441 L 226,444 L 226,447 L 227,450 L 227,453 L 227,456 L 228,459 L 229,462 L 229,465 L 230,468 L 231,471 L 232,474 L 233,477 L 234,480 L 236,483 L 237,486 L 237,489 L 272,491 L 306,491 L 321,489 L 322,486 L 324,483 L 325,480 L 326,477 L 327,474 L 327,471 L 328,468 L 329,465 L 329,462 L 329,459 L 330,456 L 330,453 L 330,450 L 330,447 L 330,444 L 331,441 L 331,438 L 331,435 L 332,432 L 332,429 L 332,426 L 331,423 L 331,420 L 331,417 L 331,414 L 330,411 L 330,408 L 330,405 L 329,402 L 329,399 L 328,396 L 327,393 L 327,390 L 326,387 L 325,384 L 324,381 L 323,378 L 322,375 L 320,372 L 318,369 L 316,366 L 316,363 L 316,360 Z"
+                    />
+                    <path
+                      d="M 455,360 L 455,363 L 455,366 L 453,369 L 452,372 L 450,375 L 449,378 L 448,381 L 447,384 L 446,387 L 445,390 L 445,393 L 444,396 L 444,399 L 444,402 L 444,405 L 443,408 L 443,411 L 443,414 L 442,417 L 442,420 L 442,423 L 441,426 L 441,429 L 441,432 L 441,435 L 441,438 L 441,441 L 441,444 L 441,447 L 441,450 L 442,453 L 442,456 L 443,459 L 443,462 L 444,465 L 445,468 L 445,471 L 446,474 L 447,477 L 448,480 L 449,483 L 450,486 L 452,489 L 466,491 L 500,491 L 535,489 L 535,486 L 536,483 L 537,480 L 538,477 L 540,474 L 541,471 L 541,468 L 542,465 L 543,462 L 544,459 L 544,456 L 545,453 L 545,450 L 546,447 L 546,444 L 546,441 L 546,438 L 546,435 L 546,432 L 546,429 L 547,426 L 547,423 L 546,420 L 546,417 L 546,414 L 546,411 L 545,408 L 545,405 L 544,402 L 544,399 L 543,396 L 542,393 L 541,390 L 540,387 L 539,384 L 538,381 L 536,378 L 535,375 L 533,372 L 530,369 L 528,366 L 528,363 L 528,360 Z"
+                    />
+                  </clipPath>
+                </defs>
+
+                <g clip-path="url(#sclera-interior-clip)">
+                  <g id="pupil-left-group">
+                    <path
+                      id="pupil-left-chroma"
+                      fill="#1b782c"
+                      opacity="0.88"
+                      transform="translate(-3.2, 0)"
+                    />
+                    <path id="pupil-left-path" fill="#161213" />
+                  </g>
+
+                  <g id="pupil-right-group">
+                    <path
+                      id="pupil-right-chroma"
+                      fill="#7c281e"
+                      opacity="0.82"
+                      transform="translate(3.0, 0)"
+                    />
+                    <path id="pupil-right-path" fill="#161213" />
+                  </g>
+
+                  <rect
+                    id="eyelid-blink-top"
+                    x="200"
+                    y="352"
+                    width="370"
+                    height="0"
+                    opacity="0"
+                    fill="#e5a782"
+                    stroke="#1e1516"
+                    stroke-width="6"
+                  />
+                  <rect
+                    id="eyelid-blink-bot"
+                    x="200"
+                    y="500"
+                    width="370"
+                    height="0"
+                    opacity="0"
+                    fill="#e5a782"
+                    stroke="#1e1516"
+                    stroke-width="5"
+                  />
+                </g>
+              </svg>
+
+              <img
+                id="layer-brow-left"
+                class="rig-dom-layer rig-dom-layer--brow-left"
+                src="/assets/face-rig/camilo-brow-left.png"
+                alt=""
+                draggable="false"
+              />
+              <img
+                id="layer-brow-right"
+                class="rig-dom-layer rig-dom-layer--brow-right"
+                src="/assets/face-rig/camilo-brow-right.png"
+                alt=""
+                draggable="false"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM CARTOON GAME UI BAR -->
+        <footer class="game-bottombar">
+          <div class="game-key-prompts">
+            <button
+              type="button"
+              id="btn-blink-key"
+              class="game-prompt-pill"
+              style="--pill-shadow: #38bdf8"
+            >
+              <span class="prompt-icon" style="--icon-bg: #38bdf8">SPACE</span>
+              <span class="prompt-text">BLINK / REACT</span>
+            </button>
+
+            <div class="game-prompt-pill" style="--pill-shadow: #a855f7">
+              <span id="mech-last-key" class="prompt-icon" style="--icon-bg: #a855f7">KEY</span>
+              <span class="prompt-text">MECH SWITCH 45G</span>
+            </div>
+          </div>
+
+          <button type="button" id="btn-enter-portfolio" class="game-start-btn">
+            <span class="start-star" aria-hidden="true">✦</span>
+            <span class="start-tag">PRESS SCROLL</span>
+            <span class="start-main">STAGE 02 // COMMAND HUB ↓</span>
+          </button>
+
+          <div class="game-key-prompts game-key-prompts--right">
+            <div class="game-prompt-pill" style="--pill-shadow: #f43f5e">
+              <span class="prompt-icon" style="--icon-bg: #f43f5e">MOUSE</span>
+              <span class="prompt-text">SEGUIR MIRADA</span>
+            </div>
+          </div>
+        </footer>
+      </section>
+
+      <!-- ==================================================================
+           STAGE 02: LO-FI GAMER ROOM 3D (Low-Poly Fallout Shelter Cutaway + Seated Camilo)
+           ================================================================== -->
+      <section
+        id="stage-02-lofi-room"
+        class="lofi-room-viewport stage-section"
+        aria-label="Habitación 3D Low-Poly Lo-Fi de Camilo Álvarez"
+      >
+        <!-- Real-Time Three.js 3D Low-Poly Cutaway Room Canvas -->
+        <canvas id="lofi-room-canvas" class="lofi-room-canvas"></canvas>
+
+        <!-- Tooltip Flotante al Apuntar a los 9 Objetos Interactivos 3D del Cuarto Gamer -->
+        <div id="lofi-interact-tooltip" class="lofi-interact-tooltip" hidden>
+          <span id="lofi-tooltip-icon" class="lit-icon">🕹️</span>
+          <div class="lit-copy">
+            <strong id="lofi-tooltip-title">OBJETO INTERACTIVO</strong>
+            <span id="lofi-tooltip-action">HAZ CLIC PARA INTERACTUAR</span>
+          </div>
+        </div>
+
+        <!-- TOP CARTOON GAME HUD FOR STAGE 07 (LO-FI ROOM 3D) -->
+        <header class="game-topbar game-topbar--room">
+          <div class="game-title-cluster">
+            <div class="game-badge-tag" style="background: #38bdf8">STAGE 08 // FALLOUT VAULT 3D</div>
+            <div class="game-main-banner">
+              <span class="banner-word banner-word--box">LO-FI</span>
+              <span class="banner-word banner-word--accent" style="background: #a855f7">GAMER ROOM</span>
+            </div>
+            <div class="game-sub-banner">
+              <span id="lofi-mode-status">MODO: PROGRAMANDO &amp; ESCRIBIENDO</span>
+            </div>
+          </div>
+
+          <div class="game-top-controls">
+            <button
+              type="button"
+              id="btn-toggle-bio"
+              class="cartoon-game-btn cartoon-game-btn--bio"
+              style="--btn-shadow: #4ade80; --btn-tilt: 1.8deg"
+              aria-expanded="false"
+              aria-controls="camilo-bio-overlay"
+            >
+              <span class="game-key-badge" style="--key-color: #4ade80">I</span>
+              <span id="bio-btn-top-label" class="game-btn-label">¿QUIÉN SOY? // INFO</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-back-top"
+              class="cartoon-game-btn"
+              style="--btn-shadow: #38bdf8; --btn-tilt: -2deg"
+            >
+              <span class="game-key-badge" style="--key-color: #facc15">↑</span>
+              <span class="game-btn-label">STAGE 07 // PREMIOS 3D</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-go-stage03"
+              class="cartoon-game-btn"
+              style="--btn-shadow: #a855f7; --btn-tilt: 1.6deg"
+            >
+              <span class="game-key-badge" style="--key-color: #38bdf8">↓</span>
+              <span class="game-btn-label">STAGE 09 // MOON IA</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- INTERACTIVE CARTOON GAME CHARACTER DOSSIER: "¿QUIÉN SOY?" OVERLAY IN LO-FI ROOM -->
+        <aside
+          id="camilo-bio-overlay"
+          class="bio-dossier-overlay"
+          aria-hidden="true"
+          aria-label="Perfil profesional ¿Quién soy? de Camilo Álvarez"
+        >
+          <div class="bio-dossier-card">
+            <!-- Top Comic Header Banner -->
+            <div class="bio-dossier-header">
+              <div class="bio-header-titles">
+                <span class="bio-dossier-tag">PLAYER PROFILE // EXPEDIENTE MULTIVERSO</span>
+                <h2 class="bio-dossier-title">
+                  <span class="bio-title-box">¿QUIÉN SOY?</span>
+                  <span class="bio-title-accent">CAMILO ÁLVAREZ</span>
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                id="btn-close-bio"
+                class="cartoon-game-btn bio-close-btn"
+                style="--btn-shadow: #f43f5e; --btn-tilt: -2deg"
+              >
+                <span class="game-key-badge" style="--key-color: #facc15">I / ESC</span>
+                <span class="game-btn-label">CERRAR ✕</span>
+              </button>
+            </div>
+
+            <!-- Main Dossier Body: Avatar Column + Bio Narrative & Skills -->
+            <div class="bio-dossier-body">
+              <!-- Left Column: Character Portrait & Core Identity Badges -->
+              <div class="bio-avatar-col">
+                <div class="bio-avatar-frame">
+                  <div class="bio-avatar-glow" aria-hidden="true"></div>
+                  <img loading="lazy" decoding="async"
+                    src="/assets/lofi-camilo/camilo-avatar-card.png"
+                    alt="Personaje de Camilo Álvarez"
+                    class="bio-avatar-img"
+                    draggable="false"
+                  />
+                  <div class="bio-lvl-badge">LVL 99 // MULTIDISCIPLINAR</div>
+                </div>
+
+                <div class="bio-role-pills">
+                  <span class="bio-role-pill" style="--role-color: #facc15">✦ CRISTIANO</span>
+                  <span class="bio-role-pill" style="--role-color: #38bdf8">✦ MERCADÓLOGO</span>
+                  <span class="bio-role-pill" style="--role-color: #f43f5e">✦ PUBLICISTA</span>
+                </div>
+              </div>
+
+              <!-- Right Column: "Quién Soy" Text + Skill Arsenal Matrix -->
+              <div class="bio-content-col">
+                <div class="bio-text-scroll">
+                  <p class="bio-paragraph bio-paragraph--lead">
+                    ¡Hola! Soy <strong>Camilo Andrés Álvarez Morera</strong>. Soy <strong>cristiano</strong>, estudiante de <strong>Mercadeo y Publicidad en la UDES</strong> y <strong>creador tecnológico multidisciplinar</strong>. Me apasiona transformar ideas comerciales en experiencias visuales e interactivas que conectan con las personas e impulsan marcas reales.
+                  </p>
+
+                  <p class="bio-paragraph">
+                    Mi diferencial es que <strong>uno estrategia comercial y producción completa en un solo flujo</strong>: desde la investigación de mercados y el branding en la <strong>Suite Adobe</strong>, pasando por <strong>cine, motion graphics y modelado 3D</strong> (Blender, D5 Render), hasta el desarrollo de <strong>webs interactivas, catálogos digitales, menús QR, WebAR</strong> y mi propio asistente de IA (<span class="bio-highlight-moon">MOON</span>).
+                  </p>
+
+                  <p class="bio-paragraph" id="bio-awards-paragraph">
+                    Con la agencia <em>Vibra Creativa</em> he sido ganador del <strong>Gran Prix Plata (Premios Élite 2024 · Ktronix)</strong> y <strong>Mención Especial Mundial BTL (Premios Élite 2025 · Alkosto y Ktronix)</strong>, además de contar con certificación oficial de Google (<strong>Google AI Professional Certificate</strong>) y enfoque en <strong>ciberseguridad</strong>.
+                  </p>
+                </div>
+
+                <!-- Game Skill / Discipline Tags -->
+                <div class="bio-skills-grid" aria-label="Disciplinas y especialidades">
+                  <span class="bio-skill-chip" style="--chip-accent: #facc15">PREMIOS ÉLITE 2024 &amp; 2025</span>
+                  <span class="bio-skill-chip" style="--chip-accent: #38bdf8">MERCADEO &amp; PUBLICIDAD (UDES)</span>
+                  <span class="bio-skill-chip" style="--chip-accent: #a855f7">SUITE ADOBE, VIDEO &amp; 3D</span>
+                  <span class="bio-skill-chip" style="--chip-accent: #4ade80">VIBE CODING, CATÁLOGOS &amp; MENÚS</span>
+                  <span class="bio-skill-chip" style="--chip-accent: #f43f5e">IA &amp; ASISTENTE MOON</span>
+                  <span class="bio-skill-chip" style="--chip-accent: #d9ff3f">⚡ EL ARSENAL DE CAMILO: 96 SKILLS + 22 SUBAGENTES</span>
+                  <span class="bio-skill-chip" style="--chip-accent: #38bdf8">GOOGLE AI &amp; CIBERSEGURIDAD</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- BOTTOM CARTOON GAME CONTROLS FOR CAMILO'S ANIMATION MODES & 3D CAMERA -->
+        <footer class="game-bottombar game-bottombar--room">
+          <!-- Left: Switch Camilo's Seated Animation Mode -->
+          <div class="game-key-prompts">
+            <button
+              type="button"
+              id="btn-mode-coding"
+              class="game-prompt-pill is-active-mode"
+              style="--pill-shadow: #38bdf8"
+            >
+              <span class="prompt-icon" style="--icon-bg: #38bdf8">1</span>
+              <span class="prompt-text">CODING / TECLADO</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-mode-gaming"
+              class="game-prompt-pill"
+              style="--pill-shadow: #f43f5e"
+            >
+              <span class="prompt-icon" style="--icon-bg: #f43f5e">2</span>
+              <span class="prompt-text">GAMING / MOUSE</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-mode-design"
+              class="game-prompt-pill"
+              style="--pill-shadow: #facc15"
+            >
+              <span class="prompt-icon" style="--icon-bg: #facc15">3</span>
+              <span class="prompt-text">CREATIVE / IDEA</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-lofi-rgb-cycle"
+              class="game-prompt-pill"
+              style="--pill-shadow: #d946ef"
+              title="Cambiar tema de iluminación RGB de todo el cuarto gamer (Tecla R)"
+            >
+              <span class="prompt-icon" style="--icon-bg: #d946ef">R</span>
+              <span id="lofi-rgb-label" class="prompt-text">RGB: CYBER NEON</span>
+            </button>
+          </div>
+
+          <!-- Center: Toggle 3D Camera Zoom on Desk Setup vs Full Fallout Shelter Room -->
+          <button type="button" id="btn-zoom-room" class="game-start-btn">
+            <span class="start-star" aria-hidden="true">✦</span>
+            <span class="start-tag">KEY C</span>
+            <span id="zoom-room-label" class="start-main">ACERCAR AL SETUP 3D +</span>
+          </button>
+
+          <!-- Right: Interactive Key Prompt for "¿QUIÉN SOY?" Bio Dossier -->
+          <div class="game-key-prompts game-key-prompts--right">
+            <button
+              type="button"
+              id="btn-bottom-bio"
+              class="game-prompt-pill"
+              style="--pill-shadow: #4ade80"
+            >
+              <span class="prompt-icon" style="--icon-bg: #4ade80">I</span>
+              <span id="bio-btn-bottom-label" class="prompt-text">¿QUIÉN SOY? / INFO</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-bottom-stage03"
+              class="game-prompt-pill"
+              style="--pill-shadow: #a855f7"
+            >
+              <span class="prompt-icon" style="--icon-bg: #a855f7">↓</span>
+              <span class="prompt-text">VER PROGRAMAS 100%</span>
+            </button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- ========================================================================
+           STAGE 03: PERSONA 5 BATTLE COMMAND HUB & 100% SOFTWARE ARSENAL
+           ======================================================================== -->
+      <section
+        id="stage-03-persona-hub"
+        class="stage-section persona-hub-stage"
+        aria-label="Menú interactivo Persona 5 de programas al 100% y habilidades de Camilo Álvarez"
+      >
+        <div class="p5-halftone-backdrop" aria-hidden="true"></div>
+
+        <!-- TOP CARTOON GAME HEADER FOR STAGE 02 (PERSONA COMMAND HUB) -->
+        <header class="game-topbar game-topbar--p5">
+          <div class="game-title-banner">
+            <div class="banner-tag" style="background: #f43f5e; color: #ffffff">
+              STAGE 02 // PERSONA COMMAND MENU
+            </div>
+            <div class="banner-main">
+              <span class="banner-word banner-word--box">ARSENAL</span>
+              <span class="banner-word banner-word--accent" style="background: #38bdf8; color: #090612">
+                100% MASTER
+              </span>
+            </div>
+            <div class="game-sub-banner">
+              <span id="p5-active-cmd-status">[△] PERSONA // 12 PROGRAMAS &amp; IA AL 100%</span>
+            </div>
+          </div>
+
+          <div class="game-top-controls">
+            <button
+              type="button"
+              id="btn-open-all-programs"
+              class="cartoon-game-btn"
+              style="--btn-shadow: #38bdf8; --btn-tilt: 1.5deg"
+            >
+              <span class="game-key-badge" style="--key-color: #38bdf8">△</span>
+              <span class="game-btn-label">VER 12 PROGRAMAS (100%)</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-back-stage02"
+              class="cartoon-game-btn"
+              style="--btn-shadow: #a855f7; --btn-tilt: -1.8deg"
+            >
+              <span class="game-key-badge" style="--key-color: #facc15">↑</span>
+              <span class="game-btn-label">STAGE 01 // PORTADA</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-go-stage04"
+              class="cartoon-game-btn"
+              style="--btn-shadow: #a855f7; --btn-tilt: 1.8deg"
+            >
+              <span class="game-key-badge" style="--key-color: #c084fc">↓</span>
+              <span class="game-btn-label">STAGE 03 // SERVICIOS</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- CENTER INTERACTIVE PERSONA 5 SCENE (Clean Photo + 6 Animated Spanish Battle Shards) -->
+        <div class="p5-stage-center">
+          <div id="p5-scene-wrap" class="p5-scene-wrap">
+            <svg
+              class="p5-interactive-svg"
+              viewBox="0 0 1376 768"
+              preserveAspectRatio="xMidYMid slice"
+              role="img"
+              aria-label="Escena interactiva estilo Persona 5 en español con 6 comandos clicables: PROCESO, MERCADEO, PROGRAMAS, DISEÑO 3D, IA & CÓDIGO y SEGURIDAD"
+            >
+              <!-- Clean Camilo Photo with Purple Comic Silhouette Aura (Zero Baked Text) -->
+              <image
+                href="/assets/persona-hub/camilo-persona-clean.png"
+                x="0"
+                y="0"
+                width="1376"
+                height="768"
+                preserveAspectRatio="none"
+              />
+
+              <!-- Decorative Persona 5 Comic Ink Splatters & Speed Slashes on Edges -->
+              <g pointer-events="none" opacity="0.92">
+                <polygon points="0,125 98,178 0,192" fill="#06040b" />
+                <polygon points="0,210 138,268 0,256" fill="#06040b" />
+                <polygon points="0,565 182,488 150,535 0,618" fill="#9333ea" />
+                <polygon points="0,610 215,512 0,668" fill="#06040b" />
+                <polygon points="168,768 258,642 292,665 218,768" fill="#06040b" />
+                <polygon points="1376,120 1245,192 1376,162" fill="#06040b" />
+                <polygon points="1376,275 1272,332 1376,312" fill="#06040b" />
+                <polygon points="1376,580 1248,522 1376,620" fill="#06040b" />
+              </g>
+
+              <!-- ======================================================================
+                   1. TOP-LEFT: [L2] PROCESO (DIRECCIÓN & FLUJO DE TRABAJO 100%)
+                   ====================================================================== -->
+              <g
+                class="p5-shard-group"
+                data-p5-cmd="order"
+                style="transform-origin: 255px 235px"
+                tabindex="0"
+                role="button"
+                aria-label="PROCESO L2: Dirección Creativa y Flujo de Trabajo al 100%"
+              >
+                <!-- Purple Comic Offset Backing -->
+                <polygon
+                  points="42,158 104,54 448,252 432,334 112,262"
+                  fill="#9333ea"
+                />
+                <!-- Main Black Angled Persona 5 Shard -->
+                <polygon
+                  class="p5-shard-body"
+                  points="20,164 74,60 412,250 370,336 120,232"
+                  fill="#06040b"
+                  stroke="#a855f7"
+                  stroke-width="2.5"
+                />
+                <!-- Spanish Sub-Banner -->
+                <g transform="translate(215, 256) rotate(26.5)">
+                  <rect x="-135" y="-18" width="270" height="36" rx="4" fill="#06040b" stroke="#a855f7" stroke-width="2.5" />
+                  <text
+                    x="0"
+                    y="7"
+                    text-anchor="middle"
+                    fill="#ffffff"
+                    font-family="Chakra Petch, sans-serif"
+                    font-weight="800"
+                    font-size="18"
+                    letter-spacing="1.2"
+                  >
+                    DIRECCIÓN &amp; FLUJO 100%
+                  </text>
+                </g>
+                <!-- Ransom-Note Spanish Main Title: PROCESO -->
+                <g transform="translate(215, 198) rotate(26.5)">
+                  <text
+                    x="-148"
+                    y="16"
+                    fill="#ffffff"
+                    font-family="Anton, sans-serif"
+                    font-size="68"
+                    letter-spacing="2"
+                  >
+                    PRO
+                  </text>
+                  <!-- Inverted Ransom-Note Boxed Letter "C" -->
+                  <g transform="translate(-14, -42) rotate(-7)">
+                    <rect x="0" y="0" width="52" height="68" fill="#ffffff" stroke="#06040b" stroke-width="3" />
+                    <text x="26" y="56" text-anchor="middle" fill="#06040b" font-family="Anton, sans-serif" font-size="62">
+                      C
+                    </text>
+                  </g>
+                  <text
+                    x="44"
+                    y="16"
+                    fill="#ffffff"
+                    font-family="Anton, sans-serif"
+                    font-size="68"
+                    letter-spacing="2"
+                  >
+                    ESO
+                  </text>
+                </g>
+                <!-- [L2] Shoulder Trigger Badge -->
+                <g transform="translate(342, 265)">
+                  <polygon points="-14,68 158,68 188,108 -8,78" fill="#06040b" />
+                  <path
+                    d="M 8,32 Q 8,6 36,6 L 106,6 Q 134,6 134,32 L 138,70 L 4,70 Z"
+                    fill="#ffffff"
+                    stroke="#06040b"
+                    stroke-width="8"
+                  />
+                  <text
+                    x="71"
+                    y="55"
+                    text-anchor="middle"
+                    fill="#06040b"
+                    font-family="Chakra Petch, sans-serif"
+                    font-weight="900"
+                    font-size="44"
+                  >
+                    L2
+                  </text>
+                </g>
+              </g>
+
+              <!-- ======================================================================
+                   2. BOTTOM-LEFT: [✚] MERCADEO (PUBLICIDAD, CAMPAÑAS & REDES 100%)
+                   ====================================================================== -->
+              <g
+                class="p5-shard-group"
+                data-p5-cmd="gun"
+                style="transform-origin: 245px 445px"
+                tabindex="0"
+                role="button"
+                aria-label="MERCADEO: Publicidad, Campañas y Redes Sociales al 100%"
+              >
+                <!-- Purple Comic Offset Backing -->
+                <polygon
+                  points="44,388 368,365 508,412 312,515 74,548"
+                  fill="#9333ea"
+                />
+                <!-- Main Black Angled Persona 5 Shard -->
+                <polygon
+                  class="p5-shard-body"
+                  points="24,362 345,382 496,404 345,455 58,522"
+                  fill="#06040b"
+                  stroke="#facc15"
+                  stroke-width="2.5"
+                />
+                <!-- Spanish Sub-Banner -->
+                <g transform="translate(185, 492) rotate(-11)">
+                  <rect x="-132" y="-18" width="264" height="35" rx="4" fill="#06040b" stroke="#facc15" stroke-width="2.5" />
+                  <text
+                    x="0"
+                    y="6"
+                    text-anchor="middle"
+                    fill="#facc15"
+                    font-family="Chakra Petch, sans-serif"
+                    font-weight="800"
+                    font-size="17.5"
+                    letter-spacing="1.2"
+                  >
+                    PUBLICIDAD &amp; CAMPAÑAS
+                  </text>
+                </g>
+                <!-- Ransom-Note Spanish Main Title: MERCADEO -->
+                <g transform="translate(168, 438) rotate(-9)">
+                  <text
+                    x="-118"
+                    y="16"
+                    fill="#ffffff"
+                    font-family="Anton, sans-serif"
+                    font-size="52"
+                    letter-spacing="1.5"
+                  >
+                    MER
+                  </text>
+                  <g transform="translate(-20, -34) rotate(6)">
+                    <rect x="0" y="0" width="42" height="54" fill="#facc15" stroke="#06040b" stroke-width="3" />
+                    <text x="21" y="45" text-anchor="middle" fill="#06040b" font-family="Anton, sans-serif" font-size="48">
+                      C
+                    </text>
+                  </g>
+                  <text
+                    x="27"
+                    y="16"
+                    fill="#ffffff"
+                    font-family="Anton, sans-serif"
+                    font-size="52"
+                    letter-spacing="1.5"
+                  >
+                    ADEO
+                  </text>
+                </g>
+                <!-- D-Pad Controller Icon Circle -->
+                <g transform="translate(332, 412)">
+                  <circle cx="0" cy="0" r="54" fill="#06040b" stroke="#ffffff" stroke-width="5" />
+                  <!-- Up / Down / Left / Right D-Pad Arrows -->
+                  <polygon points="-10,-36 10,-36 10,-18 0,-10 -10,-18" fill="#ffffff" />
+                  <polygon points="-10,36 10,36 10,18 0,10 -10,18" fill="#ffffff" fill-opacity="0.25" stroke="#ffffff" stroke-width="3" />
+                  <polygon points="-36,-10 -36,10 -18,10 -10,0 -18,-10" fill="#ffffff" fill-opacity="0.25" stroke="#ffffff" stroke-width="3" />
+                  <polygon points="36,-10 36,10 18,10 10,0 18,-10" fill="#ffffff" fill-opacity="0.25" stroke="#ffffff" stroke-width="3" />
+                </g>
+              </g>
+
+              <!-- ======================================================================
+                   3. TOP-RIGHT: [△] PROGRAMAS (LOS 12 PROGRAMAS & IA AL 100%)
+                   ====================================================================== -->
+              <g
+                class="p5-shard-group is-primary-shard"
+                data-p5-cmd="persona"
+                style="transform-origin: 1090px 210px"
+                tabindex="0"
+                role="button"
+                aria-label="PROGRAMAS: Ver los 12 Programas y Herramientas de IA al 100%"
+              >
+                <!-- Purple Comic Offset Backing -->
+                <polygon
+                  points="865,322 978,215 1338,148 1326,238 992,338"
+                  fill="#9333ea"
+                />
+                <!-- Main Black Angled Persona 5 Shard -->
+                <polygon
+                  class="p5-shard-body"
+                  points="846,304 958,220 1268,92 1290,196 1018,302"
+                  fill="#06040b"
+                  stroke="#38bdf8"
+                  stroke-width="3"
+                />
+                <!-- Spanish Sub-Banner -->
+                <g transform="translate(1132, 258) rotate(-21.5)">
+                  <rect x="-148" y="-18" width="296" height="36" rx="4" fill="#38bdf8" stroke="#06040b" stroke-width="3" />
+                  <text
+                    x="0"
+                    y="6"
+                    text-anchor="middle"
+                    fill="#06040b"
+                    font-family="Chakra Petch, sans-serif"
+                    font-weight="900"
+                    font-size="18"
+                    letter-spacing="1.2"
+                  >
+                    ★ 12 PROGRAMAS AL 100%
+                  </text>
+                </g>
+                <!-- Ransom-Note Spanish Main Title: PROGRAMAS -->
+                <g transform="translate(1136, 198) rotate(-21.5)">
+                  <text
+                    x="-135"
+                    y="15"
+                    fill="#ffffff"
+                    font-family="Anton, sans-serif"
+                    font-size="52"
+                    letter-spacing="1.5"
+                  >
+                    PROGR
+                  </text>
+                  <g transform="translate(6, -34) rotate(7)">
+                    <rect x="0" y="0" width="40" height="54" fill="#ffffff" stroke="#06040b" stroke-width="3" />
+                    <text x="20" y="45" text-anchor="middle" fill="#06040b" font-family="Anton, sans-serif" font-size="46">
+                      A
+                    </text>
+                  </g>
+                  <text
+                    x="50"
+                    y="15"
+                    fill="#ffffff"
+                    font-family="Anton, sans-serif"
+                    font-size="52"
+                    letter-spacing="1.5"
+                  >
+                    MAS
+                  </text>
+                </g>
+                <!-- [△] Triangle Controller Icon Badge -->
+                <g transform="translate(978, 264)">
+                  <circle cx="0" cy="0" r="34" fill="#06040b" stroke="#ffffff" stroke-width="4.5" />
+                  <polygon
+                    points="0,-18 -17,13 17,13"
+                    fill="none"
+                    stroke="#38bdf8"
+                    stroke-width="5.5"
+                    stroke-linejoin="round"
+                  />
+                </g>
+              </g>
+
+              <!-- ======================================================================
+                   4. MID-RIGHT: [□] DISEÑO & 3D (SUITE ADOBE, VIDEO & RENDER 100%)
+                   ====================================================================== -->
+              <g
+                class="p5-shard-group"
+                data-p5-cmd="item"
+                style="transform-origin: 945px 380px"
+                tabindex="0"
+                role="button"
+                aria-label="DISEÑO Y 3D: Suite Adobe, DaVinci Resolve, Blender y D5 Render al 100%"
+              >
+                <!-- Purple Comic Offset Backing -->
+                <polygon
+                  points="802,422 835,332 1082,292 1076,426 838,448"
+                  fill="#9333ea"
+                />
+                <!-- Main Black Angled Persona 5 Shard -->
+                <polygon
+                  class="p5-shard-body"
+                  points="788,408 820,340 1062,302 1058,412 818,430"
+                  fill="#06040b"
+                  stroke="#f472b6"
+                  stroke-width="2.5"
+                />
+                <!-- Spanish Sub-Banner -->
+                <g transform="translate(956, 424) rotate(-6)">
+                  <rect x="-126" y="-16" width="252" height="32" rx="4" fill="#06040b" stroke="#f472b6" stroke-width="2.5" />
+                  <text
+                    x="0"
+                    y="6"
+                    text-anchor="middle"
+                    fill="#f472b6"
+                    font-family="Chakra Petch, sans-serif"
+                    font-weight="800"
+                    font-size="16"
+                    letter-spacing="1"
+                  >
+                    ADOBE, VIDEO &amp; 3D 100%
+                  </text>
+                </g>
+                <!-- Ransom-Note Spanish Main Title: DISEÑO 3D -->
+                <g transform="translate(958, 372) rotate(-7)">
+                  <text
+                    x="-92"
+                    y="14"
+                    fill="#ffffff"
+                    font-family="Anton, sans-serif"
+                    font-size="44"
+                    letter-spacing="1.5"
+                  >
+                    DISE
+                  </text>
+                  <g transform="translate(-8, -29) rotate(-6)">
+                    <rect x="0" y="0" width="35" height="46" fill="#ffffff" stroke="#06040b" stroke-width="2.5" />
+                    <text x="17.5" y="38" text-anchor="middle" fill="#06040b" font-family="Anton, sans-serif" font-size="38">
+                      Ñ
+                    </text>
+                  </g>
+                  <text
+                    x="32"
+                    y="14"
+                    fill="#ffffff"
+                    font-family="Anton, sans-serif"
+                    font-size="44"
+                    letter-spacing="1.5"
+                  >
+                    O 3D
+                  </text>
+                </g>
+                <!-- [□] Square Controller Icon Badge -->
+                <g transform="translate(845, 384)">
+                  <circle cx="0" cy="0" r="32" fill="#06040b" stroke="#ffffff" stroke-width="4.5" />
+                  <rect
+                    x="-13"
+                    y="-13"
+                    width="26"
+                    height="26"
+                    fill="none"
+                    stroke="#f472b6"
+                    stroke-width="5.5"
+                  />
+                </g>
+              </g>
+
+              <!-- ======================================================================
+                   5. LOWER-MID-RIGHT: [○] IA & CÓDIGO (VIBE CODING, IA & AR 100%)
+                   ====================================================================== -->
+              <g
+                class="p5-shard-group"
+                data-p5-cmd="sword"
+                style="transform-origin: 1210px 460px"
+                tabindex="0"
+                role="button"
+                aria-label="IA Y CÓDIGO: Antigravity, Hermes, ChatGPT, MOON y Realidad Aumentada al 100%"
+              >
+                <!-- Purple Comic Offset Backing -->
+                <polygon
+                  points="1032,456 1072,374 1372,412 1344,548 1068,492"
+                  fill="#9333ea"
+                />
+                <!-- Main Black Angled Persona 5 Shard -->
+                <polygon
+                  class="p5-shard-body"
+                  points="1046,434 1072,380 1374,404 1352,520 1072,474"
+                  fill="#06040b"
+                  stroke="#fb7185"
+                  stroke-width="2.5"
+                />
+                <!-- Spanish Sub-Banner -->
+                <g transform="translate(1222, 496) rotate(9.5)">
+                  <rect x="-132" y="-16" width="264" height="32" rx="4" fill="#06040b" stroke="#fb7185" stroke-width="2.5" />
+                  <text
+                    x="0"
+                    y="6"
+                    text-anchor="middle"
+                    fill="#fb7185"
+                    font-family="Chakra Petch, sans-serif"
+                    font-weight="800"
+                    font-size="15.5"
+                    letter-spacing="1"
+                  >
+                    VIBE CODING, MOON &amp; AR
+                  </text>
+                </g>
+                <!-- Ransom-Note Spanish Main Title: IA & WEB 3D -->
+                <g transform="translate(1235, 444) rotate(8.5)">
+                  <text
+                    x="-102"
+                    y="15"
+                    fill="#ffffff"
+                    font-family="Anton, sans-serif"
+                    font-size="45"
+                    letter-spacing="1.5"
+                  >
+                    IA &amp;
+                  </text>
+                  <g transform="translate(-22, -29) rotate(-6)">
+                    <rect x="0" y="0" width="42" height="46" fill="#ffffff" stroke="#06040b" stroke-width="2.5" />
+                    <text x="21" y="38" text-anchor="middle" fill="#06040b" font-family="Anton, sans-serif" font-size="38">
+                      W
+                    </text>
+                  </g>
+                  <text
+                    x="25"
+                    y="15"
+                    fill="#ffffff"
+                    font-family="Anton, sans-serif"
+                    font-size="45"
+                    letter-spacing="1.5"
+                  >
+                    EB 3D
+                  </text>
+                </g>
+                <!-- [○] Circle Controller Icon Badge -->
+                <g transform="translate(1090, 428)">
+                  <circle cx="0" cy="0" r="32" fill="#06040b" stroke="#ffffff" stroke-width="4.5" />
+                  <circle cx="0" cy="0" r="15" fill="none" stroke="#fb7185" stroke-width="5.5" />
+                </g>
+              </g>
+
+              <!-- ======================================================================
+                   6. BOTTOM-RIGHT: [✕] SEGURIDAD (CIBERSEGURIDAD, PRIVACIDAD & FE 100%)
+                   ====================================================================== -->
+              <g
+                class="p5-shard-group"
+                data-p5-cmd="guard"
+                style="transform-origin: 1075px 580px"
+                tabindex="0"
+                role="button"
+                aria-label="SEGURIDAD: Ciberseguridad, Privacidad de Datos y Valores Cristianos al 100%"
+              >
+                <!-- Purple Comic Offset Backing -->
+                <polygon
+                  points="865,455 1018,482 1272,626 1178,718 902,554"
+                  fill="#9333ea"
+                />
+                <!-- Main Black Angled Persona 5 Shard -->
+                <polygon
+                  class="p5-shard-body"
+                  points="872,450 1014,474 1264,622 1182,708 912,542"
+                  fill="#06040b"
+                  stroke="#4ade80"
+                  stroke-width="2.5"
+                />
+                <!-- Spanish Sub-Banner -->
+                <g transform="translate(1042, 628) rotate(29)">
+                  <rect x="-132" y="-16" width="264" height="32" rx="4" fill="#06040b" stroke="#4ade80" stroke-width="2.5" />
+                  <text
+                    x="0"
+                    y="6"
+                    text-anchor="middle"
+                    fill="#4ade80"
+                    font-family="Chakra Petch, sans-serif"
+                    font-weight="800"
+                    font-size="15.5"
+                    letter-spacing="1"
+                  >
+                    CIBERSEGURIDAD &amp; FE 100%
+                  </text>
+                </g>
+                <!-- Ransom-Note Spanish Main Title: SEGURIDAD -->
+                <g transform="translate(1092, 584) rotate(29)">
+                  <text
+                    x="-115"
+                    y="15"
+                    fill="#ffffff"
+                    font-family="Anton, sans-serif"
+                    font-size="46"
+                    letter-spacing="1.5"
+                  >
+                    SEGU
+                  </text>
+                  <g transform="translate(-16, -30) rotate(-7)">
+                    <rect x="0" y="0" width="38" height="48" fill="#ffffff" stroke="#06040b" stroke-width="2.5" />
+                    <text x="19" y="40" text-anchor="middle" fill="#06040b" font-family="Anton, sans-serif" font-size="40">
+                      R
+                    </text>
+                  </g>
+                  <text
+                    x="27"
+                    y="15"
+                    fill="#ffffff"
+                    font-family="Anton, sans-serif"
+                    font-size="46"
+                    letter-spacing="1.5"
+                  >
+                    IDAD
+                  </text>
+                </g>
+                <!-- [✕] Cross Controller Icon Badge -->
+                <g transform="translate(946, 512)">
+                  <circle cx="0" cy="0" r="33" fill="#06040b" stroke="#ffffff" stroke-width="4.5" />
+                  <line x1="-13" y1="-13" x2="13" y2="13" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" />
+                  <line x1="13" y1="-13" x2="-13" y2="13" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" />
+                </g>
+              </g>
+            </svg>
+
+            <!-- Floating Interactive Hint Pill at bottom-center of scene -->
+            <div class="p5-scene-hint-pill">
+              <span class="p5-hint-pulse"></span>
+              <span>HAZ CLIC EN CUALQUIER COMANDO (PROGRAMAS, DISEÑO 3D, WEB &amp; VIBE CODING, MERCADEO, PROCESO, SEGURIDAD)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE PERSONA 5 COMMAND DECK & 100% SOFTWARE ARSENAL MODAL -->
+        <aside
+          id="p5-command-modal"
+          class="p5-command-modal"
+          aria-hidden="true"
+          aria-label="Panel interactivo de programas y comandos Persona 5"
+        >
+          <div class="p5-modal-card">
+            <!-- Top Persona 5 Command Switcher Tabs (All 6 Spanish Commands Accessible in 1 Click) -->
+            <div class="p5-modal-topbar">
+              <div class="p5-cmd-tabs" role="tablist" aria-label="Comandos en Español">
+                <button
+                  type="button"
+                  class="p5-cmd-tab is-active-cmd"
+                  data-p5-cmd="persona"
+                  style="--tab-accent: #38bdf8"
+                >
+                  <span class="p5-tab-icon">△</span>
+                  <span class="p5-tab-text">PROGRAMAS (12 APPS)</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="p5-cmd-tab"
+                  data-p5-cmd="item"
+                  style="--tab-accent: #f472b6"
+                >
+                  <span class="p5-tab-icon">□</span>
+                  <span class="p5-tab-text">DISEÑO &amp; 3D</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="p5-cmd-tab"
+                  data-p5-cmd="sword"
+                  style="--tab-accent: #fb7185"
+                >
+                  <span class="p5-tab-icon">○</span>
+                  <span class="p5-tab-text">WEB &amp; VIBE CODING</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="p5-cmd-tab"
+                  data-p5-cmd="gun"
+                  style="--tab-accent: #facc15"
+                >
+                  <span class="p5-tab-icon">✚</span>
+                  <span class="p5-tab-text">MERCADEO &amp; PUBLICIDAD</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="p5-cmd-tab"
+                  data-p5-cmd="order"
+                  style="--tab-accent: #a855f7"
+                >
+                  <span class="p5-tab-icon">L2</span>
+                  <span class="p5-tab-text">PROCESO</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="p5-cmd-tab"
+                  data-p5-cmd="guard"
+                  style="--tab-accent: #4ade80"
+                >
+                  <span class="p5-tab-icon">✕</span>
+                  <span class="p5-tab-text">CIBERSEGURIDAD &amp; GOOGLE</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                id="btn-close-p5-modal"
+                class="cartoon-game-btn p5-close-btn"
+                style="--btn-shadow: #f43f5e; --btn-tilt: -2deg"
+              >
+                <span class="game-key-badge" style="--key-color: #facc15">ESC</span>
+                <span class="game-btn-label">VOLVER A ESCENA ✕</span>
+              </button>
+            </div>
+
+            <!-- Command Header Banner -->
+            <div class="p5-modal-header">
+              <div class="p5-modal-title-group">
+                <div id="p5-modal-badge" class="p5-modal-big-badge" style="--cmd-accent: #38bdf8">
+                  △
+                </div>
+                <div>
+                  <span id="p5-modal-jp" class="p5-modal-jp-tag">PROGRAMAS // STACK MULTIDISCIPLINAR</span>
+                  <h2 id="p5-modal-title" class="p5-modal-title">
+                    ARSENAL DE PROGRAMAS &amp; IA // 12 HERRAMIENTAS CLAVE
+                  </h2>
+                  <p id="p5-modal-subtitle" class="p5-modal-subtitle">
+                    Dominio integral de la Suite Adobe, motores 3D (Blender 95%, D5 Render 100%), postproducción (DaVinci 85%) e Inteligencia Artificial.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Sub-filters for the 12 Software & AI tools -->
+              <div id="p5-category-filters" class="p5-filter-pills">
+                <button type="button" class="p5-filter-pill is-active" data-p5-filter="all">
+                  TODOS LOS 12
+                </button>
+                <button type="button" class="p5-filter-pill" data-p5-filter="adobe">
+                  SUITE ADOBE &amp; VIDEO (7)
+                </button>
+                <button type="button" class="p5-filter-pill" data-p5-filter="3d">
+                  3D &amp; RENDER (2)
+                </button>
+                <button type="button" class="p5-filter-pill" data-p5-filter="ai">
+                  IA &amp; VIBE CODING (3)
+                </button>
+              </div>
+            </div>
+
+            <!-- Dynamic Grid of Mastered Software / Command Cards -->
+            <div id="p5-software-grid" class="p5-software-grid"></div>
+          </div>
+        </aside>
+
+        <!-- BOTTOM CARTOON GAME BAR FOR STAGE 03 (All 6 Spanish Persona Commands + Quick Open) -->
+        <footer class="game-bottombar game-bottombar--p5">
+          <div class="game-key-prompts">
+            <button
+              type="button"
+              class="game-prompt-pill is-active-cmd"
+              data-p5-cmd="persona"
+              style="--pill-shadow: #38bdf8"
+            >
+              <span class="prompt-icon" style="--icon-bg: #38bdf8">△</span>
+              <span class="prompt-text">PROGRAMAS (12 APPS)</span>
+            </button>
+
+            <button
+              type="button"
+              class="game-prompt-pill"
+              data-p5-cmd="item"
+              style="--pill-shadow: #f472b6"
+            >
+              <span class="prompt-icon" style="--icon-bg: #f472b6">□</span>
+              <span class="prompt-text">DISEÑO &amp; 3D</span>
+            </button>
+
+            <button
+              type="button"
+              class="game-prompt-pill"
+              data-p5-cmd="sword"
+              style="--pill-shadow: #fb7185"
+            >
+              <span class="prompt-icon" style="--icon-bg: #fb7185">○</span>
+              <span class="prompt-text">WEB &amp; VIBE CODING</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="btn-center-open-p5"
+            class="game-start-btn"
+            data-p5-cmd="persona"
+          >
+            <span class="start-star" aria-hidden="true">★</span>
+            <span class="start-tag">100% MAX</span>
+            <span class="start-main">EXPLORAR LOS 12 PROGRAMAS</span>
+          </button>
+
+          <div class="game-key-prompts game-key-prompts--right">
+            <button
+              type="button"
+              class="game-prompt-pill"
+              data-p5-cmd="gun"
+              style="--pill-shadow: #facc15"
+            >
+              <span class="prompt-icon" style="--icon-bg: #facc15">✚</span>
+              <span class="prompt-text">MERCADEO</span>
+            </button>
+
+            <button
+              type="button"
+              class="game-prompt-pill"
+              data-p5-cmd="order"
+              style="--pill-shadow: #a855f7"
+            >
+              <span class="prompt-icon" style="--icon-bg: #a855f7">L2</span>
+              <span class="prompt-text">PROCESO</span>
+            </button>
+
+            <button
+              type="button"
+              class="game-prompt-pill"
+              data-p5-cmd="guard"
+              style="--pill-shadow: #4ade80"
+            >
+              <span class="prompt-icon" style="--icon-bg: #4ade80">✕</span>
+              <span class="prompt-text">SEGURIDAD</span>
+            </button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- ==================================================================
+           STAGE 04: MOON — ASISTENTE PERSONAL EN ELECTRON (MOTOR WEB 0 GB)
+           ================================================================== -->
+      <section
+        id="stage-06-moon-assistant"
+        class="stage-section moon-ascii-stage"
+        aria-label="Stage 08: MOON Asistente Personal en Electron para preguntar sobre Camilo Álvarez"
+      >
+        <!-- TOP ELECTRON DESKTOP WINDOW TITLEBAR (Matches PDF Page 6) -->
+        <div class="moon-electron-titlebar">
+          <div class="moon-electron-left">
+            <span class="moon-electron-app-icon">◉</span>
+            <span class="moon-electron-window-title">MOON - Asistente personal</span>
+            <nav class="moon-electron-menubar" aria-label="Menú de aplicación Electron">
+              <span>File</span>
+              <span>Edit</span>
+              <span>View</span>
+              <span>Window</span>
+            </nav>
+          </div>
+
+          <div class="moon-electron-right">
+            <span id="moon-engine-status" class="moon-engine-pill">
+              MOON CHATBOT · ELEVENLABS IA ACTIVA
+            </span>
+            <button
+              type="button"
+              id="btn-back-stage05"
+              class="moon-nav-up-btn"
+            >
+              <span>↑</span>
+              <span>STAGE 08 // ROOM 3D</span>
+            </button>
+            <button
+              type="button"
+              id="btn-go-stage07"
+              class="moon-nav-up-btn moon-nav-down-btn"
+            >
+              <span>↓</span>
+              <span>STAGE 10 // GRABADORA</span>
+            </button>
+            <div class="moon-window-controls" aria-hidden="true">
+              <span>─</span>
+              <span>□</span>
+              <span>✕</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="moon-app-shell">
+          <!-- LEFT SIDEBAR (Faithful to PDF Page 6 + ia sin censura: MOON - TU ASISTENTE LOCAL) -->
+          <aside class="moon-sidebar">
+            <div class="moon-sidebar-top">
+              <div class="moon-brand-row">
+                <div class="moon-logo-badge" aria-hidden="true">
+                  <img loading="lazy" decoding="async"
+                    src="/assets/persona-hub/aura-eye-logo.png"
+                    alt=""
+                    class="moon-logo-img"
+                    draggable="false"
+                  />
+                </div>
+                <div class="moon-brand-titles">
+                  <span class="moon-brand-name">M O O N</span>
+                  <span class="moon-brand-sub">CHATBOT DE CAMILO</span>
+                </div>
+                <button
+                  type="button"
+                  id="btn-moon-clear-chat"
+                  class="moon-new-plus-btn"
+                  title="Reiniciar conversación con MOON"
+                >
+                  ↺
+                </button>
+              </div>
+
+              <div class="moon-nav-group">
+                <span class="moon-section-label">TU ESPACIO</span>
+                <button
+                  type="button"
+                  class="moon-space-btn is-active"
+                  data-moon-prompt="contratar"
+                >
+                  <span class="moon-dot"></span>
+                  <span>¿Por qué contratar a Camilo?</span>
+                </button>
+              </div>
+
+              <div class="moon-nav-group">
+                <span class="moon-section-label">TEMAS SUGERIDOS · 7</span>
+                <button
+                  type="button"
+                  class="moon-history-item is-active"
+                  data-moon-prompt="moon_info"
+                >
+                  <span class="moon-dot"></span>
+                  <span>¿sabías que Camilo me creó?</span>
+                </button>
+                <button
+                  type="button"
+                  class="moon-history-item"
+                  data-moon-prompt="identidad"
+                >
+                  <span class="moon-dot"></span>
+                  <span>¿quién es Camilo y qué premios ganó?</span>
+                </button>
+                <button
+                  type="button"
+                  class="moon-history-item"
+                  data-moon-prompt="programas"
+                >
+                  <span class="moon-dot"></span>
+                  <span>programas (Blender 95%, DaVinci 85%...)</span>
+                </button>
+                <button
+                  type="button"
+                  class="moon-history-item"
+                  data-moon-prompt="codigo_ia"
+                >
+                  <span class="moon-dot"></span>
+                  <span>catálogos web, menús QR y Vibe Coding</span>
+                </button>
+                <button
+                  type="button"
+                  class="moon-history-item"
+                  data-moon-prompt="pagina_mercadeo"
+                >
+                  <span class="moon-dot"></span>
+                  <span>mercadeo UDES, BTL y Premios Élite</span>
+                </button>
+                <button
+                  type="button"
+                  class="moon-history-item"
+                  data-moon-prompt="proyectos"
+                >
+                  <span class="moon-dot"></span>
+                  <span>proyectos (IKAR, Cereal Toon Galaxy...)</span>
+                </button>
+                <button
+                  type="button"
+                  class="moon-history-item"
+                  data-moon-prompt="contacto"
+                >
+                  <span class="moon-dot"></span>
+                  <span>¿cómo contactar o contratar a Camilo?</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="moon-sidebar-bottom">
+              <div class="moon-local-card">
+                <div class="moon-local-card-title">
+                  <span>🎙️</span>
+                  <span>Voz Colombiana &amp; Ojos ASCII</span>
+                </div>
+                <p class="moon-local-card-desc">
+                  Ojos ASCII interactivos centrados con seguimiento de puntero y voz neuronal integrada con ElevenLabs (solo activa dentro del Stage 08).
+                </p>
+                <div class="moon-local-status">
+                  <span class="moon-status-led"></span>
+                  <span>Chatbot Funcional Activo · 0 GB</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- MAIN WORKSPACE: AURA EYES (FROM CODEX) + VOICE GREETING + CONVERSATIONAL CHATBOT -->
+          <main class="moon-main-area">
+            <!-- Top Workspace Bar -->
+            <header class="moon-workspace-header">
+              <div class="moon-breadcrumb">
+                <span class="moon-crumb-code">&lt; M O O N &gt;</span>
+                <span class="moon-crumb-sep">/</span>
+                <span class="moon-crumb-title">Chatbot de Camilo · Stage 09</span>
+                <div class="aura-eyes-stage compact" aria-hidden="true" title="Mini ojos ASCII de MOON">
+                  <canvas id="moon-compact-eyes-canvas" class="aura-eyes-canvas"></canvas>
+                </div>
+              </div>
+
+              <div class="moon-header-controls">
+                <!-- Voice Greeting Controls -->
+                <div class="moon-control-pill-group" role="group" aria-label="Control de voz colombiana de MOON">
+                  <button
+                    type="button"
+                    id="btn-moon-voice-toggle"
+                    class="moon-mini-chip is-active"
+                    aria-pressed="true"
+                    title="Activar o silenciar la voz colombiana de MOON"
+                  >
+                    🔊 VOZ COLOMBIANA: ON
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-moon-speak-greeting"
+                    class="moon-mini-chip moon-mini-chip--voice"
+                    title="Escuchar a MOON presentarse con su voz colombiana"
+                  >
+                    🎙️ "¿SABÍAS QUE CAMILO ME CREÓ?"
+                  </button>
+                </div>
+
+                <!-- Character Mutation Intensity Selector -->
+                <div class="moon-control-pill-group" role="group" aria-label="Modo de caracteres cambiantes en los ojos">
+                  <button
+                    type="button"
+                    class="moon-mini-chip is-active"
+                    data-ascii-physics="shimmer"
+                    title="Los caracteres ASCII mutan suavemente mientras los ojos siguen el puntero"
+                  >
+                    CARACTERES: VIVOS
+                  </button>
+                  <button
+                    type="button"
+                    class="moon-mini-chip"
+                    data-ascii-physics="matrix"
+                    title="Mutación intensa de caracteres alrededor de tu cursor"
+                  >
+                    PULSO MATRIX
+                  </button>
+                  <button
+                    type="button"
+                    class="moon-mini-chip"
+                    data-ascii-physics="classic"
+                    title="Trazo clásico de grafito morado de Codex"
+                  >
+                    TRAZO FIEL
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            <!-- CENTER INTERACTIVE ASCII EYES & CONVERSATIONAL CHATBOT -->
+            <div class="moon-center-stage">
+              <!-- Authentic AuraEyes Stage from "ia sin censura" — Properly Centered! -->
+              <div id="moon-eyes-stage" class="aura-eyes-stage moon-ascii-frame">
+                <canvas
+                  id="moon-ascii-canvas"
+                  class="aura-eyes-canvas moon-ascii-canvas"
+                  aria-label="Retrato ASCII animado de los ojos de MOON: centrados, siguen tu puntero, parpadean y cambian sus caracteres en tiempo real"
+                ></canvas>
+                <div class="eye-caption">
+                  <span></span>✧&nbsp; M O O N &nbsp;✧<span></span>
+                </div>
+              </div>
+
+              <!-- Title + Voice Trigger + Scrollable Multi-Turn Chatbot Feed -->
+              <div class="moon-greeting-block">
+                <div class="moon-title-voice-row">
+                  <h2 class="moon-hello-title">
+                    <span class="title-line-cream">HOLA. SOY</span> <span class="moon-accent-text">MOON.</span>
+                  </h2>
+                  <button
+                    type="button"
+                    id="btn-moon-next-voice-line"
+                    class="moon-voice-pill-btn"
+                    title="Escuchar a MOON hablar con voz colombiana natural"
+                  >
+                    <span class="voice-wave-dot"></span>
+                    <span id="moon-voice-btn-label">Escuchar a MOON (Voz Colombiana) 🔊</span>
+                  </button>
+                </div>
+
+                <!-- Multi-Turn Conversational Chatbot Feed -->
+                <div id="moon-chat-feed" class="moon-chat-feed" aria-live="polite">
+                  <article class="moon-chat-bubble moon-chat-bubble--assistant">
+                    <div class="moon-bubble-header">
+                      <span class="moon-bubble-author">✦ MOON · IA DE CAMILO</span>
+                      <button
+                        type="button"
+                        class="moon-bubble-speak-btn"
+                        data-speak-msg="¡Hola! Qué gusto tenerte aquí. Soy MOON, la asistente de inteligencia artificial creada por Camilo Álvarez. ¿Sabías que Camilo me diseñó desde cero? Mis ojos están hechos con caracteres ASCII vivos que siguen tu cursor. Pregúntame lo que quieras sobre sus proyectos, sus premios o cómo trabajar con él."
+                        data-audio-key="greeting_1"
+                        title="Escuchar este mensaje con voz colombiana"
+                      >
+                        🔊 Escuchar
+                      </button>
+                    </div>
+                    <div class="moon-bubble-body">
+                      ¡Hola! Qué gusto tenerte aquí. Soy <strong>MOON</strong>, la asistente de inteligencia artificial creada por <strong>Camilo Álvarez</strong>. ¿Sabías que él me diseñó desde cero? Mis ojos están construidos con caracteres ASCII vivos que siguen tu puntero y parpadean en tiempo real.<br><br>Escríbeme abajo cualquier pregunta o toca uno de los temas sugeridos para conocer sus proyectos, sus premios o cómo trabajar con él.
+                    </div>
+                    <div class="moon-reply-chips">
+                      <button type="button" class="moon-reply-chip" data-chat-chip="¿Quién es Camilo?">✦ ¿Quién es Camilo?</button>
+                      <button type="button" class="moon-reply-chip" data-chat-chip="¿Por qué contratar a Camilo?">✦ ¿Por qué contratarlo?</button>
+                      <button type="button" class="moon-reply-chip" data-chat-chip="¿Qué programas domina?">✦ ¿Qué programas domina?</button>
+                      <button type="button" class="moon-reply-chip" data-chat-chip="Ir al Stage 10 (Cuarto Pixel)">✦ Ver Cuarto Pixel Stage 10 ↓</button>
+                    </div>
+                  </article>
+                </div>
+              </div>
+
+              <!-- Companion Avatars (Noir Webling + Camilo Floating Cartoon Head) + Quick Action Cards -->
+              <div class="moon-actions-row">
+                <div class="moon-companion-badge" data-moon-prompt="petdex" title="Ver PetDex de Spider-Man Detective Noir">
+                  <canvas id="moon-mini-noir-canvas" width="28" height="30" class="moon-mini-pet-canvas"></canvas>
+                  <span class="companion-name">Noir • Nvl 5</span>
+                  <span class="companion-dot"></span>
+                </div>
+
+                <button
+                  type="button"
+                  class="moon-action-card is-active"
+                  data-moon-prompt="codigo_ia"
+                >
+                  <span class="moon-card-icon">📄</span>
+                  <span>Catálogos, Menús &amp; IA</span>
+                  <span class="moon-card-arrow">↓</span>
+                </button>
+
+                <div class="moon-companion-badge moon-companion-badge--alex" data-moon-prompt="petdex" title="Carita de caricatura flotante de Camilo">
+                  <img loading="lazy" decoding="async"
+                    src="/assets/face-rig/camilo-head-full.png"
+                    alt=""
+                    class="moon-mini-floating-head"
+                    draggable="false"
+                  />
+                  <span class="companion-name">Camilo • Nvl 7</span>
+                  <span class="companion-dot"></span>
+                </div>
+
+                <button
+                  type="button"
+                  class="moon-action-card"
+                  data-moon-prompt="pagina_mercadeo"
+                >
+                  <span class="moon-card-icon">📈</span>
+                  <span>Mercadeo &amp; Premios Élite</span>
+                  <span class="moon-card-arrow">↓</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="moon-action-card"
+                  data-moon-prompt="seguridad"
+                >
+                  <span class="moon-card-icon">🛡️</span>
+                  <span>Google AI &amp; Ciberseguridad</span>
+                  <span class="moon-card-arrow">↓</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="moon-action-card"
+                  data-moon-prompt="programas"
+                >
+                  <span class="moon-card-icon">⚡</span>
+                  <span>Blender 95%, DaVinci 85% y Adobe</span>
+                  <span class="moon-card-arrow">↓</span>
+                </button>
+              </div>
+
+              <!-- Bottom Interactive Prompt Composer (Matches PDF Page 6) -->
+              <div class="moon-composer-box">
+                <div class="moon-composer-tabs">
+                  <span class="moon-comp-tab is-active">✦ Chat con MOON</span>
+                  <span class="moon-comp-tab">🎙️ Voz ElevenLabs Activa</span>
+                  <span class="moon-comp-tab">⚙️ Arquitectura LLM + Canvas ASCII Audio-Reactivo</span>
+                </div>
+
+                <div class="moon-composer-input-row">
+                  <input
+                    type="text"
+                    id="moon-chat-input"
+                    class="moon-chat-input"
+                    placeholder="Escribe aquí tu mensaje a MOON (ej: ¿por qué contratar a Camilo?, ¿qué proyectos ha hecho?, ¿cómo funciona Blender 3D?)..."
+                    aria-label="Escribir una pregunta sobre Camilo Álvarez a MOON"
+                  />
+                  <button
+                    type="button"
+                    id="moon-chat-send"
+                    class="moon-chat-send-btn"
+                    title="Enviar mensaje a MOON"
+                  >
+                    ↑
+                  </button>
+                </div>
+
+                <div class="moon-composer-tools">
+                  <span class="moon-tool-tag" data-moon-prompt="contratar">💼 ¿Por qué contratar a Camilo?</span>
+                  <span class="moon-tool-tag" data-moon-prompt="proyectos">🏆 Caso Gran Prix Plata &amp; IKAR</span>
+                  <span class="moon-tool-tag" data-moon-prompt="diseno_3d">🛠️ Flujo Mercadeo + 3D + IA</span>
+                  <span class="moon-tool-tag" data-moon-prompt="contacto">📩 Correo, CV y Disponibilidad</span>
+                  <span class="moon-tool-tag" data-moon-prompt="identidad">👤 ¿Quién es Camilo?</span>
+                  <span class="moon-tool-tag" data-moon-prompt="programas">🎨 12 Programas</span>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </section>
+
+      <!-- ========================================================================
+           STAGE 03: SERVICIOS CREATIVOS ("IDEAS QUE SE VUELVEN PIEZAS")
+           Estética Cartoon Comic con tarjetas de sombra desplazada de color
+           + Tira de Social Proof, Clientes, Premios & KPIs Comerciales 2026.
+           ======================================================================== -->
+      <section
+        id="stage-07-petdex"
+        class="stage-section petdex-stage-section"
+        aria-label="Stage 03: Ideas que se vuelven piezas — Servicios Creativos & Social Proof"
+      >
+        <div class="stage07-editorial-shell">
+          <!-- CLEAN ASYMMETRIC EDITORIAL HEADER -->
+          <header class="stage07-editorial-header">
+            <div class="stage07-headline-col">
+              <div class="stage07-eyebrow-line">
+                <span class="stage07-eyebrow-dash"></span>
+                <span>STAGE 03 // SERVICIOS CREATIVOS &amp; PROPUESTA DE VALOR</span>
+              </div>
+              <h2 class="stage07-giant-title">
+                <span class="title-line-cream">IDEAS QUE SE</span>
+                <span class="title-line-coral">VUELVEN PIEZAS.</span>
+              </h2>
+            </div>
+
+            <div class="stage07-room-meta-col">
+              <p class="stage07-room-lead">
+                Estrategia, diseño y herramientas para llevar cada concepto desde el brief comercial hasta una entrega visual clara, medible y memorable.
+              </p>
+
+              <!-- Cartoon Navigation Row -->
+              <div class="stage07-utility-row">
+                <button
+                  type="button"
+                  id="btn-stage07-go-pokemon"
+                  class="stage07-util-pill stage07-util-pill--petdex"
+                >
+                  <span class="game-btn-label">🌿 IR AL MUNDO POKÉMON PETDEX ↓</span>
+                </button>
+                <button type="button" id="btn-back-stage06" class="stage07-util-pill">
+                  <span>↑ STAGE 02 · HUB</span>
+                </button>
+                <button type="button" id="btn-go-stage08" class="stage07-util-pill stage07-util-pill--accent">
+                  <span>STAGE 04 // IA &amp; ARSENAL ↓</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <!-- CLEAN 2x2 ARCHITECTURAL BENTO GRID (ZERO VERTICAL OVERFLOW) -->
+          <div class="stage07-bento-grid">
+            <article class="petdex-service-card bento-span-6 is-active" data-service-card="01" tabindex="0">
+              <span class="service-ghost-num" aria-hidden="true">01</span>
+              <div class="service-card-top">
+                <span class="service-num">01 / ESTRATEGIA</span>
+                <span class="service-tag">MERCADEO UDES · ROI · FUNNELS</span>
+              </div>
+              <div class="service-card-body">
+                <h3 class="service-title">ESTRATEGIA DE MERCADEO</h3>
+                <p class="service-desc">
+                  Encuentro el hilo que conecta el objetivo comercial del negocio con una idea clara, medible y relevante para las personas.
+                </p>
+              </div>
+            </article>
+
+            <article class="petdex-service-card bento-span-6 is-featured" data-service-card="02" tabindex="0">
+              <span class="service-ghost-num" aria-hidden="true">02</span>
+              <div class="service-card-top">
+                <span class="service-num">02 / CAMPAÑAS</span>
+                <span class="service-tag">GRAN PRIX PLATA · BTL MUNDIAL</span>
+              </div>
+              <div class="service-card-body">
+                <h3 class="service-title">PUBLICIDAD 360°</h3>
+                <p class="service-desc">
+                  Transformo mensajes en conceptos visuales, campañas integrales y activaciones BTL premiadas que viven en todo medio.
+                </p>
+              </div>
+            </article>
+
+            <article class="petdex-service-card bento-span-6" data-service-card="03" tabindex="0">
+              <span class="service-ghost-num" aria-hidden="true">03</span>
+              <div class="service-card-top">
+                <span class="service-num">03 / CINE &amp; MOTION</span>
+                <span class="service-tag">AE 100% · DAVINCI 85%</span>
+              </div>
+              <div class="service-card-body">
+                <h3 class="service-title">MOTION DESIGN</h3>
+                <p class="service-desc">
+                  Ritmo, tipografía cinética, sonido y colorimetría en After Effects, Premiere Pro y DaVinci Resolve.
+                </p>
+              </div>
+            </article>
+
+            <article class="petdex-service-card bento-span-6" data-service-card="04" tabindex="0">
+              <span class="service-ghost-num" aria-hidden="true">04</span>
+              <div class="service-card-top">
+                <span class="service-num">04 / VOLUMEN</span>
+                <span class="service-tag">BLENDER 95% · D5 100%</span>
+              </div>
+              <div class="service-card-body">
+                <h3 class="service-title">CREACIÓN 3D</h3>
+                <p class="service-desc">
+                  Escenas, troqueles estructurales, textiles, arquitectura y producto 3D para que cada idea se gire y se sienta real.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <!-- SOCIAL PROOF & MÉTRICAS DE IMPACTO COMERCIAL (COMPACTO SIN DESBORDE) -->
+          <footer id="stage07-social-proof-strip" class="stage07-petdex-strip" aria-label="Clientes, premios e instituciones verificadas">
+            <div class="stage07-strip-dialogue">
+              <span class="strip-live-badge">🏆 SOCIAL PROOF 2026</span>
+              <div class="strip-quotes-stack">
+                <span class="strip-quote strip-quote--noir" id="social-proof-clients">
+                  <strong>CLIENTES &amp; AVALES:</strong> KTRONIX · ALKOSTO · AGENCIA VIBRA CREATIVA · IKAR CONSTRUCTORA S.A.S. · UDES · GOOGLE AI
+                </span>
+                <span class="strip-quote strip-quote--camilo" id="social-proof-impact">
+                  <strong>IMPACTO COMERCIAL (P-E-R):</strong> GRAN PRIX PLATA 2024 (KTRONIX) · MENCIÓN MUNDIAL BTL 2025 (ALKOSTO &amp; KTRONIX) · +42% RETENCIÓN VFX · -55% PROTOTIPADO 3D
+                </span>
+              </div>
+            </div>
+
+            <div class="stage07-strip-controls">
+              <a
+                href="/assets/CV-Camilo-Alvarez-2026.pdf"
+                download="CV-Camilo-Alvarez-2026.pdf"
+                class="petdex-chip is-active"
+                style="text-decoration: none"
+              >
+                📄 DESCARGAR CV PDF (ATS)
+              </a>
+            </div>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ========================================================================
+           STAGE 04 (NUEVO): ECOSISTEMA IA, AUTOMATIZACIONES, MENTORÍA 1:1 & EL ARSENAL DE CAMILO
+           Escenario propio de pantalla completa para lucir Vibe Coding, Automatización,
+           Asesorías 1:1 y las 96 Skills + 22 Subagentes sin saturar Servicios.
+           ======================================================================== -->
+      <section
+        id="stage-ai-arsenal"
+        class="stage-section petdex-stage-section ai-arsenal-stage-section"
+        aria-label="Stage 04: Ecosistema IA, Automatizaciones, Asesorías 1:1 y El Arsenal de Camilo"
+      >
+        <div class="stage07-editorial-shell ai-arsenal-shell">
+          <header class="stage07-editorial-header">
+            <div class="stage07-headline-col">
+              <div class="stage07-eyebrow-line">
+                <span class="stage07-eyebrow-dash" style="background: #d9ff3f"></span>
+                <span id="ai-stage-eyebrow">STAGE 04 // INGENIERÍA CON IA · VIBE CODING · AUTOMATIZACIÓN &amp; MENTORÍA</span>
+              </div>
+              <h2 class="stage07-giant-title" id="ai-stage-giant-title">
+                <span class="title-line-cream">ECOSISTEMA IA &amp;</span>
+                <span class="title-line-coral" style="background: #a855f7; color: #ffffff">EL ARSENAL.</span>
+              </h2>
+            </div>
+
+            <div class="stage07-room-meta-col">
+              <p class="stage07-room-lead" id="ai-stage-lead">
+                Arquitectura multi-agente privada, automatización de procesos reales, Vibe Coding interactivo y mentorías personalizadas para llevar la IA a producción.
+              </p>
+
+              <div class="stage07-utility-row">
+                <button
+                  type="button"
+                  id="btn-ai-stage-go-moon"
+                  class="stage07-util-pill stage07-util-pill--petdex"
+                >
+                  <span class="game-btn-label">🤖 HABLAR CON MI IA MOON ↓</span>
+                </button>
+                <button type="button" id="btn-ai-stage-prev" class="stage07-util-pill">
+                  <span>↑ STAGE 03 · SERVICIOS</span>
+                </button>
+                <button type="button" id="btn-ai-stage-next" class="stage07-util-pill stage07-util-pill--accent">
+                  <span>STAGE 05 // TV REELS ↓</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <div class="stage07-bento-grid ai-arsenal-bento-grid">
+            <!-- CARD 05: AUTOMATIZACIONES IA & VIBE CODING -->
+            <article class="petdex-service-card bento-span-6 service-card--vibe-auto" data-service-card="05" tabindex="0">
+              <span class="service-ghost-num" aria-hidden="true">01</span>
+              <div class="service-card-top">
+                <span class="service-num">01 / SISTEMAS &amp; VIBE CODING</span>
+                <span class="service-tag">GOOGLE AI · WEBGL · AGENTES</span>
+              </div>
+              <div class="service-card-body">
+                <h3 class="service-title">AUTOMATIZACIONES IA</h3>
+                <p class="service-desc">
+                  Integro inteligencia artificial, flujos autónomos, catálogos interactivos, menús QR, WebAR y Vibe Coding para multiplicar procesos comerciales reales en horas en vez de semanas.
+                </p>
+                <div class="ai-advisory-pills" style="margin-top: 8px">
+                  <span class="ai-adv-chip">✦ Flujos Multi-Agente</span>
+                  <span class="ai-adv-chip">✦ Catálogos &amp; Menús QR</span>
+                  <span class="ai-adv-chip">✦ Shaders &amp; Web 3D</span>
+                </div>
+                <div style="margin-top: 10px">
+                  <button type="button" id="btn-open-vibe-sandbox" class="vibe-card-inline-btn">
+                    ⚡ PROBAR VIBE CODING EN VIVO ↗
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 06: ASESORÍAS PERSONALIZADAS CON IA 1:1 -->
+            <article class="petdex-service-card bento-span-6 service-card--ai-advisory" data-service-card="06" tabindex="0">
+              <span class="service-ghost-num" aria-hidden="true">02</span>
+              <div class="service-card-top">
+                <span class="service-num">02 / MENTORÍA 1:1</span>
+                <span class="service-tag">TODAS LAS IAs · CASOS DE USO REALES</span>
+              </div>
+              <div class="service-card-body">
+                <h3 class="service-title">ASESORÍAS PERSONALIZADAS CON IA</h3>
+                <p class="service-desc">
+                  Te enseño paso a paso a dominar <strong>todas las IAs aplicadas a tus casos de uso reales</strong> (negocio, mercadeo, diseño, video, automatización y Vibe Coding) con flujos prácticos diarios.
+                </p>
+                <div class="ai-advisory-pills" aria-label="Ecosistema de IAs enseñadas en la asesoría">
+                  <span class="ai-adv-chip">✦ ChatGPT · Claude · Gemini</span>
+                  <span class="ai-adv-chip">✦ Imagen &amp; Video IA</span>
+                  <span class="ai-adv-chip">✦ ElevenLabs Voz</span>
+                  <span class="ai-adv-chip">✦ Google Antigravity</span>
+                </div>
+                <div class="ai-advisory-inline-actions">
+                  <a
+                    href="https://wa.me/573138020261?text=Hola%20Camilo%2C%20quiero%20agendar%20una%20asesor%C3%ADa%20personalizada%20con%20IA%20para%20mis%20casos%20de%20uso."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    id="btn-ai-advisory-whatsapp"
+                    class="stage07-util-pill stage07-util-pill--accent ai-advisory-book-btn"
+                  >
+                    <span>💬 AGENDAR ASESORÍA IA 1:1 ↗</span>
+                  </a>
+                  <span id="ai-advisory-format-note" class="ai-advisory-note">
+                    100% prácticas · Presencial o Remoto
+                  </span>
+                </div>
+              </div>
+            </article>
+
+            <!-- CARD 07 (FULL-WIDTH FLAGSHIP): EL ARSENAL DE CAMILO -->
+            <article
+              id="el-arsenal-de-camilo"
+              class="petdex-service-card bento-span-12 service-card--arsenal"
+              data-service-card="07"
+              tabindex="0"
+              aria-label="El Arsenal de Camilo: ecosistema propio de Skills y Subagentes de IA"
+            >
+              <span class="service-ghost-num" aria-hidden="true">AI</span>
+              <div class="service-card-top">
+                <span class="service-num" id="arsenal-badge-num">⚡ SISTEMA PROPIO MULTI-AGENTE</span>
+                <span class="service-tag arsenal-vault-tag" id="arsenal-vault-tag">🔒 ÍNDICE PRIVADO · ARCHIVOS RESERVADOS</span>
+              </div>
+
+              <div class="camilo-arsenal-layout">
+                <div class="camilo-arsenal-copy">
+                  <div class="camilo-arsenal-headline-row">
+                    <h3 class="service-title camilo-arsenal-title" id="arsenal-main-title">EL ARSENAL DE CAMILO</h3>
+                    <span class="arsenal-live-pill" id="arsenal-live-pill">● ACTIVO EN PRODUCCIÓN 2026</span>
+                  </div>
+                  <p class="service-desc" id="arsenal-main-desc">
+                    Opero mi propia infraestructura privada de inteligencia artificial con <strong>Skills especializadas y Subagentes autónomos diseñados a medida</strong> para multiplicar velocidad y precisión en estrategia comercial, dirección de arte 3D, motion VFX, Vibe Coding y auditoría técnica — manteniendo mis flujos e instrucciones internas bajo reserva.
+                  </p>
+                  <div class="ai-advisory-pills camilo-arsenal-domains" aria-label="Áreas cubiertas por El Arsenal de Camilo">
+                    <span class="ai-adv-chip arsenal-domain-chip">✦ Dirección de Arte &amp; 3D</span>
+                    <span class="ai-adv-chip arsenal-domain-chip">✦ Motion Graphics &amp; Video</span>
+                    <span class="ai-adv-chip arsenal-domain-chip">✦ Vibe Coding &amp; WebGL</span>
+                    <span class="ai-adv-chip arsenal-domain-chip">✦ Campañas 360° &amp; Growth</span>
+                    <span class="ai-adv-chip arsenal-domain-chip">✦ Ciberseguridad &amp; QA</span>
+                  </div>
+                </div>
+
+                <div class="camilo-arsenal-counters" aria-label="Métricas verificadas de El Arsenal de Camilo">
+                  <div class="arsenal-kpi-box" style="--kpi-color: #d9ff3f">
+                    <strong class="arsenal-kpi-num">96</strong>
+                    <span class="arsenal-kpi-label" id="arsenal-kpi-skills">SKILLS PROPIAS</span>
+                  </div>
+                  <div class="arsenal-kpi-box" style="--kpi-color: #38bdf8">
+                    <strong class="arsenal-kpi-num">22</strong>
+                    <span class="arsenal-kpi-label" id="arsenal-kpi-agents">SUBAGENTES IA</span>
+                  </div>
+                  <div class="arsenal-kpi-box" style="--kpi-color: #f43f5e">
+                    <strong class="arsenal-kpi-num">118</strong>
+                    <span class="arsenal-kpi-label" id="arsenal-kpi-total">MÓDULOS PROPIOS</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================
+           STAGE 08: PACKAGING & 3D LAB — 7 PIEZAS INTERACTIVAS EN 3D
+           (Cereal · Hotdog Perro Cinemark · Folleto Presencia · Folleto Refugio ·
+            Vaso Cónico Kumis Alpina · Caja Lechonas Chevo · Camisa Oversized 3D B&N)
+           ======================================================================== -->
+      <section
+        id="stage-08-packaging-lab"
+        class="stage-section packaging-lab-stage"
+        aria-label="Stage 05: Packaging & 3D Lab — 6 Troqueles y Camisa Oversized 3D"
+      >
+        <div class="stage08-packaging-shell">
+          <!-- LEFT COLUMN: 7-PIECE SELECTOR + INTERACTIVE 3D STAGE (THREE.JS + BLENDER) -->
+          <div class="stage08-viewer-column">
+            <div class="stage08-troquel-bar" role="tablist" aria-label="Seleccionar pieza 3D">
+              <button
+                type="button"
+                id="btn-troquel-prev"
+                class="stage08-nav-arrow"
+                title="Pieza anterior"
+                aria-label="Pieza anterior"
+              >
+                ‹
+              </button>
+              <div id="stage08-troquel-tabs" class="stage08-troquel-tabs stage08-troquel-tabs--7">
+                <button type="button" class="stage08-troquel-tab is-active" role="tab" aria-selected="true" data-troquel-id="cereal">01 · Cereal</button>
+                <button type="button" class="stage08-troquel-tab" role="tab" aria-selected="false" data-troquel-id="hotdog">02 · Hotdog Perro</button>
+                <button type="button" class="stage08-troquel-tab" role="tab" aria-selected="false" data-troquel-id="folleto-presencia">03 · Folleto Gira</button>
+                <button type="button" class="stage08-troquel-tab" role="tab" aria-selected="false" data-troquel-id="folleto-tachuela">04 · Folleto Refugio</button>
+                <button type="button" class="stage08-troquel-tab" role="tab" aria-selected="false" data-troquel-id="kumis">05 · Vaso Kumis</button>
+                <button type="button" class="stage08-troquel-tab" role="tab" aria-selected="false" data-troquel-id="lechonas">06 · Caja Chevo</button>
+                <button type="button" class="stage08-troquel-tab stage08-troquel-tab--shirt" role="tab" aria-selected="false" data-troquel-id="camisa-oversized">07 · Camisa Oversized 👕</button>
+              </div>
+              <button
+                type="button"
+                id="btn-troquel-next"
+                class="stage08-nav-arrow"
+                title="Siguiente pieza"
+                aria-label="Siguiente pieza"
+              >
+                ›
+              </button>
+            </div>
+
+            <div class="stage08-viewer-frame">
+              <div class="packaging-lime-badge">
+                <span>PACKAGING LAB</span>
+                <span id="stage08-concept-code">CONCEPT 001</span>
+              </div>
+
+              <div
+                id="cereal-3d-host"
+                class="cereal-3d-host"
+                aria-label="Visor 3D interactivo: arrastra para girar 360° o despliega la plantilla plana"
+              ></div>
+            </div>
+
+            <p id="stage08-viewer-caption" class="stage08-viewer-caption">
+              Arrastra la caja para girarla 360° en 3D. Pulsa <strong>VER LA PLANTILLA / ARMAR CAJA 3D</strong> para desplegar el troquel plano y volver a armarlo.
+            </p>
+
+            <div class="stage08-viewer-links">
+              <button
+                type="button"
+                id="btn-open-packaging-ar"
+                class="stage08-dieline-link stage08-dieline-link--ar"
+                title="Coloca este empaque o prenda 3D en tamaño real sobre tu escritorio con Realidad Aumentada (iOS Quick Look / Android Scene Viewer)"
+              >
+                📱 VER EMPAQUE EN TU ESCRITORIO (AR)
+              </button>
+              <button
+                type="button"
+                id="btn-open-dieline-modal"
+                class="stage08-dieline-link"
+              >
+                VER ARTE ORIGINAL EN ALTA RESOLUCIÓN ↗
+              </button>
+              <a
+                id="stage08-pdf-link"
+                href="/assets/source-mi-cereal.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="stage08-dieline-link stage08-dieline-link--pdf"
+              >
+                ABRIR PDF DEL EMPAQUE ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: EDITORIAL COPY & CONTROLS -->
+          <div class="stage08-info-column">
+            <div class="stage08-zone-eyebrow">
+              <span class="zone-dash"></span>
+              <span id="stage08-eyebrow-text">STAGE 06 · CARTOON LAB &amp; PACKAGING 3D</span>
+            </div>
+
+            <h2 id="stage08-giant-title" class="stage08-giant-title">
+              <span class="title-line-cream">UN EMPAQUE</span>
+              <span class="title-line-cream">QUE <em class="title-coral-inline">ABRE UN</em></span>
+              <span class="title-line-coral">MUNDO.</span>
+            </h2>
+
+            <p id="stage08-description" class="stage08-description">
+              El troquel original diseñado en <strong>Adobe Illustrator (100%)</strong> se convierte en una caja 3D interactiva que puedes girar, desplegar y volver a armar en tiempo real. <strong>Cereal Toon Galaxy</strong> cruza gráfica arcade, cultura gamer, modelado estructural en <strong>Blender 3D (95%)</strong> y una exploración con código QR.
+            </p>
+
+            <div id="stage08-specs-pills" class="stage08-specs-pills">
+              <span class="stage08-spec-chip">✦ Troquel Estructural Illustrator 100%</span>
+              <span class="stage08-spec-chip">✦ Caja Plegable 3D en Tiempo Real</span>
+              <span class="stage08-spec-chip">✦ Experiencia Gamer &amp; QR Interactivo</span>
+            </div>
+
+            <!-- FICHA DE IMPACTO COMERCIAL P-E-R (AUDITORÍA RECLUTADORES 2026) -->
+            <div class="per-case-study-card">
+              <span class="per-badge">📊 CASO P-E-R // PACKAGING &amp; TEXTIL 3D</span>
+              <p class="per-text">
+                <strong>Problema:</strong> Prototipado físico lento de empaques y prendas · <strong>Ejecución:</strong> Troqueles vectoriales en Illustrator + rig 3D plegable en Blender/Three.js · <strong>Resultado (KPI):</strong> <strong>-55% tiempo de validación de cliente</strong> y visualización 360° interactiva.
+              </p>
+            </div>
+
+            <div class="stage08-actions-row">
+              <button
+                type="button"
+                id="btn-toggle-cereal-fold"
+                class="stage08-cta-btn"
+              >
+                <span id="stage08-cta-fold-label">DESPLEGAR / ARMAR TROQUEL 3D</span>
+                <span>↗</span>
+              </button>
+
+              <button
+                type="button"
+                id="btn-back-stage07"
+                class="cartoon-game-btn"
+                style="--btn-shadow: #a855f7; --btn-tilt: -1.1deg"
+              >
+                <span class="game-key-badge" style="--key-color: #c084fc">↑</span>
+                <span class="game-btn-label">STAGE 05 · TV</span>
+              </button>
+
+              <button
+                type="button"
+                id="btn-go-stage09"
+                class="cartoon-game-btn"
+                style="--btn-shadow: #38bdf8; --btn-tilt: 0deg"
+              >
+                <span class="game-key-badge" style="--key-color: #38bdf8">↓</span>
+                <span class="game-btn-label">STAGE 07 // PREMIOS 3D</span>
+              </button>
+            </div>
+
+            <div class="stage08-zone-footer">
+              <span id="stage08-footer-counter">STAGE 06 // PIEZA 01 DE 07</span>
+              <span>INGENIERÍA ESTRUCTURAL 3D · 6 TROQUELES + PRENDA 3D</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODAL DE INSPECCIÓN EN ALTA RESOLUCIÓN -->
+        <div id="cereal-dieline-modal" class="cereal-dieline-modal" hidden>
+          <div class="cereal-dieline-modal-card">
+            <div class="cereal-dieline-modal-head">
+              <strong id="dieline-modal-title">📐 PLANTILLA DE TROQUEL ORIGINAL — CEREAL TOON GALAXY</strong>
+              <button type="button" id="btn-close-dieline-modal" class="moon-eleven-close">✕</button>
+            </div>
+            <div id="dieline-modal-gallery" class="cereal-dieline-img-wrap">
+              <img loading="lazy" decoding="async"
+                src="/assets/cereal-toon-galaxy.png"
+                alt="Plantilla plana de troquel original de Cereal Toon Galaxy diseñada por Camilo Álvarez"
+                class="cereal-dieline-full-img"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================
+           STAGE 07: TELEVISOR VINTAGE CRT DE SALA (80s/90s) — REELS & RENDERS 3D
+           Fiel a tu foto de referencia: carcasa doble bisel grafito/champagne,
+           pantalla curva con resplandor aguamarina, 3 perillas clásicas a la izq.,
+           panel oscuro de diales y mueble credenza tallado en madera nogal oscuro.
+           ======================================================================== -->
+      <section
+        id="stage-09-crt-tv"
+        class="stage-section crt-tv-stage"
+        aria-label="Stage 04: Televisor vintage CRT con videos, reels y renders 3D"
+      >
+        <!-- Warm Nostalgic Vintage Living-Room Wallpaper + Glowing Bedside Lamp Backdrop -->
+        <div class="tv80s-wallpaper" aria-hidden="true"></div>
+        <div class="tv80s-lamp-glow" aria-hidden="true"></div>
+
+        <div class="crt-tv-shell">
+          <!-- LEFT: AUTHENTIC VINTAGE LIVING-ROOM CRT TELEVISION ON CARVED WALNUT CREDENZA -->
+          <div class="crt-tv-monitor-col">
+            <div class="tv80s-console-unit">
+              <!-- Sleek Top-Center Rectangular Vintage Tuner / Sensor Pod -->
+              <div class="tv80s-top-pod" aria-hidden="true"></div>
+
+              <!-- Classic Double-Bevel Graphite & Brushed Champagne CRT Cabinet -->
+              <div class="tv80s-cabinet">
+                <div class="tv80s-bezel-chrome">
+                  <div class="tv80s-bezel-recess">
+                    <div id="crt-tv-screen-wrap" class="crt-tv-screen-wrap">
+                      <video
+                        id="crt-tv-video"
+                        class="crt-tv-video"
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                      ></video>
+
+                      <!-- Static Tuning Noise Canvas -->
+                      <canvas id="crt-tv-static-canvas" width="220" height="140" class="crt-tv-static-canvas" aria-hidden="true"></canvas>
+
+                      <!-- Authentic CRT Scanlines, Phosphor Mask & Deep Curved Tube Glass -->
+                      <div class="crt-tv-scanlines" aria-hidden="true"></div>
+                      <div class="crt-tv-curvature" aria-hidden="true"></div>
+
+                      <!-- Corner OSD Telemetry -->
+                      <div class="crt-tv-osd" aria-hidden="true">
+                        <div class="crt-osd-row crt-osd-row--top">
+                          <span id="crt-osd-ch" class="crt-osd-chip">CH 01 · IKAR · REEL OBRA</span>
+                          <span id="crt-osd-mode" class="crt-osd-chip">SIGNAL: RGB COLOR CRT</span>
+                        </div>
+                        <div class="crt-osd-row crt-osd-row--bottom">
+                          <span id="crt-osd-time" class="crt-osd-chip">00:00 / 00:29</span>
+                          <span id="crt-osd-res" class="crt-osd-chip">VERTICAL 9:16 · 30 FPS</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Lower Brushed Champagne Control Fascia (3 Left Knobs + Dark Smoked Glass Deck + Right Tuning Dial + Power) -->
+                <div class="tv80s-fascia">
+                  <!-- Left 3 Classic Tactile Round Knobs -->
+                  <div class="tv80s-left-knobs">
+                    <button type="button" id="btn-crt-prev" class="tv80s-mini-knob" title="Canal anterior (CH-)">
+                      <span>-</span>
+                    </button>
+                    <button type="button" id="btn-crt-next" class="tv80s-mini-knob" title="Canal siguiente (CH+)">
+                      <span>+</span>
+                    </button>
+                    <button type="button" id="btn-crt-play" class="tv80s-mini-knob tv80s-mini-knob--play" title="Reproducir / Pausar">
+                      <span>❚❚</span>
+                    </button>
+                  </div>
+
+                  <!-- Center Dark Smoked-Glass Recessed Tuner & Scrubber Bar -->
+                  <div class="tv80s-glass-panel">
+                    <div class="tv80s-glass-top">
+                      <div class="tv80s-led-readout" title="Canal activo">
+                        <span class="tv80s-led-dot"></span>
+                        <span class="tv80s-led-lbl">CH</span>
+                        <span id="tv90s-led-ch" class="tv80s-led-digits">01</span>
+                      </div>
+                      <div class="tv80s-glass-actions">
+                        <button type="button" id="btn-crt-mute" class="tv80s-glass-btn">🔇 AUDIO</button>
+                        <button type="button" id="btn-crt-phosphor" class="tv80s-glass-btn tv80s-glass-btn--fx">FX: COLOR</button>
+                        <button type="button" id="btn-crt-hd-master" class="tv80s-glass-btn tv80s-glass-btn--hd" title="Quitar o poner filtro CRT para inspeccionar el video Master HD limpio">🔍 MASTER HD</button>
+                      </div>
+                    </div>
+                    <div id="crt-progress-track" class="crt-progress-track" role="slider" aria-label="Línea de tiempo del video" tabindex="0">
+                      <div id="crt-progress-fill" class="crt-progress-fill"></div>
+                    </div>
+                  </div>
+
+                  <!-- Right Brushed Rotary Channel Knob + Vintage Square Power Switch -->
+                  <div class="tv80s-right-tuner">
+                    <button
+                      type="button"
+                      id="btn-crt-dial"
+                      class="tv80s-rotary-knob"
+                      title="Girar perilla para cambiar de canal"
+                      aria-label="Perilla giratoria de canales"
+                    >
+                      <span class="tv80s-knob-notch"></span>
+                    </button>
+                    <span class="tv80s-power-cap" aria-hidden="true"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dark Recessed Base Plinth of TV -->
+              <div class="tv80s-plinth" aria-hidden="true"></div>
+
+              <!-- Rich Carved Mid-Century Dark Walnut Credenza with Molded Cabinet Doors & Brass Pulls -->
+              <div class="tv80s-credenza" aria-hidden="true">
+                <div class="tv80s-credenza-top"></div>
+                <div class="tv80s-credenza-doors">
+                  <div class="tv80s-door-panel tv80s-door-panel--left">
+                    <span class="tv80s-door-molding"></span>
+                    <span class="tv80s-brass-handle"></span>
+                  </div>
+                  <div class="tv80s-door-panel tv80s-door-panel--right">
+                    <span class="tv80s-brass-handle"></span>
+                    <span class="tv80s-door-molding"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: EDITORIAL CHANNEL GUIDE & VIDEO METADATA -->
+          <div class="crt-tv-info-col">
+            <div class="crt-eyebrow">
+              <span class="crt-eyebrow-dash"></span>
+              <span>STAGE 05 // TV RETRO CRT · REELS, MOTION &amp; RENDERS 3D</span>
+            </div>
+
+            <h2 class="crt-stage-headline">
+              <span class="title-line-cream">ARCHIVO</span>
+              <span class="crt-green-inline">TV CRT</span>
+              <span class="title-line-cream">AUDIOVISUAL.</span>
+            </h2>
+
+            <div class="crt-channel-meta-box">
+              <span id="crt-info-cat" class="crt-info-cat">REEL VFX · PREMIERE &amp; AFTER EFFECTS</span>
+              <h3 id="crt-info-title" class="crt-info-title">IKAR CONSTRUCTORA — REEL TIMELAPSE OBRA</h3>
+              <p id="crt-info-desc" class="crt-info-desc">
+                Pieza audiovisual comercial para redes mostrando la transformación del lote vacío en edificio de 5 pisos con composición VFX, ritmo dinámico y branding IKAR Constructora S.A.S.
+              </p>
+              <div id="crt-info-tags" class="crt-info-tags">
+                <span class="crt-spec-chip">✦ REEL COMERCIAL</span>
+                <span class="crt-spec-chip">✦ PREMIERE PRO 100%</span>
+                <span class="crt-spec-chip">✦ VFX TIMELAPSE</span>
+              </div>
+              <div id="crt-per-card" class="per-case-study-card per-case-study-card--tv">
+                <span class="per-badge">📈 CASO P-E-R // IKAR CONSTRUCTORA S.A.S.</span>
+                <p id="crt-per-text" class="per-text">
+                  <strong>Problema:</strong> Destacar avance de obra y preventa sobre planos en pauta digital · <strong>Ejecución:</strong> Composición VFX Timelapse + Recorrido D5 Render 100% · <strong>Resultado (KPI):</strong> <strong>+42% retención visual en Reels</strong> y mayor conversión en sala de ventas.
+                </p>
+              </div>
+            </div>
+
+            <!-- 4-Channel Cartoon Selector Deck -->
+            <div class="crt-channel-grid" role="tablist" aria-label="Canales de video de Camilo Álvarez">
+              <button type="button" class="crt-channel-card is-active" role="tab" aria-selected="true" data-crt-channel="0">
+                <span class="ch-num">CH 01</span>
+                <strong>IKAR · REEL OBRA VFX</strong>
+                <span>Reel Vertical · 0:29</span>
+              </button>
+              <button type="button" class="crt-channel-card" role="tab" aria-selected="false" data-crt-channel="1">
+                <span class="ch-num">CH 02</span>
+                <strong>IKAR · RENDER 3D INTERIOR</strong>
+                <span>Recorrido D5 · 0:40</span>
+              </button>
+              <button type="button" class="crt-channel-card" role="tab" aria-selected="false" data-crt-channel="2">
+                <span class="ch-num">CH 03</span>
+                <strong>NIGHT MOON · MOTION 2.5D</strong>
+                <span>After Effects · 0:08</span>
+              </button>
+              <button type="button" class="crt-channel-card" role="tab" aria-selected="false" data-crt-channel="3">
+                <span class="ch-num">CH 04</span>
+                <strong>ENTRE MITOS · PORTADA</strong>
+                <span>Animación · 0:10</span>
+              </button>
+            </div>
+
+            <div class="crt-nav-row">
+              <button type="button" id="btn-crt-showreel" class="stage07-util-pill stage07-util-pill--showreel">▶ SHOWREEL 45S · AUTOPLAY</button>
+              <button type="button" id="btn-crt-back-stage08" class="stage07-util-pill">↑ STAGE 04 · IA &amp; ARSENAL</button>
+              <button type="button" id="btn-crt-go-stage10" class="stage07-util-pill stage07-util-pill--accent">STAGE 06 // PACKAGING 3D ↓</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================
+           STAGE 06 (#stage-09-gallery): SALÓN 3D DE PREMIOS, DIPLOMAS & PÓSTERS
+           Escena 3D interactiva real en Three.js (Repisa 3D 5 piezas + Muro 3D 4 pósters)
+           ======================================================================== -->
+      <section
+        id="stage-09-gallery"
+        class="stage-section stage09-gallery-section"
+        data-active-room="awards"
+        aria-label="Stage 06: Galería 3D de Premios, Diplomas UDES y Pósters"
+      >
+        <div class="stage09-shell">
+          <!-- TOP EDITORIAL GALLERY BAR -->
+          <header class="stage09-header">
+            <div class="stage09-title-group">
+              <div class="stage09-eyebrow">
+                <span class="stage09-dash"></span>
+                <span>STAGE 07 // SALÓN 3D · PREMIOS, DIPLOMAS UDES &amp; PÓSTERS</span>
+              </div>
+              <h2 class="stage09-headline">
+                <span class="title-line-cream">VITRINA</span>
+                <span class="title-coral-inline">3D</span>
+                <span class="title-line-cream">PREMIOS &amp; OBRA.</span>
+              </h2>
+            </div>
+
+            <div class="stage09-room-switcher" role="tablist" aria-label="Elegir sala 3D de galería">
+              <button
+                type="button"
+                class="stage09-room-btn is-active"
+                role="tab"
+                aria-selected="true"
+                data-gallery-room="awards"
+              >
+                🏆 SALA 01 · REPISA 3D PREMIOS &amp; DIPLOMAS (5)
+              </button>
+              <button
+                type="button"
+                class="stage09-room-btn"
+                role="tab"
+                aria-selected="false"
+                data-gallery-room="posters"
+              >
+                🖼️ SALA 02 · MURO 3D PÓSTERS (4)
+              </button>
+            </div>
+          </header>
+
+          <!-- REAL INTERACTIVE THREE.JS 3D GALLERY SHOWROOM -->
+          <div class="stage09-3d-viewport">
+            <div id="stage09-3d-host" class="stage09-3d-host" aria-label="Galería interactiva en 3D: arrastra para orbitar y haz clic en cualquier cuadro para ampliar"></div>
+
+            <!-- Floating Museum Plaque Overlay (Updates live on 3D frame hover) -->
+            <div class="stage09-hover-bar">
+              <div class="stage09-hover-copy">
+                <strong id="stage09-hover-title">REPISA 3D · 5 PREMIOS, DIPLOMAS UDES &amp; CERTIFICADOS GOOGLE</strong>
+                <span id="stage09-hover-sub">Arrastra para explorar el ángulo 3D · Haz clic en cualquier cuadro para verlo en alta resolución</span>
+              </div>
+              <div id="stage09-quick-index" class="stage09-quick-index" aria-label="Acceso rápido a las piezas de la sala 3D"></div>
+            </div>
+          </div>
+
+          <!-- STREAMLINED GALLERY FOOTER NAV + GRAN PRIX PLATA CASE STUDY P-E-R -->
+          <footer class="stage09-contact-footer">
+            <div class="stage09-contact-copy">
+              <div class="stage09-brands-inline">
+                <span class="contact-kicker" id="stage09-case-kicker">🏆 PREMIOS ÉLITE · KTRONIX (2024) &amp; ALKOSTO / KTRONIX (2025) — AGENCIA VIBRA CREATIVA</span>
+                <div class="brand-logos-row brand-logos-row--compact">
+                  <figure class="brand-logo-pill" title="Premios Élite 2024 · Gran Prix Plata — Campaña para Ktronix (Agencia Vibra Creativa)">
+                    <img
+                      src="/assets/brands/logo-ktronix.svg"
+                      alt="Logo Ktronix — Premios Élite 2024"
+                      class="brand-logo-img brand-logo-img--sm"
+                      loading="lazy"
+                      decoding="async"
+                      draggable="false"
+                    />
+                    <figcaption class="brand-logo-cap" data-brand-cap="ktronix">ÉLITE 2024 · GRAN PRIX PLATA</figcaption>
+                  </figure>
+                  <figure class="brand-logo-pill" title="Premios Élite 2025 · Mención Mundial BTL — Campaña para Alkosto y Ktronix (Agencia Vibra Creativa)">
+                    <img
+                      src="/assets/brands/logo-alkosto.svg"
+                      alt="Logo Alkosto — Premios Élite 2025"
+                      class="brand-logo-img brand-logo-img--sm"
+                      loading="lazy"
+                      decoding="async"
+                      draggable="false"
+                    />
+                    <figcaption class="brand-logo-cap" data-brand-cap="alkosto">ÉLITE 2025 · MENCIÓN BTL</figcaption>
+                  </figure>
+                  <span class="brand-agency-badge" id="brand-vibra-pill">⚡ AGENCIA VIBRA CREATIVA</span>
+                </div>
+              </div>
+              <p class="contact-sub" id="stage09-case-sub">
+                <strong>Brief &amp; Agencia Vibra Creativa:</strong> Campaña Gran Prix Plata 2024 para <strong>Ktronix</strong> y activación BTL 2025 para <strong>Alkosto y Ktronix</strong> · <strong>Resultado:</strong> Gran Prix Plata + Mención Especial Mundial BTL + Certificaciones Congreso Internacional UDES &amp; Google AI.
+              </p>
+            </div>
+
+            <div class="stage09-nav-actions">
+              <button type="button" id="btn-open-gran-prix-case" class="stage07-util-pill stage07-util-pill--accent">📋 VER CASE BOARD GRAN PRIX</button>
+              <button type="button" id="btn-back-stage08" class="stage07-util-pill">↑ STAGE 06 · PACKAGING 3D</button>
+              <button type="button" id="btn-gallery-go-knights" class="stage07-util-pill">STAGE 08 // ROOM 3D ↓</button>
+            </div>
+          </footer>
+        </div>
+
+        <!-- LIGHTBOX INSPECTOR EN ALTA RESOLUCIÓN PARA PREMIOS, DIPLOMAS Y PÓSTERS -->
+        <div id="stage09-lightbox" class="cereal-dieline-modal" hidden>
+          <div class="stage09-lb-card">
+            <div class="cereal-dieline-modal-head">
+              <span id="stage09-lb-cat" class="stage09-lb-cat">PREMIO</span>
+              <button type="button" id="btn-close-stage09-lb" class="moon-eleven-close">✕</button>
+            </div>
+            <div class="stage09-lb-body">
+              <div class="stage09-lb-img-box">
+                <img loading="lazy" decoding="async" id="stage09-lb-img" src="" alt="" />
+              </div>
+              <div class="stage09-lb-info">
+                <h3 id="stage09-lb-title"></h3>
+                <p id="stage09-lb-desc"></p>
+                <div id="stage09-lb-caseboard" class="stage09-lb-caseboard" hidden></div>
+                <div id="stage09-lb-tags" class="stage09-lb-tags"></div>
+                <a
+                  id="stage09-lb-verify"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="stage08-cta-btn"
+                  hidden
+                >
+                  <span id="stage09-lb-verify-label">VERIFICAR CREDENCIAL</span>
+                  <span>↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           STAGE 09: GRABADORA DE CASETE RETRO (BOOMBOX DECK ESTÉREO 90s)
+           Reemplaza el casete flotante por un Stage interactivo dedicado para
+           reproducir, quitar/apagar o cambiar la canción de fondo del sitio.
+           ================================================================== -->
+      <section
+        id="stage-boombox-deck"
+        class="stage-section boombox-stage-section"
+        data-boombox-theme="dawn"
+        aria-label="Stage 09: Grabadora de Casete Retro — Controlar, quitar o cambiar la música del sitio"
+      >
+        <div class="boombox-stage-shell">
+          <header class="boombox-stage-header">
+            <div class="boombox-eyebrow">
+              <span>STAGE 10 // ESTUDIO DE AUDIO LO-FI &amp; SYNTHWAVE · GRABADORA DE CASETE</span>
+            </div>
+            <h2 class="boombox-headline">
+              <span class="title-line-cream">GRABADORA DE</span>
+              <span class="title-line-coral">CASETE RETRO.</span>
+            </h2>
+            <p class="boombox-lead">
+              Controla la banda sonora oficial del portafolio: <strong>reproduce</strong>, <strong>quita/apaga la música</strong> o <strong>cambia de casete (Lado A ⇄ Lado B)</strong> desde los botones mecánicos de la grabadora.
+            </p>
+          </header>
+
+          <div class="boombox-main-grid">
+            <!-- LEFT: INTERACTIVE 90s CARTOON & PIXEL-ART STEREO BOOMBOX CANVAS -->
+            <div class="boombox-unit-col">
+              <div class="boombox-canvas-frame" title="Haz clic en la compuerta del casete para reproducir o voltear de lado">
+                <canvas
+                  id="boombox-deck-canvas"
+                  class="boombox-deck-canvas"
+                  width="720"
+                  height="340"
+                ></canvas>
+              </div>
+
+              <!-- 3 Primary Mechanical Piano-Key Deck Buttons -->
+              <div class="boombox-mechanical-keys">
+                <button
+                  type="button"
+                  id="btn-boombox-play"
+                  class="stage07-util-pill stage07-util-pill--accent boombox-key-btn"
+                >
+                  <span>▶ REPRODUCIR CASETE</span>
+                </button>
+                <button
+                  type="button"
+                  id="btn-boombox-stop"
+                  class="stage07-util-pill boombox-key-btn boombox-key-btn--stop"
+                >
+                  <span>⏹ QUITAR / APAGAR MÚSICA</span>
+                </button>
+                <button
+                  type="button"
+                  id="btn-boombox-flip"
+                  class="stage07-util-pill boombox-key-btn boombox-key-btn--flip"
+                >
+                  <span>⇄ CAMBIAR CANCIÓN (LADO A / B)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- RIGHT: TRACK SELECTOR CARDS, PROGRESS & VOLUME DECK -->
+            <div class="boombox-info-col">
+              <div class="boombox-nowplaying-card">
+                <div class="boombox-np-top">
+                  <span id="boombox-side-pill" class="boombox-side-pill">LADO A</span>
+                  <span id="boombox-status-badge" class="boombox-status-badge">⏹ MÚSICA QUITAR / EN PAUSA</span>
+                </div>
+
+                <h3 id="boombox-track-title" class="boombox-track-title">EVERYTHING NEW</h3>
+                <span id="boombox-track-subtitle" class="boombox-track-subtitle">DAWN POP · EVERGREEN · 118 BPM</span>
+                <p id="boombox-track-desc" class="boombox-track-desc">
+                  Casete azul cobalto &amp; crema con ilustración pixel-art de amanecer dorado y pinos evergreen.
+                </p>
+
+                <!-- Tape Progress Scrubber & Time Readout -->
+                <div class="boombox-progress-block">
+                  <div class="boombox-progress-bar">
+                    <div id="boombox-progress-fill" class="boombox-progress-fill"></div>
+                  </div>
+                  <div class="boombox-progress-meta">
+                    <span>CINTA MAGNÉTICA HI-FI</span>
+                    <span id="boombox-time-readout">0:00 / 2:45</span>
+                  </div>
+                </div>
+
+                <!-- Volume Slider -->
+                <div class="boombox-volume-row">
+                  <label for="boombox-volume-range" class="boombox-vol-label">🔊 VOLUMEN GENERAL:</label>
+                  <input
+                    type="range"
+                    id="boombox-volume-range"
+                    class="boombox-volume-range"
+                    min="0"
+                    max="100"
+                    value="72"
+                  />
+                  <span id="boombox-volume-val" class="boombox-vol-val">72%</span>
+                </div>
+              </div>
+
+              <!-- 2 Cassette Tape Selector Cards -->
+              <div class="boombox-tapes-selector">
+                <button
+                  type="button"
+                  id="btn-boombox-side-a"
+                  class="boombox-tape-card is-active"
+                >
+                  <span class="tape-side-tag">CASETE 01 · LADO A</span>
+                  <strong>☀️ EVERYTHING NEW</strong>
+                  <span>Dawn Pop · Evergreen</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="btn-boombox-side-b"
+                  class="boombox-tape-card"
+                >
+                  <span class="tape-side-tag">CASETE 02 · LADO B</span>
+                  <strong>⚡ NEON OVERDRIVE</strong>
+                  <span>80s Synthwave · Cyber Sax</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           STAGE 10: CUARTO PIXEL-ART CON VISTA DESDE ARRIBA (CAMILO PIXEL + NOIR)
+           Habitación creativa en pixel-art top-down con Camilo en su saco morado
+           Adidas (3 vistas) y Noir Webling interactuando con el Setup 3D y Arcade.
+           ================================================================== -->
+      <section
+        id="stage-pokemon-petdex"
+        class="stage-section pokemon-petdex-stage"
+        aria-label="Stage 10: Cuarto Pixel-Art con vista desde arriba — Camilo Pixel y Noir Webling"
+      >
+        <div class="pokemon-stage-shell">
+          <header class="pokemon-stage-header">
+            <div class="pokemon-title-col">
+              <div class="pokemon-eyebrow">
+                <span>STAGE 11 // CUARTO PIXEL GAMER INTERACTIVO · 10 OBJETOS VIVOS + FÍSICAS 2.5D</span>
+              </div>
+              <h2 class="pokemon-headline">
+                <span class="title-line-cream">CUARTO PIXEL</span>
+                <span class="title-line-coral">GAMER.</span>
+              </h2>
+            </div>
+
+            <div class="pokemon-controls-col">
+              <div class="pokemon-creature-tabs" role="tablist" aria-label="Seleccionar personaje o interacción en el Cuarto Pixel Gamer">
+                <button type="button" class="pokemon-creature-btn is-active" data-pokemon-creature="camilo">
+                  <span>#001 CAMILO PIXEL 🧑‍💻</span>
+                </button>
+                <button type="button" class="pokemon-creature-btn" data-pokemon-creature="kirby">
+                  <span>#002 KIRBY PIXEL ⭐</span>
+                </button>
+                <button type="button" class="pokemon-creature-btn" data-pokemon-creature="noir">
+                  <span>#003 NOIR WEBLING 🕷️</span>
+                </button>
+                <button type="button" class="pokemon-creature-btn" data-pokemon-creature="interact">
+                  <span>⚡ FIESTA GAMER (10 ZONAS)</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <!-- PIXEL-ART TOP-DOWN ROOM CANVAS (1120x448, 100% edge-to-edge) -->
+          <div class="pokemon-map-frame">
+            <canvas
+              id="pokemon-petdex-canvas"
+              class="pokemon-petdex-canvas"
+              width="1120"
+              height="448"
+              title="Pasa el mouse o haz clic sobre cualquiera de los 10 objetos del Cuarto Gamer Pixel (Nevera RGB, Dron, PS5, Boombox, Nanoleaf, Arcade, Cama, Ventana, ON AIR o Trofeos)"
+            ></canvas>
+          </div>
+
+          <!-- CLASSIC GBA/DS POKÉDEX DIALOG BOX & ROOM ACTIONS -->
+          <footer class="pokemon-dialog-box">
+            <div class="pokemon-dialog-meta">
+              <span id="pokemon-dex-badge" class="pokemon-dex-badge">#001 · NVL 10</span>
+              <strong id="pokemon-dex-name" class="pokemon-dex-name">CAMILO PIXEL (GAMER STUDIO)</strong>
+              <span id="pokemon-dex-type" class="pokemon-dex-type">10 ESTACIONES GAMER · FÍSICAS 2.5D</span>
+            </div>
+
+            <p id="pokemon-dialog-text" class="pokemon-dialog-text">
+              ▶ Pasa el cursor o haz clic sobre cualquiera de los 10 objetos del Cuarto Gamer (Mini-Nevera RGB, Dron Pixel, PS5, Boombox, Nanoleaf, Arcade + DDR, Cama o Trofeos) o haz clic en el piso para caminar.
+            </p>
+
+            <div class="pokemon-dialog-actions">
+              <button type="button" id="btn-pokemon-rgb" class="stage07-util-pill">
+                <span>🎨 RGB: CYBER NEON</span>
+              </button>
+              <button type="button" id="btn-pokemon-drone" class="stage07-util-pill">
+                <span>🚁 DESPEGAR DRON</span>
+              </button>
+              <button type="button" id="btn-pokemon-berry" class="stage07-util-pill stage07-util-pill--accent">
+                <span>🍓 DAR BAYA / CAFÉ</span>
+              </button>
+              <button type="button" id="btn-pokemon-skill" class="stage07-util-pill">
+                <span>✨ EVENTO GAMER</span>
+              </button>
+            </div>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           STAGE 11: ÉXODO 31:3-5 // MANIFIESTO COBALTO HALFTONE (CABALLERO)
+           Movido al bloque final épico junto al Caballero ASCII antes del cierre.
+           ================================================================== -->
+      <section
+        id="stage-04-exodo-hermes"
+        class="stage-section exodo-cobalt-stage"
+        aria-label="Stage 11: Éxodo 31:3-5 — Manifiesto Creativo en azul cobalto halftone"
+      >
+        <!-- Full-Bleed Electric Cobalt-Blue Halftone Medieval Knight Backdrop + Cropped Optical Glow Layer -->
+        <div class="exodo-bg-layer" aria-hidden="true">
+          <img loading="lazy" decoding="async"
+            src="/assets/exodo-stage/exodo-knight-cobalt-halftone.jpg"
+            alt=""
+            class="exodo-bg-img"
+            draggable="false"
+          />
+          <img loading="lazy" decoding="async"
+            src="/assets/exodo-stage/exodo-knight-glow-cutout.png"
+            alt=""
+            class="exodo-bg-img exodo-bg-glow-cutout"
+            draggable="false"
+          />
+          <div class="exodo-cobalt-vignette"></div>
+          <div class="exodo-halftone-grain"></div>
+        </div>
+
+        <!-- Live Cyber-Classical HUD Canvas (Viewfinder brackets, barcode, data columns, visor beam) -->
+        <canvas id="hermes-dither-canvas" class="exodo-hud-canvas" aria-hidden="true"></canvas>
+
+        <!-- Thin Blueprint Frame & Bottom Cropped Editorial Watermark -->
+        <div class="exodo-blueprint-frame" aria-hidden="true">
+          <span class="exodo-cross exodo-cross--tl">+</span>
+          <span class="exodo-cross exodo-cross--tr">+</span>
+          <span class="exodo-cross exodo-cross--bl">+</span>
+          <span class="exodo-cross exodo-cross--br">+</span>
+          <div class="exodo-side-coord exodo-side-coord--left">
+            EXODUS 31:3-5 // COBALT HALFTONE MATRIX // 11
+          </div>
+          <div class="exodo-bottom-watermark">
+            ÉXODO 31:3-5 · CAMILO ÁLVAREZ
+          </div>
+        </div>
+
+        <!-- TOP MINIMAL COBALT TELEMETRY BAR -->
+        <header class="exodo-topbar">
+          <div class="exodo-brand-cluster">
+            <div class="exodo-stage-pill">
+              <span class="exodo-status-dot"></span>
+              <span>STAGE 12 // ÉXODO 31:3-5 · MANIFIESTO</span>
+            </div>
+            <div class="exodo-sub-telemetry">
+              FUNDAMENTO DEL ARTÍFICE · SABIDURÍA, CIENCIA &amp; TODO ARTE
+            </div>
+          </div>
+
+          <div class="exodo-top-actions">
+            <button
+              type="button"
+              id="btn-exodo-pulse"
+              class="exodo-action-btn"
+              title="Reproducir animación Motion Graphics y destello óptico"
+            >
+              <span class="exodo-key-tag">✦</span>
+              <span>DESTELLO ÓPTICO</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-back-stage03"
+              class="exodo-action-btn"
+            >
+              <span class="exodo-key-tag">↑</span>
+              <span>STAGE 11 · CUARTO PIXEL</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-go-stage05"
+              class="exodo-action-btn exodo-action-btn--primary"
+            >
+              <span class="exodo-key-tag">↓</span>
+              <span>STAGE 13 // FLOR AZUL NEÓN</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- LEFT-ANCHORED MONUMENTAL EDITORIAL MANIFESTO -->
+        <div id="exodo-editorial-frame" class="exodo-editorial-frame">
+          <div class="exodo-editorial-core">
+            <div class="exodo-overline">
+              <span class="exodo-overline-line"></span>
+              <span class="exodo-overline-text">SAGRADA ESCRITURA // FUNDAMENTO DEL ARTÍFICE</span>
+            </div>
+
+            <h2 class="exodo-main-title">ÉXODO 31:3-5</h2>
+
+            <blockquote class="exodo-main-verse">
+              «Y LO HE LLENADO DEL ESPÍRITU DE DIOS,
+              <span class="exodo-verse-seg" data-verse-pillar="sabiduria" tabindex="0">EN SABIDURÍA</span>,
+              <span class="exodo-verse-seg" data-verse-pillar="inteligencia" tabindex="0">EN INTELIGENCIA</span>,
+              <span class="exodo-verse-seg" data-verse-pillar="ciencia" tabindex="0">EN CIENCIA</span>
+              <span class="exodo-verse-seg" data-verse-pillar="arte" tabindex="0">Y EN TODO ARTE, PARA PROYECTAR DISEÑOS</span>,
+              <span class="exodo-verse-seg" data-verse-pillar="materia" tabindex="0">PARA TRABAJAR EN ORO, EN PLATA Y EN BRONCE, PARA TALLAR PIEDRAS, PARA TRABAJAR EN MADERA Y PARA HACER TODA CLASE DE LABOR</span>».
+            </blockquote>
+
+            <div class="exodo-telemetry-card">
+              <span id="exodo-codex-tag" class="exodo-codex-tag">ÉXODO 31:3-5 // MANIFIESTO CREATIVO</span>
+              <p id="exodo-codex-desc" class="exodo-codex-desc">
+                El fundamento de mi oficio creativo y tecnológico: dirección de arte con propósito, rigor técnico en web 3D e inteligencia artificial, y maestría artesanal en diseño, cine y escultura digital.
+              </p>
+            </div>
+
+            <nav class="exodo-pillars-row" aria-label="Pilares creativos de Éxodo 31:3-5">
+              <button type="button" class="exodo-pillar-chip is-active" data-exodo-pillar="all">Σ TODOS</button>
+              <button type="button" class="exodo-pillar-chip" data-exodo-pillar="sabiduria">I · SABIDURÍA</button>
+              <button type="button" class="exodo-pillar-chip" data-exodo-pillar="inteligencia">II · INTELIGENCIA</button>
+              <button type="button" class="exodo-pillar-chip" data-exodo-pillar="ciencia">III · CIENCIA</button>
+              <button type="button" class="exodo-pillar-chip" data-exodo-pillar="arte">IV · TODO ARTE</button>
+              <button type="button" class="exodo-pillar-chip" data-exodo-pillar="materia">V · ORO &amp; 3D</button>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           STAGE 10: CABALLERO & ROSA CARMESÍ — ANIMACIÓN ASCII MULTICARÁCTER
+           ================================================================== -->
+      <section
+        id="stage-05-knight-ascii"
+        class="stage-section knight-ascii-stage"
+        aria-label="Stage 12: Flor Azul Neón 3D, Luna Glow, Montañas y Fuegos Artificiales en Arte ASCII 100% Vivo"
+      >
+        <canvas
+          id="knight-ascii-canvas"
+          class="knight-ascii-canvas"
+          aria-label="Escena interactiva 100% en caracteres ASCII vivos: Flor Azul Neón 3D rotatoria, luna llena con cráteres ASCII, montañas, ventanas retro y fuegos artificiales"
+        ></canvas>
+
+        <header class="knight-ascii-topbar">
+          <div class="knight-ascii-brand">
+            <div class="knight-stage-badge">
+              <span class="knight-rose-led"></span>
+              <span>STAGE 13 // FLOR AZUL NEÓN 3D, LUNA &amp; ESPEJO ASCII — 100% ARTE ASCII VIVO</span>
+            </div>
+            <div class="knight-sub-telemetry">
+              TODA LA ESCENA EN CARACTERES ASCII · FLOR 3D ROTATORIA · LUNA GLOW · MONTAÑAS &amp; FUEGOS ARTIFICIALES
+            </div>
+          </div>
+
+          <div class="knight-ascii-controls">
+            <div class="knight-pill-group" role="group" aria-label="Física del cursor sobre los caracteres ASCII">
+              <button type="button" class="knight-ctrl-chip is-active" data-knight-physics="repel" title="El cursor empuja, abre y dispersa los caracteres ASCII">CURSOR: REPELER</button>
+              <button type="button" class="knight-ctrl-chip" data-knight-physics="vortex" title="El cursor crea un remolino de caracteres ASCII">VÓRTICE</button>
+              <button type="button" class="knight-ctrl-chip" data-knight-physics="magnet" title="El cursor atrae magnéticamente los caracteres ASCII">IMÁN</button>
+            </div>
+
+            <div class="knight-pill-group" role="group" aria-label="Modo de visualización ASCII 3D">
+              <button type="button" class="knight-ctrl-chip is-active" data-knight-render="pure" title="Escena 100% en caracteres ASCII puros con glow equilibrado">100% ASCII PURO</button>
+              <button type="button" class="knight-ctrl-chip" data-knight-render="hybrid" title="Activar resplandor neón extra en flor, luna y fuegos artificiales">ASCII + GLOW NEÓN</button>
+            </div>
+
+            <button type="button" id="btn-knight-shockwave" class="knight-action-btn knight-action-btn--rose" title="Lanzar fuegos artificiales y onda expansiva desde la flor azul neón">
+              <span>🎆</span>
+              <span>FUEGOS + PULSO</span>
+            </button>
+
+            <button type="button" id="btn-knight-ascii-mirror" class="knight-action-btn knight-action-btn--mirror" title="Espejo ASCII en Vivo: refleja tu silueta en caracteres ASCII azul cobalto (100% local en tu navegador, cero datos enviados)">
+              <span>📷</span>
+              <span>ESPEJO ASCII</span>
+            </button>
+
+            <button type="button" id="btn-back-stage04" class="knight-action-btn">
+              <span>↑</span>
+              <span>SUBIR A STAGE 12</span>
+            </button>
+
+            <button type="button" id="btn-go-stage06" class="knight-action-btn knight-action-btn--rose">
+              <span>↓</span>
+              <span>STAGE 14 // REDES</span>
+            </button>
+          </div>
+        </header>
+
+        <footer class="knight-ascii-bottombar">
+          <div id="knight-mirror-hud" class="knight-mirror-hud" hidden>
+            <div id="knight-mirror-pip-wrap" class="knight-mirror-pip-wrap" hidden>
+              <video id="knight-mirror-pip" class="knight-mirror-pip" autoplay muted playsinline></video>
+              <span class="knight-pip-badge">● CAM</span>
+            </div>
+            <span id="knight-mirror-status" class="knight-mirror-status">🔒 100% PRIVADO EN TU NAVEGADOR · NINGÚN DATO SALE DE TU EQUIPO</span>
+            <select id="knight-mirror-cam-select" class="knight-mirror-select" hidden aria-label="Cambiar cámara del PC"></select>
+            <button type="button" id="btn-knight-mirror-retry" class="knight-mirror-btn knight-mirror-btn--snap" hidden>🔄 ACTIVAR / REINTENTAR CÁMARA</button>
+            <button type="button" id="btn-knight-mirror-layout" class="knight-mirror-btn">🌸 VER CON FLOR 3D</button>
+            <button type="button" id="btn-knight-mirror-snap" class="knight-mirror-btn knight-mirror-btn--snap">📸 CAPTURAR POSTAL PNG</button>
+            <button type="button" id="btn-knight-mirror-stop" class="knight-mirror-btn knight-mirror-btn--stop">✕ APAGAR CÁMARA</button>
+          </div>
+          <div class="knight-ascii-hint-pill">
+            <span class="knight-hint-icon">✦</span>
+            <span class="knight-hint-text">
+              <strong>ARRASTRA PARA ROTAR 360°, PASA EL CURSOR O HAZ CLIC:</strong> FLOR AZUL NEÓN 3D EN CARACTERES ASCII VIVOS · LUNA GLOW · MONTAÑAS &amp; FUEGOS ARTIFICIALES
+            </span>
+          </div>
+        </footer>
+      </section>
+
+      <!-- ==================================================================
+           STAGE 13: REDES SOCIALES & CONTACTO EN PEGATINAS HOLOGRÁFICAS
+           WhatsApp · LinkedIn · GitHub · Instagram con esquina despegable y foil
+           ================================================================== -->
+      <section
+        id="stage-11-contact"
+        class="stage-section stage11-contact-section"
+        aria-label="Stage 13: Redes sociales y contacto en pegatinas holográficas"
+      >
+        <div class="stage11-halftone-bg" aria-hidden="true"></div>
+
+        <div class="stage11-shell">
+          <header class="stage11-header">
+            <div class="stage11-eyebrow">
+              <span class="stage11-dash"></span>
+              <span>STAGE 14 // CONEXIÓN DIRECTA · PEGATINAS HOLOGRÁFICAS</span>
+              <span class="stage11-dash"></span>
+            </div>
+
+            <h2 class="stage11-headline">
+              <span class="title-line-cream">¿CONSTRUIMOS TU</span>
+              <span class="title-line-coral">PRÓXIMO PROYECTO?</span>
+            </h2>
+
+            <p class="stage11-lead">
+              Despega cualquiera de las pegatinas holográficas para conectar conmigo en <strong>WhatsApp</strong>, <strong>LinkedIn</strong>, <strong>GitHub</strong> o <strong>Instagram</strong>. Disponible en Bucaramanga, Colombia y remoto global.
+            </p>
+
+            <div class="stage11-status-pill">
+              <span class="stage11-live-dot" aria-hidden="true"></span>
+              <span>DISPONIBLE PARA AGENCIAS, MARCAS &amp; PROYECTOS FREELANCE · 2026</span>
+            </div>
+          </header>
+
+          <!-- ESCENARIO PRINCIPAL STAGE 11: CAMILO SENTADO ANIMADO (SILBANDO Y VIENDO LINKS) + 4 PEGATINAS HOLOGRÁFICAS -->
+          <div class="stage11-main-stage">
+            <!-- PERSONAJE ANIMADO: CAMILO SENTADO SILBANDO, MOVIENDO LA CABEZA Y MIRANDO LOS LINKS -->
+            <aside
+              id="stage11-camilo-watcher"
+              class="stage11-camilo-watcher"
+              aria-label="Camilo animado sentado silbando, moviendo la cabeza al ritmo lo-fi y mirando tus links de contacto"
+            >
+              <!-- Globo de diálogo / silbido estilo cómic cartoon -->
+              <div id="stage11-camilo-bubble" class="stage11-camilo-bubble" data-gaze-target="wa">
+                <div class="stage11-bubble-top">
+                  <span class="stage11-whistle-badge">♪ SILBANDO LO-FI</span>
+                  <span id="stage11-gaze-pill" class="stage11-gaze-pill">MIRANDO: WHATSAPP ↗</span>
+                </div>
+                <p id="stage11-bubble-text" class="stage11-bubble-text">
+                  ♪ ♫ «¡Escríbeme directo al WhatsApp <strong>313 802 0261</strong> o despega cualquiera de mis pegatinas!»
+                </p>
+              </div>
+
+              <!-- Lienzo 2D Rigged (Mesh-Warp de cabeza + notas musicales + líneas de acción cómic) -->
+              <div
+                id="stage11-camilo-rig"
+                class="stage11-camilo-rig"
+                role="button"
+                tabindex="0"
+                title="Haz clic en Camilo para que silbe una melodía lo-fi y cambie de link"
+              >
+                <canvas
+                  id="stage11-camilo-canvas"
+                  class="stage11-camilo-canvas"
+                  width="400"
+                  height="360"
+                ></canvas>
+                <img loading="lazy" decoding="async"
+                  id="stage11-camilo-fallback"
+                  src="/assets/stage11-camilo-sitting-noticks.png"
+                  alt="Camilo sentado sonriendo y mirando las pegatinas de redes sociales"
+                  class="stage11-camilo-fallback"
+                  draggable="false"
+                />
+              </div>
+
+              <!-- Controles interactivos cartoon del personaje -->
+              <div class="stage11-camilo-actions">
+                <button
+                  type="button"
+                  id="btn-stage11-whistle"
+                  class="stage07-util-pill stage07-util-pill--accent stage11-whistle-btn"
+                >
+                  <span>♪ SILBAR MELODÍA</span>
+                </button>
+                <button
+                  type="button"
+                  id="btn-stage11-next-link"
+                  class="stage07-util-pill stage11-whistle-btn"
+                >
+                  <span>👀 MIRAR OTRO LINK</span>
+                </button>
+              </div>
+            </aside>
+
+            <!-- 4 LARGE INTERACTIVE PEEL-CORNER HOLOGRAPHIC SOCIAL STICKERS -->
+            <div class="stage11-stickers-board" role="list" aria-label="Redes sociales de Camilo Álvarez en pegatinas holográficas">
+              <!-- 1. WHATSAPP -->
+              <a
+                href="https://wa.me/573138020261"
+                target="_blank"
+                rel="noopener noreferrer"
+                role="listitem"
+                data-sticker-id="wa"
+                class="holo-contact-sticker holo-sticker--big holo-sticker--wa is-camilo-gazing"
+                style="--sticker-rot: -2.2deg"
+                title="Escribir directo a Camilo por WhatsApp (+57 313 802 0261)"
+              >
+                <span class="holo-peel" aria-hidden="true"></span>
+                <span class="holo-sticker-badge">01 · DIRECTO</span>
+                <div class="holo-sticker-main">
+                  <svg class="holo-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.78 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.39-.25.67-.15.27.1 1.73.82 2.03.96.3.15.49.22.57.35.07.12.07.72-.17 1.4Z"/>
+                  </svg>
+                  <div class="holo-sticker-text">
+                    <span class="holo-label">WHATSAPP</span>
+                    <span class="holo-handle">+57 313 802 0261 · Chat inmediato ↗</span>
+                  </div>
+                </div>
+              </a>
+
+              <!-- 2. LINKEDIN -->
+              <a
+                href="https://www.linkedin.com/in/camilo-andr%C3%A9s-%C3%A1lvarez-morera-ba32403b1/"
+                target="_blank"
+                rel="noopener noreferrer"
+                role="listitem"
+                data-sticker-id="li"
+                class="holo-contact-sticker holo-sticker--big holo-sticker--li"
+                style="--sticker-rot: 1.9deg"
+                title="LinkedIn profesional de Camilo Andrés Álvarez Morera"
+              >
+                <span class="holo-peel" aria-hidden="true"></span>
+                <span class="holo-sticker-badge">02 · PERFIL PRO</span>
+                <div class="holo-sticker-main">
+                  <svg class="holo-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/>
+                  </svg>
+                  <div class="holo-sticker-text">
+                    <span class="holo-label">LINKEDIN</span>
+                    <span class="holo-handle">Camilo Andrés Álvarez Morera ↗</span>
+                  </div>
+                </div>
+              </a>
+
+              <!-- 3. GITHUB -->
+              <a
+                href="https://github.com/camilo1120"
+                target="_blank"
+                rel="noopener noreferrer"
+                role="listitem"
+                data-sticker-id="gh"
+                class="holo-contact-sticker holo-sticker--big holo-sticker--gh"
+                style="--sticker-rot: 1.5deg"
+                title="GitHub oficial: github.com/camilo1120"
+              >
+                <span class="holo-peel" aria-hidden="true"></span>
+                <span class="holo-sticker-badge">03 · CÓDIGO &amp; 3D</span>
+                <div class="holo-sticker-main">
+                  <svg class="holo-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.86.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/>
+                  </svg>
+                  <div class="holo-sticker-text">
+                    <span class="holo-label">GITHUB</span>
+                    <span class="holo-handle">@camilo1120 · Repos Web 3D &amp; IA ↗</span>
+                  </div>
+                </div>
+              </a>
+
+              <!-- 4. INSTAGRAM -->
+              <a
+                href="https://www.instagram.com/camilo1120_/"
+                target="_blank"
+                rel="noopener noreferrer"
+                role="listitem"
+                data-sticker-id="ig"
+                class="holo-contact-sticker holo-sticker--big holo-sticker--ig"
+                style="--sticker-rot: -1.8deg"
+                title="Instagram oficial de Camilo Álvarez (@camilo1120_)"
+              >
+                <span class="holo-peel" aria-hidden="true"></span>
+                <span class="holo-sticker-badge">04 · VISUAL &amp; REELS</span>
+                <div class="holo-sticker-main">
+                  <svg class="holo-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"></circle>
+                  </svg>
+                  <div class="holo-sticker-text">
+                    <span class="holo-label">INSTAGRAM</span>
+                    <span class="holo-handle">@camilo1120_ · Reels, Arte &amp; 3D ↗</span>
+                  </div>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- BARRA DE CONVERSIÓN DIRECTA PARA RECLUTADORES (CV PDF ATS + COPIAR CORREO EN 1 CLIC) -->
+          <div class="stage11-recruiter-cta-bar">
+            <a
+              href="/assets/CV-Camilo-Alvarez-2026.pdf"
+              download="CV-Camilo-Alvarez-2026.pdf"
+              id="btn-stage11-download-cv"
+              class="stage07-util-pill stage07-util-pill--accent stage11-cv-btn"
+              style="text-decoration: none"
+            >
+              <span>📄 DESCARGAR CV (PDF ATS 2026)</span>
+            </a>
+
+            <button
+              type="button"
+              id="btn-stage11-copy-email"
+              class="stage07-util-pill stage11-email-btn"
+              data-email="alvarez12345morera@gmail.com"
+            >
+              <span id="stage11-email-label">✉️ COPIAR CORREO: alvarez12345morera@gmail.com</span>
+            </button>
+          </div>
+
+          <footer class="stage11-footer-nav">
+            <button type="button" id="btn-stage11-back" class="stage07-util-pill">
+              <span>↑ STAGE 13 · FLOR AZUL NEÓN ASCII</span>
+            </button>
+            <button type="button" id="btn-stage09-top" class="stage07-util-pill stage07-util-pill--accent">
+              <span>⤒ VOLVER AL INICIO (STAGE 01)</span>
+            </button>
+          </footer>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIEL FLOTANTE DE SALTO RÁPIDO / MODO RECLUTADOR 30s + SWITCH BILINGÜE ES/EN -->
+    <nav id="recruiter-quick-nav" class="recruiter-quick-nav" aria-label="Navegación rápida Modo Reclutador (Stages 01 a 13)">
+      <button
+        type="button"
+        id="btn-lang-toggle"
+        class="rqn-lang-pill"
+        aria-label="Cambiar idioma Español / Inglés"
+        title="Switch language / Cambiar idioma (ES / EN)"
+      >
+        <span data-lang-opt="es" class="is-active">ES</span>
+        <span class="rqn-lang-sep">/</span>
+        <span data-lang-opt="en">EN</span>
+      </button>
+      <a
+        href="/assets/CV-Camilo-Alvarez-2026.pdf"
+        download="CV-Camilo-Alvarez-2026.pdf"
+        class="rqn-cv-pill"
+        title="Descargar CV PDF compatible con ATS"
+      >
+        📄 CV
+      </a>
+      <button type="button" class="rqn-item is-active" data-jump-stage="stage-01-portada" title="01 · Portada Interactiva">01</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-03-persona-hub" title="02 · Persona Hub & Stack 100%">02</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-07-petdex" title="03 · Servicios & Social Proof">03</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-ai-arsenal" title="04 · Ecosistema IA, Automatizaciones & El Arsenal de Camilo">04</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-09-crt-tv" title="05 · TV Reels IKAR & Renders">05</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-08-packaging-lab" title="06 · Packaging 3D & Camisa">06</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-09-gallery" title="07 · Premios Gran Prix Plata 3D">07</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-02-lofi-room" title="08 · Habitación Lo-Fi Gamer 3D">08</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-06-moon-assistant" title="09 · MOON IA (Voz ElevenLabs)">09</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-boombox-deck" title="10 · Grabadora de Casete Retro">10</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-pokemon-petdex" title="11 · Cuarto Pixel Gamer">11</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-04-exodo-hermes" title="12 · Éxodo 31 Caballero Cobalto">12</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-05-knight-ascii" title="13 · Flor Azul Neón 3D & Espejo ASCII">13</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-11-contact" title="14 · Contacto & Pegatinas">14</button>
+    </nav>
+
+    <!-- SALUDO MÓVIL CON CAMILO SALUDANDO + RECOMENDACIÓN DE MODO HORIZONTAL (LISTO PARA TU VOZ) -->
+    <aside id="mobile-camilo-greeter" class="mobile-camilo-greeter" hidden aria-label="Saludo de Camilo para modo horizontal">
+      <button type="button" id="btn-close-mobile-greeter" class="mcg-close" aria-label="Cerrar saludo">✕</button>
+      <div class="mcg-avatar-wrap">
+        <img loading="lazy" decoding="async"
+          src="/assets/petdex/camilo-wave-hello.png"
+          alt="Camilo Pixel saludando"
+          class="mcg-sprite"
+          draggable="false"
+        />
+      </div>
+      <div class="mcg-body">
+        <span class="mcg-tag">👋 ¡HOLA! SOY CAMILO</span>
+        <p class="mcg-text" id="mcg-text-body">
+          Para vivir al 100% los escenarios 3D y la Flor Azul Neón ASCII, activa el <strong>Modo Horizontal</strong>.
+        </p>
+        <div class="mcg-actions">
+          <button type="button" id="btn-mcg-landscape" class="mcg-btn mcg-btn--primary">⤢ MODO HORIZONTAL</button>
+          <button type="button" id="btn-mcg-voice" class="mcg-btn mcg-btn--voice">🔊 ESCUCHAR SALUDO</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTROL INTELIGENTE MÓVIL: DETECCIÓN AUTOMÁTICA + BOTÓN OPCIONAL MODO HORIZONTAL / CINE -->
+    <div id="mobile-experience-bar" class="mobile-experience-bar" aria-label="Opciones de vista móvil">
+      <button
+        type="button"
+        id="btn-mobile-landscape"
+        class="mobile-landscape-btn"
+        title="Girar pantalla a modo cine horizontal para explorar los escenarios 3D en pantalla ancha"
+      >
+        <span class="mlb-icon" aria-hidden="true">⤢</span>
+        <span id="mobile-landscape-label">MODO HORIZONTAL</span>
+      </button>
+    </div>
+
+    <div id="mobile-rotate-toast" class="mobile-rotate-toast" hidden role="status" aria-live="polite">
+      <span>📱 Gira tu celular en horizontal para ver la experiencia panorámica 3D a pantalla completa (o sigue navegando en modo vertical adaptado).</span>
+      <button type="button" id="btn-close-rotate-toast" class="mobile-rotate-close" aria-label="Cerrar aviso">✕</button>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" role="img" aria-label="Logo Alkosto">
+  <defs>
+    <linearGradient id="alk-navy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#003893"/>
+      <stop offset="100%" stop-color="#00215E"/>
+    </linearGradient>
+    <linearGradient id="alk-orange" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF5E00"/>
+      <stop offset="100%" stop-color="#FF8800"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="216" height="52" rx="8" fill="url(#alk-navy)" stroke="#FF7A00" stroke-width="1.8"/>
+  <!-- Signature Alkosto orange diagonal left ribbon -->
+  <path d="M2 10 Q2 2 10 2 L40 2 L28 54 L10 54 Q2 54 2 46 Z" fill="url(#alk-orange)"/>
+  <text x="15" y="36" fill="#FFFFFF" font-family="'Arial Black', sans-serif" font-weight="900" font-size="22" text-anchor="middle">A</text>
+  <!-- Bold ALKOSTO Wordmark -->
+  <text x="44" y="33" fill="#FFFFFF" font-family="'Arial Black', 'Impact', sans-serif" font-weight="900" font-size="25" letter-spacing="1.4">ALKOSTO</text>
+  <!-- Iconic Hiperahorro subtitle -->
+  <rect x="44" y="38" width="156" height="11" rx="3" fill="url(#alk-orange)"/>
+  <text x="122" y="46.5" fill="#FFFFFF" font-family="'Arial', sans-serif" font-weight="800" font-size="8.4" letter-spacing="2.2" text-anchor="middle">HIPERAHORRO SIEMPRE</text>
+</svg>

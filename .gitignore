@@ -1,0 +1,19 @@
+# Dependencies & Build
+node_modules/
+dist/
+.vite/
+
+# Local Environment Secrets (NEVER commit!)
+.env
+.env.local
+.env.*.local
+
+# Generated runtime TTS cache & archived unreferenced raw sources
+public/assets/moon-voice/cache/
+raw-assets-backup/
+copia-optimizada/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log

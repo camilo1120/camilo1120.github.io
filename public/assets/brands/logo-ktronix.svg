@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" role="img" aria-label="Logo Ktronix">
+  <defs>
+    <linearGradient id="ktx-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0047BA"/>
+      <stop offset="100%" stop-color="#002D7A"/>
+    </linearGradient>
+    <linearGradient id="ktx-accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF6A00"/>
+      <stop offset="100%" stop-color="#FF9400"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="216" height="52" rx="8" fill="url(#ktx-bg)" stroke="#38BDF8" stroke-width="1.6" stroke-opacity="0.55"/>
+  <!-- Iconic orange tech-slash emblem -->
+  <polygon points="14,12 25,12 31,28 25,44 14,44 20,28" fill="url(#ktx-accent)"/>
+  <polygon points="27,12 35,12 29,28 35,44 27,44 21,28" fill="#FFFFFF" fill-opacity="0.92"/>
+  <!-- Bold KTRONIX Wordmark -->
+  <text x="44" y="37" fill="#FFFFFF" font-family="'Arial Black', 'Impact', 'Chakra Petch', sans-serif" font-weight="900" font-style="italic" font-size="27" letter-spacing="1.2">KTRONIX</text>
+  <!-- Bottom vibrant accent bar -->
+  <rect x="44" y="42" width="154" height="3.5" rx="1.75" fill="url(#ktx-accent)"/>
+</svg>

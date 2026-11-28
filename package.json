@@ -1,0 +1,24 @@
+{
+  "name": "camilo-alvarez-multiverse-portfolio",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "test": "node scripts/verify-build.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 5173",
+    "extract-assets": "node scripts/extract-face-and-sprites.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.12.7",
+    "lenis": "^1.2.3",
+    "qrcode": "^1.5.4",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "potrace": "^2.1.8",
+    "sharp": "^0.33.5",
+    "vite": "^6.2.0"
+  }
+}

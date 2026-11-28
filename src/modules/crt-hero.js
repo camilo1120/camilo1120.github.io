@@ -1,0 +1,463 @@
+import gsap from "gsap";
+
+export class CrtHeroController {
+  constructor({ stageEl, vortexCanvas, soundEngine }) {
+    this.stageEl = stageEl;
+    this.vortexCanvas = vortexCanvas;
+    this.sound = soundEngine;
+
+    // Rig DOM elements
+    this.rigWrap = stageEl.querySelector("#camilo-rig-wrap");
+    this.headContainer = stageEl.querySelector("#camilo-head-container");
+    this.pupilLeftEl = stageEl.querySelector("#pupil-left-group");
+    this.pupilRightEl = stageEl.querySelector("#pupil-right-group");
+    this.wedgeLeftPath = stageEl.querySelector("#pupil-left-path");
+    this.wedgeRightPath = stageEl.querySelector("#pupil-right-path");
+    this.wedgeLeftChroma = stageEl.querySelector("#pupil-left-chroma");
+    this.wedgeRightChroma = stageEl.querySelector("#pupil-right-chroma");
+    this.glintLeftEl = stageEl.querySelector("#pupil-left-glint");
+    this.glintRightEl = stageEl.querySelector("#pupil-right-glint");
+    this.glintLeftSmEl = stageEl.querySelector("#pupil-left-glint-sm");
+    this.glintRightSmEl = stageEl.querySelector("#pupil-right-glint-sm");
+    this.eyelidTopEl = stageEl.querySelector("#eyelid-blink-top");
+    this.eyelidBotEl = stageEl.querySelector("#eyelid-blink-bot");
+    this.browLeftEl = stageEl.querySelector("#layer-brow-left");
+    this.browRightEl = stageEl.querySelector("#layer-brow-right");
+    this.glassesFgEl = stageEl.querySelector("#layer-glasses-fg");
+    this.crtCurtainEl = document.getElementById("crt-power-curtain");
+    this.crtSparkEl = document.getElementById("crt-spark-dot");
+    this.crtBeamEl = document.getElementById("crt-beam-line");
+    this.crtFlashEl = document.getElementById("crt-phosphor-flash");
+
+    // Coordenadas clásicas originales de los ojos Pac-Man al mirar de frente (idénticas a la referencia)
+    this.LEFT_CX = 294;
+    this.RIGHT_CX = 478;
+    this.EYE_CY = 439;
+
+    // Eye tracking physics state (in 760x720 rig coordinate space)
+    this.pointer = {
+      x: 0,
+      y: 0,
+      lastMoveAt: performance.now(),
+    };
+    this.gaze = {
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      targetX: 0,
+      targetY: 0,
+      saccadeX: 0,
+      saccadeY: 0,
+      nextSaccadeAt: performance.now() + 2600,
+    };
+
+    // Estado direccional Pac-Man fiel al diseño original:
+    // - Frente (|normX| < 0.22): Ojo izq cuña izquierda (180°), Ojo der cuña derecha (0°) — 100% original
+    // - Izquierda (normX <= -0.22): Ambos ojos orientan su forma Pac-Man hacia la IZQUIERDA (180°)
+    // - Derecha (normX >= +0.22): Ambos ojos orientan su forma Pac-Man hacia la DERECHA (0°)
+    this.leftEyeFacing = -1;   // -1 = izquierda, +1 = derecha
+    this.rightEyeFacing = 1;   // -1 = izquierda, +1 = derecha
+    this.pieAngleDeg = 23;
+    this.reactionWedgeBoost = 0;
+
+    this.headTilt = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    this.isPoweredOn = false;
+    this.blinkTimer = null;
+    this.turnOnTimeline = null;
+
+    this.initEvents();
+    this.initVortexCanvas();
+    this.updateDirectionalEyes(0, 0, 0);
+    this.startLoop();
+  }
+
+  /**
+   * Construye la pupila clásica Pac-Man (sin puntos blancos añadidos).
+   * facingVal ∈ [-1 .. +1]: -1 = cuña mirando izquierda (180°), +1 = cuña mirando derecha (0°).
+   * Al pasar por 0 durante el cambio de lado, la cuña se cierra suavemente y reabre hacia el nuevo lado.
+   */
+  buildPacManPath(cx, cy, rx, ry, facingVal, pitchRad, baseHalfDeg) {
+    const mag = Math.abs(facingVal);
+    const halfDeg = baseHalfDeg * Math.min(1, mag * 1.15);
+    if (halfDeg <= 1.2) {
+      return `M ${(cx - rx).toFixed(2)} ${cy.toFixed(2)} A ${rx.toFixed(2)} ${ry.toFixed(2)} 0 1 0 ${(cx + rx).toFixed(2)} ${cy.toFixed(2)} A ${rx.toFixed(2)} ${ry.toFixed(2)} 0 1 0 ${(cx - rx).toFixed(2)} ${cy.toFixed(2)} Z`;
+    }
+
+    const facingLeft = facingVal < 0;
+    const rad = (halfDeg * Math.PI) / 180;
+    const centerAng = facingLeft ? Math.PI - pitchRad : pitchRad;
+    const a1 = centerAng + rad;
+    const a2 = centerAng - rad;
+
+    const x1 = (cx + rx * Math.cos(a1)).toFixed(2);
+    const y1 = (cy + ry * Math.sin(a1)).toFixed(2);
+    const x2 = (cx + rx * Math.cos(a2)).toFixed(2);
+    const y2 = (cy + ry * Math.sin(a2)).toFixed(2);
+    const tipX = (cx + (facingLeft ? -1 : 1) * rx * 0.08).toFixed(2);
+    const tipY = (cy + Math.sin(centerAng) * ry * 0.05).toFixed(2);
+
+    return `M ${x1} ${y1} A ${rx.toFixed(2)} ${ry.toFixed(2)} 0 1 1 ${x2} ${y2} L ${tipX} ${tipY} Z`;
+  }
+
+  updateDirectionalEyes(normX, normY, reactionBoost = 0) {
+    let targetLeftFacing = -1;
+    let targetRightFacing = 1;
+    if (normX < -0.22) {
+      targetLeftFacing = -1;
+      targetRightFacing = -1;
+    } else if (normX > 0.22) {
+      targetLeftFacing = 1;
+      targetRightFacing = 1;
+    }
+
+    this.leftEyeFacing += (targetLeftFacing - this.leftEyeFacing) * 0.28;
+    this.rightEyeFacing += (targetRightFacing - this.rightEyeFacing) * 0.28;
+
+    const pitchRad = Math.max(-0.24, Math.min(0.24, normY * 0.24));
+    const sideMag = Math.max(0, Math.abs(normX) - 0.22) / 0.78;
+    const rx = 30 - sideMag * 2.5;
+    const ry = 50;
+    const halfDeg = this.pieAngleDeg + reactionBoost;
+
+    const leftD = this.buildPacManPath(
+      this.LEFT_CX,
+      this.EYE_CY,
+      rx,
+      ry,
+      this.leftEyeFacing,
+      pitchRad,
+      halfDeg
+    );
+    const rightD = this.buildPacManPath(
+      this.RIGHT_CX,
+      this.EYE_CY,
+      rx,
+      ry,
+      this.rightEyeFacing,
+      pitchRad,
+      halfDeg
+    );
+
+    if (this.wedgeLeftPath) this.wedgeLeftPath.setAttribute("d", leftD);
+    if (this.wedgeLeftChroma) this.wedgeLeftChroma.setAttribute("d", leftD);
+    if (this.wedgeRightPath) this.wedgeRightPath.setAttribute("d", rightD);
+    if (this.wedgeRightChroma) this.wedgeRightChroma.setAttribute("d", rightD);
+  }
+
+  initEvents() {
+    window.addEventListener("pointermove", (e) => {
+      this.pointer.lastMoveAt = performance.now();
+
+      const rect = this.headContainer.getBoundingClientRect();
+      const centerX = rect.left + rect.width * 0.5;
+      const centerY = rect.top + rect.height * 0.56;
+
+      const dx = (e.clientX - centerX) / (window.innerWidth * 0.36);
+      const dy = (e.clientY - centerY) / (window.innerHeight * 0.38);
+      const clampedX = Math.max(-1, Math.min(1, dx));
+      const clampedY = Math.max(-1, Math.min(1, dy));
+
+      this.pointer.x = clampedX;
+      this.pointer.y = clampedY;
+
+      this.gaze.targetX = clampedX * 24;
+      this.gaze.targetY = clampedY * 18;
+
+      this.headTilt.targetX = clampedX * 10;
+      this.headTilt.targetY = clampedY * 8;
+    });
+
+    this.headContainer.addEventListener("click", () => {
+      this.sound.playKeyDown(" ");
+      this.triggerPacManReaction();
+    });
+  }
+
+  triggerBlink(doubleBlink = false) {
+    if (!this.eyelidTopEl || !this.eyelidBotEl) return;
+    gsap.killTweensOf([this.eyelidTopEl, this.eyelidBotEl]);
+
+    const tl = gsap.timeline();
+    tl.set([this.eyelidTopEl, this.eyelidBotEl], { attr: { opacity: 1 } }, 0)
+      .to(this.eyelidTopEl, { attr: { height: 96 }, duration: 0.068, ease: "power2.in" }, 0)
+      .to(this.eyelidBotEl, { attr: { y: 438, height: 64 }, duration: 0.068, ease: "power2.in" }, 0)
+      .to(this.eyelidTopEl, { attr: { height: 0 }, duration: 0.105, ease: "power2.out" }, 0.095)
+      .to(this.eyelidBotEl, { attr: { y: 500, height: 0 }, duration: 0.105, ease: "power2.out" }, 0.095)
+      .set([this.eyelidTopEl, this.eyelidBotEl], { attr: { opacity: 0 } }, 0.205);
+
+    if (doubleBlink) {
+      tl.set([this.eyelidTopEl, this.eyelidBotEl], { attr: { opacity: 1 } }, 0.29)
+        .to(this.eyelidTopEl, { attr: { height: 96 }, duration: 0.062, ease: "power2.in" }, 0.29)
+        .to(this.eyelidBotEl, { attr: { y: 438, height: 64 }, duration: 0.062, ease: "power2.in" }, 0.29)
+        .to(this.eyelidTopEl, { attr: { height: 0 }, duration: 0.098, ease: "power2.out" }, 0.375)
+        .to(this.eyelidBotEl, { attr: { y: 500, height: 0 }, duration: 0.098, ease: "power2.out" }, 0.375)
+        .set([this.eyelidTopEl, this.eyelidBotEl], { attr: { opacity: 0 } }, 0.48);
+    }
+  }
+
+  triggerPacManReaction() {
+    this.triggerBlink(false);
+    const proxy = { boost: this.reactionWedgeBoost };
+    gsap.timeline()
+      .to(proxy, {
+        boost: 26,
+        duration: 0.1,
+        ease: "power2.out",
+        onUpdate: () => {
+          this.reactionWedgeBoost = proxy.boost;
+        },
+      })
+      .to(proxy, {
+        boost: 0,
+        duration: 0.28,
+        ease: "elastic.out(1.05, 0.45)",
+        onUpdate: () => {
+          this.reactionWedgeBoost = proxy.boost;
+        },
+      });
+
+    gsap.fromTo(
+      this.headContainer,
+      { scaleX: 1.045, scaleY: 0.945 },
+      { scaleX: 1, scaleY: 1, duration: 0.46, ease: "elastic.out(1.1, 0.42)" }
+    );
+  }
+
+  playTurnOnSequence() {
+    this.isPoweredOn = false;
+    clearTimeout(this.blinkTimer);
+    if (this.turnOnTimeline) {
+      this.turnOnTimeline.kill();
+    }
+
+    gsap.ticker.lagSmoothing(300, 33);
+
+    this.sound.playCrtTurnOn();
+
+    const uiBlocks = document.querySelectorAll(".game-topbar, .game-bottombar, .game-side-menu");
+    const animatedEls = [
+      this.crtCurtainEl,
+      this.crtSparkEl,
+      this.crtBeamEl,
+      this.crtFlashEl,
+      this.vortexCanvas,
+      this.rigWrap,
+      ...uiBlocks,
+    ].filter(Boolean);
+    gsap.killTweensOf(animatedEls);
+
+    gsap.set(this.crtCurtainEl, { opacity: 1, scaleY: 1 });
+    gsap.set(this.crtSparkEl, { opacity: 0, scale: 0 });
+    gsap.set(this.crtBeamEl, { opacity: 0, scaleX: 0.008, scaleY: 1 });
+    gsap.set(this.crtFlashEl, { opacity: 0 });
+    gsap.set(this.vortexCanvas, { opacity: 0 });
+    gsap.set(this.rigWrap, {
+      opacity: 0,
+      scaleX: 1.42,
+      scaleY: 0.015,
+      filter:
+        "brightness(3.8) contrast(1.55) saturate(1.4) drop-shadow(0 0 36px rgba(255, 236, 255, 0.98)) drop-shadow(0 0 70px rgba(192, 132, 252, 0.95))",
+    });
+    gsap.set(uiBlocks, { opacity: 0, y: 16 });
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        this.isPoweredOn = true;
+        this.scheduleNextBlink();
+      },
+    });
+    this.turnOnTimeline = tl;
+
+    tl.fromTo(
+      this.crtSparkEl,
+      { opacity: 0, scale: 0.1 },
+      { opacity: 1, scale: 1.65, duration: 0.30, ease: "power2.out" },
+      0.08
+    ).to(
+      this.crtSparkEl,
+      { scale: 1.0, duration: 0.14, ease: "sine.inOut" },
+      0.38
+    );
+
+    tl.fromTo(
+      this.crtBeamEl,
+      { opacity: 1, scaleX: 0.015, scaleY: 1 },
+      { opacity: 1, scaleX: 1, scaleY: 1.35, duration: 0.58, ease: "power3.inOut" },
+      0.42
+    )
+      .to(
+        this.crtSparkEl,
+        { opacity: 0, scale: 2.6, duration: 0.30, ease: "power2.out" },
+        0.64
+      )
+      .to(
+        this.crtFlashEl,
+        { opacity: 0.50, duration: 0.48, ease: "power2.in" },
+        0.52
+      );
+
+    tl.to(
+      this.crtCurtainEl,
+      { opacity: 0, duration: 0.52, ease: "power3.out" },
+      1.04
+    )
+      .to(
+        this.crtBeamEl,
+        { scaleY: 120, opacity: 0, duration: 0.64, ease: "expo.out" },
+        1.02
+      )
+      .to(
+        this.crtFlashEl,
+        { opacity: 0.92, duration: 0.16, ease: "power2.out" },
+        1.02
+      )
+      .to(
+        this.crtFlashEl,
+        { opacity: 0, duration: 0.78, ease: "power2.out" },
+        1.18
+      )
+      .to(
+        this.vortexCanvas,
+        { opacity: 1, duration: 0.80, ease: "power2.out" },
+        1.06
+      )
+      .to(
+        this.rigWrap,
+        {
+          opacity: 1,
+          scaleX: 1,
+          scaleY: 1,
+          filter:
+            "brightness(1.06) contrast(1.04) saturate(1.04) drop-shadow(0 0 18px rgba(255, 228, 255, 0.28)) drop-shadow(0 0 48px rgba(168, 85, 247, 0.42)) drop-shadow(0 0 95px rgba(126, 34, 206, 0.28))",
+          duration: 0.78,
+          ease: "elastic.out(1, 0.68)",
+        },
+        1.08
+      );
+
+    tl.to(
+      uiBlocks,
+      { opacity: 1, y: 0, duration: 0.50, stagger: 0.08, ease: "back.out(1.4)" },
+      1.54
+    );
+
+    tl.add(() => {
+      this.triggerBlink(true);
+    }, 1.86);
+  }
+
+  scheduleNextBlink() {
+    clearTimeout(this.blinkTimer);
+    const delay = 2200 + Math.random() * 2900;
+    this.blinkTimer = setTimeout(() => {
+      if (this.isPoweredOn && !document.hidden) {
+        this.triggerBlink(Math.random() < 0.26);
+      }
+      this.scheduleNextBlink();
+    }, delay);
+  }
+
+  initVortexCanvas() {
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = this.vortexCanvas.parentElement.getBoundingClientRect();
+      this.vortexCanvas.width = Math.max(320, Math.floor(rect.width * dpr));
+      this.vortexCanvas.height = Math.max(320, Math.floor(rect.height * dpr));
+    };
+    resize();
+    window.addEventListener("resize", resize);
+  }
+
+  renderAmbientPurpleLight(now) {
+    const canvas = this.vortexCanvas;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+    const breath = 1 + Math.sin(now * 0.0016) * 0.045;
+    const cx = W * 0.5 + this.headTilt.x * 2.2;
+    const cy = H * 0.5 + this.headTilt.y * 2.2;
+    const glowR = Math.min(W, H) * 0.48 * breath;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#06040b";
+    ctx.fillRect(0, 0, W, H);
+
+    const purpleGrad = ctx.createRadialGradient(cx, cy, glowR * 0.08, cx, cy, glowR * 1.25);
+    purpleGrad.addColorStop(0, "rgba(192, 132, 252, 0.36)");
+    purpleGrad.addColorStop(0.32, "rgba(147, 51, 234, 0.26)");
+    purpleGrad.addColorStop(0.64, "rgba(88, 28, 135, 0.12)");
+    purpleGrad.addColorStop(1, "rgba(6, 4, 11, 0)");
+
+    ctx.fillStyle = purpleGrad;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  startLoop() {
+    this.isVisible = true;
+    const hostSection =
+      document.getElementById("stage-01-portada") || this.stageEl;
+    if ("IntersectionObserver" in window && hostSection) {
+      new IntersectionObserver(
+        ([entry]) => {
+          this.isVisible = entry.isIntersecting;
+        },
+        { threshold: 0.02 }
+      ).observe(hostSection);
+    }
+
+    const tick = (now) => {
+      requestAnimationFrame(tick);
+      if (!this.isVisible || document.visibilityState !== "visible") return;
+      if (now - this.pointer.lastMoveAt > 2400) {
+        if (now > this.gaze.nextSaccadeAt) {
+          const choices = [0, 0, -19, 19, -14, 14];
+          this.gaze.saccadeX = choices[Math.floor(Math.random() * choices.length)];
+          this.gaze.saccadeY = (Math.random() - 0.5) * 10;
+          this.gaze.nextSaccadeAt = now + 1300 + Math.random() * 2000;
+        }
+        this.gaze.targetX = this.gaze.saccadeX;
+        this.gaze.targetY = this.gaze.saccadeY;
+        this.headTilt.targetX = this.gaze.saccadeX * 0.35;
+        this.headTilt.targetY = this.gaze.saccadeY * 0.35;
+      }
+
+      const ax = (this.gaze.targetX - this.gaze.x) * 0.24;
+      const ay = (this.gaze.targetY - this.gaze.y) * 0.24;
+      this.gaze.vx = (this.gaze.vx + ax) * 0.7;
+      this.gaze.vy = (this.gaze.vy + ay) * 0.7;
+      this.gaze.x += this.gaze.vx;
+      this.gaze.y += this.gaze.vy;
+
+      this.headTilt.x += (this.headTilt.targetX - this.headTilt.x) * 0.13;
+      this.headTilt.y += (this.headTilt.targetY - this.headTilt.y) * 0.13;
+
+      const normX = Math.max(-1, Math.min(1, this.gaze.x / 24));
+      const normY = Math.max(-1, Math.min(1, this.gaze.y / 18));
+      this.updateDirectionalEyes(normX, normY, this.reactionWedgeBoost);
+
+      if (this.pupilLeftEl && this.pupilRightEl) {
+        const px = this.gaze.x.toFixed(2);
+        const py = this.gaze.y.toFixed(2);
+        this.pupilLeftEl.setAttribute("transform", `translate(${px}, ${py})`);
+        this.pupilRightEl.setAttribute("transform", `translate(${px}, ${py})`);
+      }
+
+      if (this.browLeftEl && this.browRightEl) {
+        const browLift = (-this.gaze.y * 0.38).toFixed(2);
+        const browRot = (this.gaze.x * 0.16).toFixed(2);
+        const browShiftX = (this.gaze.x * 0.16).toFixed(2);
+        this.browLeftEl.style.transform = `translate3d(${browShiftX}px, ${browLift}px, 0) rotate(${browRot}deg)`;
+        this.browRightEl.style.transform = `translate3d(${browShiftX}px, ${browLift}px, 0) rotate(${browRot}deg)`;
+      }
+
+      if (this.headContainer) {
+        this.headContainer.style.transform = `translate3d(${(this.headTilt.x * 0.55).toFixed(2)}px, ${(this.headTilt.y * 0.45).toFixed(2)}px, 0) rotateX(${(-this.headTilt.y * 0.42).toFixed(2)}deg) rotateY(${(this.headTilt.x * 0.5).toFixed(2)}deg)`;
+      }
+
+      this.renderAmbientPurpleLight(now);
+    };
+    requestAnimationFrame(tick);
+  }
+}

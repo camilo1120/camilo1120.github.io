@@ -1,0 +1,2177 @@
+/**
+ * STAGE 12: ESCENA COMPLETA 100% ARTE ASCII VIVO
+ * FLOR / ROSA-LIRIO AZUL NEÓN 3D + LUNA LLENA ASCII CON CRÁTERES & GLOW
+ * + NUBES ASCII + 3 CORDILLERAS DE MONTAÑAS ASCII + VENTANAS WIREFRAME ASCII
+ * + COLINA & HIERBA ASCII + ESTRELLAS, PÉTALOS Y FUEGOS ARTIFICIALES EN ASCII
+ *
+ * Inspiración directa:
+ *  - Composición poética ciber-cobalto de `media_1795301789499_d19c99e9.jpg`
+ *  - Motor 3D paramétrico de flores y fuegos artificiales (`bouquet.js` / `atmosphere.js` de Codex)
+ *  - Física elástica interactiva de cursor sobre caracteres ASCII vivos (como el primer caballero)
+ */
+
+const TAU = Math.PI * 2;
+
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function lerpRGB(c1, c2, t) {
+  const u = clamp(t, 0, 1);
+  return [
+    Math.round(c1[0] + (c2[0] - c1[0]) * u),
+    Math.round(c1[1] + (c2[1] - c1[1]) * u),
+    Math.round(c1[2] + (c2[2] - c1[2]) * u),
+  ];
+}
+
+// =============================================================================
+// ATLAS UNIFICADO DE CARACTERES ASCII (41 glifos × 36 colores cobalto-neón)
+// =============================================================================
+// 0..14  : Rampa de luminancia continua (. : ; - ~ = + * s X 5 M # & @)
+// 15..22 : Terreno, hierba, montañas, tallos y cohetes (/ \ | ^ A ' , !)
+// 23..37 : Nubes, neblina, ventanas retro ASCII y estrellas (░ ▒ ▓ ┌ ┐ └ ┘ ─ │ ├ ┤ × □ ✦ ·)
+// 38..40 : Pétalos flotantes y anillos lunares (( ) o)
+const ATLAS_GLYPHS = [
+  ".", ":", ";", "-", "~", "=", "+", "*", "s", "X", "5", "M", "#", "&", "@", // 0..14
+  "/", "\\", "|", "^", "A", "'", ",", "!",                                  // 15..22
+  "░", "▒", "▓", "┌", "┐", "└", "┘", "─", "│", "├", "┤", "×", "□", "✦", "·", // 23..37
+  "(", ")", "o",                                                            // 38..40
+];
+
+const G = {
+  DOT: 0, COLON: 1, SEMI: 2, DASH: 3, TILDE: 4, EQ: 5, PLUS: 6, STAR: 7,
+  S: 8, X: 9, FIVE: 10, M: 11, HASH: 12, AMP: 13, AT: 14,
+  SLASH: 15, BSLASH: 16, PIPE: 17, CARET: 18, A: 19, APOS: 20, COMMA: 21, BANG: 22,
+  SHADE1: 23, SHADE2: 24, SHADE3: 25,
+  BOX_TL: 26, BOX_TR: 27, BOX_BL: 28, BOX_BR: 29, BOX_H: 30, BOX_V: 31, BOX_ML: 32, BOX_MR: 33,
+  CLOSE: 34, MAX: 35, SPARK: 36, MIDDOT: 37,
+  LPAR: 38, RPAR: 39, O: 40,
+};
+
+// Paleta Unificada Azul Cobalto -> Cian Eléctrico -> Blanco Lunar (36 filas en Atlas)
+// 0..15  -> Pétalos Flor 3D Neón (#072898 -> #0d68ff -> #1ea8ff -> #62e8ff -> #c6f8ff -> #ffffff)
+// 16..23 -> Tallo, Cáliz y Hojas 3D (#06207c -> #1058ec -> #44bcff -> #aef4ff)
+// 24..27 -> Estambres, Anteras & Núcleo de Fuegos Artificiales (#74ecff -> #cefaff -> #ffffff)
+// 28..35 -> Paisaje Nocturno ASCII: Luna, Cráteres, Montañas, Nubes, Ventanas y Colina
+//           (#091b74 -> #1130b2 -> #1f4ee8 -> #3e7eff -> #6eb4ff -> #a6daff -> #d6f2ff -> #ffffff)
+const PALETTE_COLORS = (() => {
+  const cols = [];
+
+  // 0..15: Flor Pétalos Azul Neón
+  const p0 = [0x08, 0x28, 0x9c];
+  const p1 = [0x0e, 0x66, 0xff];
+  const p2 = [0x22, 0xa8, 0xff];
+  const p3 = [0x64, 0xe8, 0xff];
+  const p4 = [0xc2, 0xf6, 0xff];
+  const p5 = [0xff, 0xff, 0xff];
+  for (let i = 0; i < 16; i++) {
+    const t = i / 15;
+    let rgb;
+    if (t < 0.22) rgb = lerpRGB(p0, p1, t / 0.22);
+    else if (t < 0.46) rgb = lerpRGB(p1, p2, (t - 0.22) / 0.24);
+    else if (t < 0.72) rgb = lerpRGB(p2, p3, (t - 0.46) / 0.26);
+    else if (t < 0.90) rgb = lerpRGB(p3, p4, (t - 0.72) / 0.18);
+    else rgb = lerpRGB(p4, p5, (t - 0.90) / 0.10);
+    cols.push(`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`);
+  }
+
+  // 16..23: Tallo & Hojas 3D
+  const s0 = [0x06, 0x20, 0x7e];
+  const s1 = [0x12, 0x5c, 0xf0];
+  const s2 = [0x46, 0xbe, 0xff];
+  const s3 = [0xb4, 0xf4, 0xff];
+  for (let i = 0; i < 8; i++) {
+    const t = i / 7;
+    let rgb;
+    if (t < 0.34) rgb = lerpRGB(s0, s1, t / 0.34);
+    else if (t < 0.72) rgb = lerpRGB(s1, s2, (t - 0.34) / 0.38);
+    else rgb = lerpRGB(s2, s3, (t - 0.72) / 0.28);
+    cols.push(`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`);
+  }
+
+  // 24..27: Estambres / Anteras / Fuegos Artificiales Brillantes
+  const a0 = [0x68, 0xe8, 0xff];
+  const a1 = [0xff, 0xff, 0xff];
+  for (let i = 0; i < 4; i++) {
+    const rgb = lerpRGB(a0, a1, i / 3);
+    cols.push(`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`);
+  }
+
+  // 28..35: Paisaje Nocturno Cobalto-Lunar (Montañas, Colina, Nubes, Ventanas y Luna ASCII)
+  const wStops = [
+    [0x09, 0x1e, 0x78], // 28: Sombra profunda montaña/colina
+    [0x12, 0x34, 0xb8], // 29: Ladera media cobalto
+    [0x22, 0x54, 0xec], // 30: Cobalto brillante / mares lunares
+    [0x40, 0x82, 0xff], // 31: Neblina / hierba / nubes / ventanas
+    [0x72, 0xb8, 0xff], // 32: Filos lunares / nubes iluminadas / llanuras lunares
+    [0xa8, 0xdc, 0xff], // 33: Luna alta luminosidad / ventanas brillo / estrellas
+    [0xd8, 0xf4, 0xff], // 34: Borde lunar / chispas fuegos artificiales
+    [0xff, 0xff, 0xff], // 35: Núcleo blanco puro (luna rim, destellos, fuegos)
+  ];
+  for (let i = 0; i < wStops.length; i++) {
+    cols.push(`rgb(${wStops[i][0]},${wStops[i][1]},${wStops[i][2]})`);
+  }
+
+  return cols;
+})();
+
+export class KnightAsciiStageController {
+  constructor({ stageEl, canvasEl, soundEngine }) {
+    this.stageEl = stageEl;
+    this.canvas = canvasEl;
+    this.ctx = this.canvas ? this.canvas.getContext("2d", { alpha: false }) : null;
+    this.sound = soundEngine;
+
+    this.points = [];
+    this.bloomCenter3D = { x: 0, y: 54, z: 12 };
+
+    // Rotación 360° continua suave (~18s por vuelta) + arrastre manual 360°
+    this.autoOmega = TAU / 18.0;
+    this.yaw = -0.24;
+    this.pitch = 0.08;
+    this.targetPitch = 0.08;
+    this.dragVelYaw = 0;
+    this.isDragging = false;
+    this.dragLastX = 0;
+    this.dragLastY = 0;
+    this.dragDistance = 0;
+    this.lastInteractionAt = -9999;
+
+    // Física elástica interactiva del cursor sobre los caracteres ASCII
+    this.cursor = {
+      x: -9999,
+      y: -9999,
+      nx: 0,
+      ny: 0,
+      active: false,
+      radius: 132,
+    };
+    this.physicsMode = "repel";
+    this.renderMode = "pure";
+
+    // Rejilla Unificada 100% ASCII + Resortes Elásticos por Celda
+    this.W = 1;
+    this.H = 1;
+    this.dpr = 1;
+    this.scale = 1;
+    this.cellX = 5.4;
+    this.cellY = 7.2;
+    this.cols = 1;
+    this.rows = 1;
+
+    this.bgColorBuf = new Int16Array(1);
+    this.bgGlyphBuf = new Uint8Array(1);
+    this.fgColorBuf = new Int16Array(1);
+    this.fgGlyphBuf = new Uint8Array(1);
+    this.fgShadowBuf = new Uint8Array(1);
+    this.depthBuf = new Float32Array(1);
+
+    this.cellDx = new Float32Array(1);
+    this.cellDy = new Float32Array(1);
+    this.cellVx = new Float32Array(1);
+    this.cellVy = new Float32Array(1);
+    this.cellEnergy = new Float32Array(1);
+    this.atlas = null;
+
+    // Halos atmosféricos suaves (solo luz difusa detrás del ASCII para el efecto "glow")
+    this.moonGlowSprite = null;
+    this.flowerGlowSprite = null;
+
+    // Datos determinísticos del mundo ASCII (estrellas, cráteres, montañas, ventanas, pétalos, fuegos)
+    this.stars = [];
+    this.moonCraters = [];
+    this.petals = [];
+    this.fireworks = [];
+    this.interactiveFireworks = [];
+    this.shockwaves = [];
+    this.retroWindows = [];
+    this.mountainRanges = [];
+
+    this.isVisible = false;
+    this.time = 0;
+    this.lastFrameAt = performance.now();
+    this.fpsSmooth = 60;
+    this.activeLetters = 0;
+    this.bloomPulse = 0;
+
+    // 🎥 Espejo ASCII en Vivo (100% privado en navegador — cero datos a servidores)
+    this.mirrorActive = false;
+    this.mirrorDemoFallback = false;
+    this.mirrorSceneMode = "full"; // "full" = Espejo protagonista pantalla completa | "blend" = Espejo + Flor 3D a un lado
+    this.mirrorStream = null;
+    this.mirrorVideo = null;
+    this.mirrorDevices = [];
+    this.mirrorSelectedDeviceId = "";
+    this.mirrorSampleCanvas = null;
+    this.mirrorSampleCtx = null;
+    this.mirrorPixels = null;
+    this.mirrorSampleW = 0;
+    this.mirrorSampleH = 0;
+    this.mirrorLastSampleAt = 0;
+
+    this.init();
+  }
+
+  init() {
+    if (!this.stageEl || !this.canvas || !this.ctx) return;
+
+    this.physicsBtns = Array.from(this.stageEl.querySelectorAll("[data-knight-physics]"));
+    this.renderBtns = Array.from(this.stageEl.querySelectorAll("[data-knight-render]"));
+    this.shockwaveBtn = this.stageEl.querySelector("#btn-knight-shockwave");
+    this.mirrorBtn = this.stageEl.querySelector("#btn-knight-ascii-mirror");
+    this.mirrorHudEl = this.stageEl.querySelector("#knight-mirror-hud");
+    this.mirrorPipVideoEl = this.stageEl.querySelector("#knight-mirror-pip");
+    this.mirrorPipWrapEl = this.stageEl.querySelector("#knight-mirror-pip-wrap");
+    this.mirrorCamSelectEl = this.stageEl.querySelector("#knight-mirror-cam-select");
+    this.mirrorLayoutBtn = this.stageEl.querySelector("#btn-knight-mirror-layout");
+    this.mirrorRetryBtn = this.stageEl.querySelector("#btn-knight-mirror-retry");
+    this.mirrorStatusEl = this.stageEl.querySelector("#knight-mirror-status");
+    this.mirrorSnapBtn = this.stageEl.querySelector("#btn-knight-mirror-snap");
+    this.mirrorStopBtn = this.stageEl.querySelector("#btn-knight-mirror-stop");
+
+    this.buildNeonBlueFlower3DCloud();
+    this.initAsciiWorldData();
+    this.bindEvents();
+    this.handleResize();
+    this.observeVisibility();
+    this.syncButtonsUI();
+    this.startLoop();
+  }
+
+  addPoint(x, y, z, nx, ny, nz, kind = 0, toneBias = 0, seed = 0) {
+    const len = Math.hypot(nx, ny, nz) || 1;
+    this.points.push({
+      x,
+      y,
+      z,
+      nx: nx / len,
+      ny: ny / len,
+      nz: nz / len,
+      kind, // 0 = pétalo flor, 1 = tallo/hoja/cáliz, 2 = estambre/antera luminosa
+      toneBias,
+      seed,
+    });
+  }
+
+  /**
+   * Escultura 3D Paramétrica de la Flor / Rosa-Lirio Azul Neón (`bouquet.js` + `media_1795301789499_d19c99e9.jpg`)
+   */
+  buildNeonBlueFlower3DCloud() {
+    this.points = [];
+
+    // 1. Tallo curvo 3D desde la cima de la colina (y = -184) hasta el cáliz (y = +26)
+    const stemX = (t) => -9 * Math.sin(t * Math.PI * 1.05) + 4.5 * t;
+    const stemZ = (t) => 6 * Math.sin(t * Math.PI);
+
+    for (let j = 0; j <= 115; j++) {
+      const t = j / 115;
+      const y = lerp(-184, 26, t);
+      const sx = stemX(t);
+      const sz = stemZ(t);
+      const rad = lerp(6.2, 4.8, t) + (t > 0.86 ? (t - 0.86) * 34 : 0);
+      for (let k = 0; k < 18; k++) {
+        const a = (k / 18) * TAU;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        this.addPoint(
+          sx + ca * rad,
+          y,
+          sz + sa * rad,
+          ca,
+          0.12,
+          sa,
+          1,
+          t > 0.86 ? 0.32 : 0.14,
+          (j + k) * 0.37
+        );
+      }
+    }
+
+    // 2. Hojas grandes arqueadas con nervadura luminosa (silueta fiel a la referencia)
+    const leafConfigs = [
+      { tAttach: 0.48, side: -1, len: 112, maxW: 26, rise: 44, arch: 28, yaw: 0.24 },
+      { tAttach: 0.36, side: 1, len: 116, maxW: 28, rise: 54, arch: 30, yaw: -0.20 },
+      { tAttach: 0.25, side: -1, len: 88, maxW: 22, rise: 36, arch: 24, yaw: 2.38 },
+    ];
+
+    leafConfigs.forEach((lf, li) => {
+      const ay = lerp(-184, 26, lf.tAttach);
+      const ax = stemX(lf.tAttach);
+      const az = stemZ(lf.tAttach);
+      const cy = Math.cos(lf.yaw);
+      const sy = Math.sin(lf.yaw);
+
+      for (let j = 0; j <= 44; j++) {
+        const t = j / 44;
+        const width = lf.maxW * Math.pow(Math.sin(Math.pow(t, 0.78) * Math.PI), 0.82);
+        for (let k = -11; k <= 11; k++) {
+          const u = k / 11;
+          const absU = Math.abs(u);
+          const lx = lf.side * lf.len * t;
+          const ly = lf.rise * Math.sin(t * Math.PI * 0.72) - Math.pow(t, 2.4) * 18 + u * width * 0.45;
+          const lz = lf.arch * Math.sin(t * Math.PI) - absU * width * 0.28;
+
+          const rx = lx * cy + lz * sy;
+          const rz = lz * cy - lx * sy;
+
+          const isVein = absU < 0.16;
+          const isEdge = absU > 0.82 || t > 0.90;
+          const bias = isEdge ? 0.62 : isVein ? 0.48 : 0.04;
+
+          this.addPoint(
+            ax + rx,
+            ay + ly,
+            az + rz,
+            lf.side * 0.25,
+            0.84,
+            0.45,
+            1,
+            bias,
+            j * 0.2 + k * 0.4 + li
+          );
+        }
+      }
+    });
+
+    // 3. Corola 3D de la Flor / Rosa-Lirio Azul Neón
+    const bloomX = stemX(1.0);
+    const bloomY = 26;
+    const bloomZ = stemZ(1.0);
+    const tiltX = 0.42;
+    const cT = Math.cos(tiltX);
+    const sT = Math.sin(tiltX);
+
+    const addBloomPoint = (lx, ly, lz, nx, ny, nz, kind, bias, seed) => {
+      const y1 = ly * cT - lz * sT;
+      const z1 = ly * sT + lz * cT;
+      const ny1 = ny * cT - nz * sT;
+      const nz1 = ny * sT + nz * cT;
+      this.addPoint(bloomX + lx, bloomY + y1, bloomZ + z1, nx, ny1, nz1, kind, bias, seed);
+    };
+
+    this.bloomCenter3D = { x: bloomX, y: bloomY + 38, z: bloomZ + 12 };
+
+    // A. Verticilo Exterior: 6 Pétalos Amplios Recurvados con sombreado volumétrico profundo
+    for (let p = 0; p < 6; p++) {
+      const a = (p / 6) * TAU + (p % 2 ? 0.05 : 0);
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const len = p % 2 === 0 ? 128 : 114;
+      const maxW = p % 2 === 0 ? 34 : 30;
+
+      for (let ti = 0; ti <= 52; ti++) {
+        const t = ti / 52;
+        const width = maxW * Math.pow(Math.sin(Math.pow(t, 0.74) * Math.PI * 0.97), 0.80);
+        const radial = 7 + len * Math.pow(t, 0.93);
+        const rise = 72 * Math.sin(t * Math.PI * 0.66) - Math.pow(Math.max(0, t - 0.44), 2.1) * 106;
+
+        for (let wi = -13; wi <= 13; wi++) {
+          const u = wi / 13;
+          const absU = Math.abs(u);
+          const ruffle = Math.sin(t * 15 + p * 2.1) * 4.2 * absU * t;
+          const cup = (1 - u * u) * Math.sin(t * Math.PI) * 14;
+          const rCur = radial - cup * 0.35;
+
+          const lx = ca * rCur - sa * u * width;
+          const lz = sa * rCur + ca * u * width;
+          const ly = rise + cup * 0.58 + ruffle;
+
+          // Sombreado dramático 3D: garganta azul cobalto oscuro, lámina azul eléctrico y nervadura/borde cian-blanco
+          const isMargin = absU > 0.82 || t > 0.90;
+          const isMidVein = absU < 0.11 && t > 0.14 && t < 0.86;
+          const veinGroove = Math.sin(absU * 11 + t * 4) * 0.06;
+          let bias = isMargin
+            ? 0.44
+            : isMidVein
+              ? 0.26
+              : absU > 0.60
+                ? 0.10
+                : t < 0.36
+                  ? -0.34
+                  : -0.08 + veinGroove;
+
+          const nx = ca * 0.50 - sa * u * 0.42;
+          const ny = t > 0.66 ? 0.32 : 0.82;
+          const nz = sa * 0.50 + ca * u * 0.42;
+
+          addBloomPoint(lx, ly, lz, nx, ny, nz, 0, bias, ti * 0.19 + wi * 0.31 + p);
+        }
+      }
+    }
+
+    // B. Verticilo Interior (Copa de Rosa Neón): 6 Pétalos Internos Envolventes
+    for (let p = 0; p < 6; p++) {
+      const a = (p / 6) * TAU + Math.PI / 6;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const len = 72;
+      const maxW = 24;
+
+      for (let ti = 0; ti <= 32; ti++) {
+        const t = ti / 32;
+        const width = maxW * Math.pow(Math.sin(Math.pow(t, 0.70) * Math.PI * 0.94), 0.78);
+        const radial = 5 + len * Math.pow(t, 0.95) * 0.70 + Math.pow(t, 3) * 16;
+        const rise = 6 + 76 * Math.sin(t * Math.PI * 0.62) - Math.pow(Math.max(0, t - 0.62), 2) * 30;
+
+        for (let wi = -9; wi <= 9; wi++) {
+          const u = wi / 9;
+          const absU = Math.abs(u);
+          const cup = (1 - u * u) * Math.sin(t * Math.PI) * 10;
+          const lx = ca * (radial - cup * 0.4) - sa * u * width;
+          const lz = sa * (radial - cup * 0.4) + ca * u * width;
+          const ly = rise + cup * 0.4;
+
+          const isRim = t > 0.82 || absU > 0.84;
+          const bias = isRim ? 0.46 : t < 0.40 ? -0.32 : -0.02;
+          addBloomPoint(lx, ly, lz, ca * 0.55, 0.75, sa * 0.55, 0, bias, ti * 0.23 + wi * 0.4 + p * 2);
+        }
+      }
+    }
+
+    // C. 7 Estambres Altos Curvos con Anteras de Luz Pura (silueta icónica sobre la luna)
+    for (let s = 0; s < 7; s++) {
+      const a = (s / 7) * TAU + 0.35;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const reach = s === 0 ? 14 : 42 + (s % 2) * 14;
+      const topH = s === 0 ? 102 : 86 + (s % 3) * 10;
+
+      for (let j = 0; j <= 34; j++) {
+        const t = j / 34;
+        const r = reach * Math.pow(t, 1.32);
+        const y = 14 + topH * t - Math.pow(t, 3) * 14;
+        addBloomPoint(ca * r, y, sa * r, ca, 0.8, sa, 2, 0.25 + t * 0.5, j + s);
+
+        if (j >= 30) {
+          for (let ak = -3; ak <= 3; ak++) {
+            addBloomPoint(
+              ca * r - sa * ak * 1.7,
+              y + (3 - Math.abs(ak)) * 0.75,
+              sa * r + ca * ak * 1.7,
+              ca,
+              1,
+              sa,
+              2,
+              1.0,
+              ak + s
+            );
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * Inicializa datos determinísticos para todo el mundo ASCII:
+   * Luna con mares y cráteres, nubes, 3 cordilleras de montañas, 4 ventanas retro,
+   * estrellas, pétalos y fuegos artificiales.
+   */
+  initAsciiWorldData() {
+    let seed = 1120;
+    const rand = () => {
+      seed = (1664525 * seed + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    // 1. Halos de luz atmosférica difusa (solo resplandor luminoso detrás del ASCII, cero formas sólidas!)
+    const makeGlow = (size, stops) => {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const gctx = c.getContext("2d");
+      const g = gctx.createRadialGradient(size * 0.5, size * 0.5, 4, size * 0.5, size * 0.5, size * 0.5);
+      stops.forEach(([pos, col]) => g.addColorStop(pos, col));
+      gctx.fillStyle = g;
+      gctx.fillRect(0, 0, size, size);
+      return c;
+    };
+
+    this.moonGlowSprite = makeGlow(256, [
+      [0.0, "rgba(130, 214, 255, 0.34)"],
+      [0.36, "rgba(44, 122, 255, 0.22)"],
+      [0.68, "rgba(14, 52, 210, 0.08)"],
+      [1.0, "rgba(2, 8, 42, 0)"],
+    ]);
+
+    this.flowerGlowSprite = makeGlow(220, [
+      [0.0, "rgba(128, 237, 255, 0.36)"],
+      [0.35, "rgba(24, 146, 255, 0.18)"],
+      [0.72, "rgba(10, 48, 195, 0.06)"],
+      [1.0, "rgba(2, 8, 42, 0)"],
+    ]);
+
+    // 2. Cráteres y Mares Lunares para la Luna 100% ASCII (coordenadas normalizadas -1..+1)
+    this.moonMaria = [
+      { x: 0.24, y: -0.26, rx: 0.42, ry: 0.30, depth: 0.40 },
+      { x: -0.32, y: -0.16, rx: 0.36, ry: 0.26, depth: 0.34 },
+      { x: 0.36, y: 0.22, rx: 0.30, ry: 0.40, depth: 0.36 },
+      { x: -0.10, y: 0.38, rx: 0.38, ry: 0.24, depth: 0.28 },
+      { x: 0.06, y: -0.58, rx: 0.26, ry: 0.16, depth: 0.26 },
+      { x: -0.44, y: 0.22, rx: 0.22, ry: 0.22, depth: 0.25 },
+    ];
+    this.moonCraters = Array.from({ length: 26 }, () => {
+      const ang = rand() * TAU;
+      const dist = Math.sqrt(rand()) * 0.84;
+      return {
+        x: Math.cos(ang) * dist,
+        y: Math.sin(ang) * dist,
+        r: 0.045 + rand() * 0.09,
+        depth: 0.20 + rand() * 0.22,
+      };
+    });
+
+    // 3. Estrellas ASCII del cielo nocturno
+    this.stars = Array.from({ length: 125 }, () => ({
+      nx: rand(),
+      ny: rand() * 0.68,
+      tier: rand(),
+      phase: rand() * TAU,
+      speed: 0.7 + rand() * 1.4,
+    }));
+
+    // 4. Fuegos Artificiales ASCII automáticos sobre las montañas
+    this.fireworks = [
+      { phase: 0.8, x: 0.20, y: 0.23 },
+      { phase: 3.5, x: 0.81, y: 0.21 },
+      { phase: 6.3, x: 0.31, y: 0.34 },
+      { phase: 9.1, x: 0.73, y: 0.33 },
+    ];
+
+    // 5. Pétalos azules neón cayendo en ASCII
+    this.petals = Array.from({ length: 28 }, (_, i) => ({
+      phase: i / 28,
+      speed: 0.024 + rand() * 0.018,
+      x: 0.05 + rand() * 0.90,
+      turn: rand() * TAU,
+      depth: rand(),
+    }));
+
+    // 6. 4 Ventanas Wireframe Retro en las esquinas (100% caracteres Box-Drawing ASCII)
+    this.retroWindows = [
+      { x: 0.024, y: 0.14, w: 0.205, h: 0.175, depth: 0.65, title: "MOON_OS // CAM.SYS" },
+      { x: 0.782, y: 0.135, w: 0.185, h: 0.185, depth: 0.80, title: "FLOR_3D.EXE" },
+      { x: 0.878, y: 0.435, w: 0.102, h: 0.095, depth: 0.45, title: "SCAN" },
+      { x: 0.032, y: 0.70, w: 0.098, h: 0.155, depth: 0.55, title: "NEON" },
+    ];
+
+    // 7. Tres cordilleras de montañas ASCII (silueta exacta de la referencia)
+    this.mountainRanges = [
+      {
+        // Cordillera lejana (pico izquierdo agudo + montañas derechas)
+        pts: [
+          [0.0, 0.56], [0.09, 0.52], [0.18, 0.44], [0.26, 0.50], [0.34, 0.49],
+          [0.44, 0.57], [0.59, 0.58], [0.71, 0.53], [0.79, 0.49], [0.87, 0.54], [1.0, 0.51],
+        ],
+        parallax: 0.26,
+        baseColor: 29,
+        rimColor: 33,
+        mistColor: 31,
+        cragFreq: 0.22,
+      },
+      {
+        // Cordillera media
+        pts: [
+          [0.0, 0.62], [0.12, 0.57], [0.23, 0.54], [0.36, 0.61], [0.51, 0.67],
+          [0.68, 0.63], [0.83, 0.57], [0.94, 0.61], [1.0, 0.58],
+        ],
+        parallax: 0.48,
+        baseColor: 28,
+        rimColor: 32,
+        mistColor: 31,
+        cragFreq: 0.17,
+      },
+      {
+        // Cordillera cercana baja
+        pts: [
+          [0.0, 0.68], [0.16, 0.72], [0.34, 0.76], [0.66, 0.74], [0.85, 0.64], [1.0, 0.67],
+        ],
+        parallax: 0.74,
+        baseColor: 28,
+        rimColor: 31,
+        mistColor: 30,
+        cragFreq: 0.13,
+      },
+    ];
+  }
+
+  rebuildCharacterAtlas() {
+    const dpr = this.dpr;
+    const atlas = document.createElement("canvas");
+    atlas.width = Math.ceil(ATLAS_GLYPHS.length * this.cellX * dpr);
+    atlas.height = Math.ceil(PALETTE_COLORS.length * this.cellY * dpr);
+    const ac = atlas.getContext("2d");
+    ac.scale(dpr, dpr);
+    ac.font = `700 ${(this.cellY + 0.85).toFixed(1)}px "JetBrains Mono", monospace`;
+    ac.textAlign = "center";
+    ac.textBaseline = "middle";
+
+    PALETTE_COLORS.forEach((color, rowIdx) => {
+      ac.fillStyle = color;
+      ATLAS_GLYPHS.forEach((ch, colIdx) => {
+        ac.fillText(ch, (colIdx + 0.5) * this.cellX, (rowIdx + 0.5) * this.cellY);
+      });
+    });
+
+    this.atlas = atlas;
+  }
+
+  bindEvents() {
+    this.resizeHandler = () => this.handleResize();
+    window.addEventListener("resize", this.resizeHandler, { passive: true });
+
+    this.canvas.addEventListener("pointerdown", (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      this.isDragging = true;
+      this.dragLastX = e.clientX - rect.left;
+      this.dragLastY = e.clientY - rect.top;
+      this.dragDistance = 0;
+      this.lastInteractionAt = performance.now();
+    });
+
+    this.canvas.addEventListener("pointermove", (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      this.cursor.x = x;
+      this.cursor.y = y;
+      this.cursor.nx = (x / Math.max(1, this.W) - 0.5) * 2;
+      this.cursor.ny = (y / Math.max(1, this.H) - 0.5) * 2;
+      this.cursor.active = true;
+
+      if (this.isDragging) {
+        const dx = x - this.dragLastX;
+        const dy = y - this.dragLastY;
+        this.dragLastX = x;
+        this.dragLastY = y;
+        this.dragDistance += Math.hypot(dx, dy);
+        this.yaw += dx * 0.0095;
+        this.targetPitch = clamp(this.targetPitch + dy * 0.006, -0.58, 0.65);
+        this.dragVelYaw = dx * 0.04;
+        this.lastInteractionAt = performance.now();
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      this.isDragging = false;
+    });
+
+    this.canvas.addEventListener("pointerleave", () => {
+      this.cursor.active = false;
+      this.cursor.x = -9999;
+      this.cursor.y = -9999;
+    });
+
+    this.canvas.addEventListener("click", (e) => {
+      if (this.dragDistance > 8) return;
+      const rect = this.canvas.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      this.launchFirework(cx / Math.max(1, this.W), Math.min(0.54, cy / Math.max(1, this.H)));
+      this.triggerShockwave(cx, cy);
+      this.sound?.playKeyDown(" ");
+    });
+
+    this.physicsBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.getAttribute("data-knight-physics");
+        if (!mode) return;
+        this.physicsMode = mode;
+        this.sound?.playKeyDown("Enter");
+        this.syncButtonsUI();
+      });
+    });
+
+    this.renderBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.getAttribute("data-knight-render");
+        if (!mode) return;
+        this.renderMode = mode;
+        this.sound?.playKeyDown("Enter");
+        this.syncButtonsUI();
+      });
+    });
+
+    this.shockwaveBtn?.addEventListener("click", () => {
+      this.sound?.playKeyDown(" ");
+      this.bloomPulse = 1.0;
+      this.launchFirework(0.22, 0.23);
+      this.launchFirework(0.79, 0.21);
+      this.launchFirework(0.49, 0.17);
+      this.triggerShockwave(this.W * 0.5, this.H * 0.50);
+    });
+
+    this.mirrorBtn?.addEventListener("click", () => {
+      this.sound?.playKeyDown("Enter");
+      this.toggleAsciiMirror();
+    });
+
+    this.mirrorStopBtn?.addEventListener("click", () => {
+      this.sound?.playKeyDown("Escape");
+      this.stopAsciiMirror();
+    });
+
+    this.mirrorSnapBtn?.addEventListener("click", () => {
+      this.sound?.playKeyDown(" ");
+      this.captureAsciiPostcard();
+    });
+
+    this.mirrorRetryBtn?.addEventListener("click", () => {
+      this.sound?.playKeyDown("Enter");
+      this.startAsciiMirror(this.mirrorSelectedDeviceId || "");
+    });
+
+    this.mirrorCamSelectEl?.addEventListener("change", (e) => {
+      const devId = e.target.value || "";
+      this.mirrorSelectedDeviceId = devId;
+      this.startAsciiMirror(devId);
+    });
+
+    this.mirrorLayoutBtn?.addEventListener("click", () => {
+      this.sound?.playKeyDown(" ");
+      this.mirrorSceneMode = this.mirrorSceneMode === "full" ? "blend" : "full";
+      this.syncMirrorUI();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && this.mirrorActive) {
+        this.stopAsciiMirror();
+      }
+    });
+  }
+
+  async toggleAsciiMirror() {
+    if (this.mirrorActive) {
+      this.stopAsciiMirror();
+    } else {
+      await this.startAsciiMirror(this.mirrorSelectedDeviceId || "");
+    }
+  }
+
+  async openCameraStreamWithFallbacks(preferredDeviceId = "") {
+    const attempts = [];
+    if (preferredDeviceId) {
+      attempts.push({
+        video: {
+          deviceId: { exact: preferredDeviceId },
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+        },
+        audio: false,
+      });
+    }
+    // En PC de escritorio NO forzamos facingMode:"user" como único intento (muchas webcams USB fallan o abren cámaras virtuales)
+    attempts.push(
+      { video: { width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
+      { video: true, audio: false }
+    );
+
+    let lastErr = null;
+    for (const constraints of attempts) {
+      try {
+        return await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error("Camera unavailable");
+  }
+
+  async startAsciiMirror(preferredDeviceId = "") {
+    const isEn = document.documentElement.lang === "en";
+    this.mirrorDemoFallback = false;
+
+    // Mostrar el HUD inmediatamente mientras solicita acceso a la cámara del PC
+    this.mirrorActive = true;
+    this.syncMirrorUI(
+      isEn
+        ? "🎥 ACTIVATING PC CAMERA... ACCEPT BROWSER PERMISSION ABOVE"
+        : "🎥 ACTIVANDO CÁMARA DEL PC... ACEPTA EL PERMISO DEL NAVEGADOR ARRIBA"
+    );
+
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+      this.activateMirrorDemoFallback(
+        isEn
+          ? "⚠️ CAMERA API UNAVAILABLE IN THIS VIEWER · OPEN THIS PORTFOLIO IN CHROME / EDGE (HTTPS)"
+          : "⚠️ ESTE VISOR NO TIENE API DE CÁMARA · ABRE ESTA WEB EN CHROME O EDGE (HTTPS)"
+      );
+      return;
+    }
+
+    try {
+      // Detener stream previo si estamos cambiando de cámara en el selector
+      if (this.mirrorStream) {
+        this.mirrorStream.getTracks().forEach((tr) => tr.stop());
+        this.mirrorStream = null;
+      }
+
+      let stream = await this.openCameraStreamWithFallbacks(preferredDeviceId);
+
+      // En PC con OBS / cámaras virtuales instaladas, Windows suele abrir primero "OBS Virtual Camera" (en negro y sin encender tu cámara física!).
+      // Detectamos todas las cámaras y, si no elegiste una manualmente y cayó en una cámara virtual teniendo una cámara física real, cambiamos automáticamente a tu webcam física!
+      try {
+        const allDevs = await navigator.mediaDevices.enumerateDevices();
+        const videoDevs = allDevs.filter((d) => d.kind === "videoinput");
+        this.mirrorDevices = videoDevs;
+
+        const currentTrack = stream.getVideoTracks()[0];
+        const currentSettingsId = currentTrack?.getSettings?.()?.deviceId || "";
+        const currentLabel = currentTrack?.label || "";
+        const isVirtualCam = /obs|virtual|vcam|manycam|xsplit|droidcam|ndi|snap camera/i.test(currentLabel);
+
+        if (!preferredDeviceId && isVirtualCam && videoDevs.length > 1) {
+          const physicalCam = videoDevs.find(
+            (d) => d.deviceId && !/obs|virtual|vcam|manycam|xsplit|droidcam|ndi|snap camera/i.test(d.label || "")
+          );
+          if (physicalCam) {
+            stream.getTracks().forEach((tr) => tr.stop());
+            stream = await this.openCameraStreamWithFallbacks(physicalCam.deviceId);
+            this.mirrorSelectedDeviceId = physicalCam.deviceId;
+          } else {
+            this.mirrorSelectedDeviceId = currentSettingsId;
+          }
+        } else {
+          this.mirrorSelectedDeviceId = preferredDeviceId || currentSettingsId;
+        }
+
+        this.populateCameraSelect(videoDevs, this.mirrorSelectedDeviceId);
+      } catch (_enumErr) {
+        // Ignorar si enumerateDevices no está disponible
+      }
+
+      // Usar el elemento <video id="knight-mirror-pip"> montado en el DOM para garantizar decodificación hardware en Windows/Chromium!
+      const video = this.mirrorPipVideoEl || document.createElement("video");
+      video.muted = true;
+      video.defaultMuted = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.setAttribute("muted", "");
+      video.setAttribute("playsinline", "");
+      video.setAttribute("autoplay", "");
+      video.srcObject = stream;
+
+      await new Promise((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          resolve();
+        };
+        video.onloadedmetadata = () => {
+          video.play().then(finish).catch(finish);
+        };
+        video.play().then(() => {
+          if (video.readyState >= 2) finish();
+        }).catch(() => {});
+        setTimeout(finish, 1200);
+      });
+
+      if (!this.mirrorSampleCanvas) {
+        this.mirrorSampleCanvas = document.createElement("canvas");
+        this.mirrorSampleCtx = this.mirrorSampleCanvas.getContext("2d", { willReadFrequently: true });
+      }
+
+      const activeLabel = stream.getVideoTracks()[0]?.label || "Webcam PC";
+      this.mirrorStream = stream;
+      this.mirrorVideo = video;
+      this.mirrorActive = true;
+      this.mirrorDemoFallback = false;
+      this.mirrorPixels = null;
+      this.bloomPulse = 0.95;
+
+      if (this.mirrorPipWrapEl) this.mirrorPipWrapEl.hidden = false;
+      if (this.mirrorRetryBtn) this.mirrorRetryBtn.hidden = true;
+
+      this.syncMirrorUI(
+        isEn
+          ? `🟢 LIVE: ${activeLabel} · 100% LOCAL IN YOUR BROWSER`
+          : `🟢 CÁMARA ACTIVA (${activeLabel}) · 100% PRIVADO EN TU NAVEGADOR`
+      );
+    } catch (err) {
+      if (this.mirrorPipWrapEl) this.mirrorPipWrapEl.hidden = true;
+      if (this.mirrorRetryBtn) this.mirrorRetryBtn.hidden = false;
+      const errName = err?.name || "";
+      const blockedByWebview =
+        errName === "NotAllowedError" || errName === "PermissionDeniedError" || errName === "SecurityError";
+      this.activateMirrorDemoFallback(
+        blockedByWebview
+          ? isEn
+            ? "⚠️ CAMERA PERMISSION BLOCKED · ALLOW CAMERA IN THE URL LOCK ICON OR OPEN IN CHROME / EDGE"
+            : "⚠️ PERMISO DE CÁMARA BLOQUEADO · HABILÍTALO EN EL CANDADO DE LA BARRA URL O ABRE EN CHROME / EDGE"
+          : isEn
+            ? `⚠️ PC CAMERA BUSY OR NOT FOUND (${errName || "Check USB/Settings"}) · DEMO SILHOUETTE ACTIVE`
+            : `⚠️ CÁMARA OCUPADA POR OTRA APP O NO DETECTADA (${errName || "Revisa USB/Privacidad de Windows"}) · DEMO ACTIVA`
+      );
+    }
+  }
+
+  populateCameraSelect(videoDevs, selectedId) {
+    if (!this.mirrorCamSelectEl) return;
+    if (!Array.isArray(videoDevs) || videoDevs.length <= 1) {
+      this.mirrorCamSelectEl.hidden = true;
+      return;
+    }
+    this.mirrorCamSelectEl.innerHTML = "";
+    videoDevs.forEach((dev, idx) => {
+      const opt = document.createElement("option");
+      opt.value = dev.deviceId;
+      opt.textContent = `🎥 ${dev.label || `Cámara ${idx + 1}`}`;
+      if (dev.deviceId === selectedId) opt.selected = true;
+      this.mirrorCamSelectEl.appendChild(opt);
+    });
+    this.mirrorCamSelectEl.hidden = false;
+  }
+
+  activateMirrorDemoFallback(statusMsg) {
+    this.mirrorActive = true;
+    this.mirrorDemoFallback = true;
+    this.bloomPulse = 0.7;
+    this.syncMirrorUI(statusMsg);
+  }
+
+  stopAsciiMirror() {
+    if (this.mirrorStream) {
+      this.mirrorStream.getTracks().forEach((tr) => tr.stop());
+      this.mirrorStream = null;
+    }
+    if (this.mirrorVideo) {
+      this.mirrorVideo.pause();
+      this.mirrorVideo.srcObject = null;
+      if (this.mirrorVideo !== this.mirrorPipVideoEl) {
+        this.mirrorVideo = null;
+      }
+    }
+    if (this.mirrorPipWrapEl) this.mirrorPipWrapEl.hidden = true;
+    if (this.mirrorCamSelectEl) this.mirrorCamSelectEl.hidden = true;
+    if (this.mirrorRetryBtn) this.mirrorRetryBtn.hidden = true;
+    this.mirrorActive = false;
+    this.mirrorDemoFallback = false;
+    this.mirrorPixels = null;
+    this.syncMirrorUI("");
+  }
+
+  syncMirrorUI(statusText = "") {
+    const isEn = document.documentElement.lang === "en";
+    if (this.mirrorBtn) {
+      this.mirrorBtn.classList.toggle("is-active", this.mirrorActive);
+      const labelSpan = this.mirrorBtn.querySelector("span:last-child");
+      if (labelSpan) {
+        labelSpan.textContent = this.mirrorActive
+          ? isEn
+            ? "MIRROR: ON"
+            : "ESPEJO: ON"
+          : isEn
+            ? "ASCII MIRROR"
+            : "ESPEJO ASCII";
+      }
+    }
+    if (this.mirrorLayoutBtn) {
+      this.mirrorLayoutBtn.textContent =
+        this.mirrorSceneMode === "full"
+          ? isEn
+            ? "🌸 SHOW WITH 3D FLOWER"
+            : "🌸 VER CON FLOR 3D"
+          : isEn
+            ? "👤 FULL-SCREEN MIRROR"
+            : "👤 ESPEJO PANTALLA COMPLETA";
+    }
+    if (this.mirrorHudEl) {
+      this.mirrorHudEl.hidden = !this.mirrorActive;
+    }
+    if (this.mirrorStatusEl && statusText) {
+      this.mirrorStatusEl.textContent = statusText;
+    }
+  }
+
+  captureAsciiPostcard() {
+    if (!this.canvas) return;
+    try {
+      const snapCanvas = document.createElement("canvas");
+      snapCanvas.width = this.canvas.width;
+      snapCanvas.height = this.canvas.height;
+      const sc = snapCanvas.getContext("2d");
+      sc.drawImage(this.canvas, 0, 0);
+
+      // Sello sutil viral para compartir en LinkedIn / TikTok
+      const dpr = this.dpr || 1;
+      sc.save();
+      sc.scale(dpr, dpr);
+      const stamp = "✦ ESPEJO ASCII EN VIVO · @camilo.ascii · CAMILO ÁLVAREZ 2026";
+      sc.font = '800 12px "JetBrains Mono", monospace';
+      const tw = sc.measureText(stamp).width;
+      sc.fillStyle = "rgba(2, 8, 38, 0.86)";
+      sc.fillRect(16, 16, tw + 22, 26);
+      sc.strokeStyle = "#38bdf8";
+      sc.lineWidth = 1.5;
+      sc.strokeRect(16, 16, tw + 22, 26);
+      sc.fillStyle = "#bae6fd";
+      sc.fillText(stamp, 27, 33);
+      sc.restore();
+
+      const link = document.createElement("a");
+      link.download = `camilo-espejo-ascii-${Date.now()}.png`;
+      link.href = snapCanvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      const isEn = document.documentElement.lang === "en";
+      if (this.mirrorStatusEl) {
+        this.mirrorStatusEl.textContent = isEn
+          ? "✓ POSTCARD SAVED! READY TO SHARE ON LINKEDIN / TIKTOK"
+          : "✓ ¡POSTAL GUARDADA! LISTA PARA COMPARTIR EN LINKEDIN / TIKTOK";
+      }
+    } catch (_e) {
+      // Ignore snapshot errors
+    }
+  }
+
+  /**
+   * 9. ESPEJO ASCII EN VIVO (100% LOCAL EN CANVAS — PRIMER PLANO DE ALTO CONTRASTE)
+   * Convierte la cámara del PC en tiempo real a arte ASCII azul eléctrico / cian / blanco
+   * con auto-exposición adaptativa (se ve nítido incluso en habitaciones oscuras gamer).
+   */
+  rasterAsciiMirror(t, nowMs) {
+    if (!this.mirrorActive) return;
+
+    const cols = this.cols;
+    const rows = this.rows;
+    const isBlend = this.mirrorSceneMode === "blend";
+    const startCol = Math.floor(cols * (isBlend ? 0.05 : 0.11));
+    const endCol = Math.floor(cols * (isBlend ? 0.60 : 0.89));
+    const startRow = Math.floor(rows * 0.12);
+    const endRow = Math.floor(rows * 0.84);
+    const spanC = Math.max(1, endCol - startCol);
+    const spanR = Math.max(1, endRow - startRow);
+
+    // Marco wireframe ASCII alrededor del espejo activo
+    for (let c = startCol - 1; c <= endCol; c++) {
+      if (c < 1 || c >= cols - 1) continue;
+      if (startRow - 1 >= 1) {
+        const iTop = (startRow - 1) * cols + c;
+        this.fgColorBuf[iTop] = 33;
+        this.fgGlyphBuf[iTop] = c === startCol - 1 ? G.BOX_TL : c === endCol ? G.BOX_TR : G.BOX_H;
+      }
+      if (endRow < rows - 1) {
+        const iBot = endRow * cols + c;
+        this.fgColorBuf[iBot] = 32;
+        this.fgGlyphBuf[iBot] = c === startCol - 1 ? G.BOX_BL : c === endCol ? G.BOX_BR : G.BOX_H;
+      }
+    }
+    for (let r = startRow; r < endRow; r++) {
+      if (startCol - 1 >= 1) {
+        const iL = r * cols + (startCol - 1);
+        this.fgColorBuf[iL] = 32;
+        this.fgGlyphBuf[iL] = G.BOX_V;
+      }
+      if (endCol < cols - 1) {
+        const iR = r * cols + endCol;
+        this.fgColorBuf[iR] = 32;
+        this.fgGlyphBuf[iR] = G.BOX_V;
+      }
+    }
+
+    // Fallback interactivo en primer plano si la pestaña no tiene permiso de cámara aún
+    if (
+      this.mirrorDemoFallback ||
+      !this.mirrorVideo ||
+      this.mirrorVideo.readyState < 2 ||
+      !this.mirrorVideo.videoWidth
+    ) {
+      const cx = startCol + spanC * (0.5 + this.cursor.nx * 0.08);
+      const cy = startRow + spanR * (0.42 + this.cursor.ny * 0.05);
+      const headR = Math.min(spanC * 0.13, spanR * 0.21);
+
+      for (let row = startRow; row < endRow; row++) {
+        for (let col = startCol; col < endCol; col++) {
+          const idx = row * cols + col;
+          const dx = (col - cx) / Math.max(1, headR);
+          const dy = (row - cy) / Math.max(1, headR);
+          const headDist = Math.hypot(dx * 1.05, dy * 0.84);
+          const shoulderDist = Math.hypot(dx * 0.52, (dy - 1.9) * 0.68);
+          const inHead = headDist < 1.0;
+          const inBody = shoulderDist < 1.08 && dy > 0.65;
+          if (!inHead && !inBody) {
+            // Sutil rejilla escáner de fondo dentro del espejo
+            if ((row + Math.floor(t * 8)) % 6 === 0 && col % 4 === 0) {
+              this.fgColorBuf[idx] = 28;
+              this.fgGlyphBuf[idx] = G.DOT;
+            }
+            continue;
+          }
+          const edge = inHead ? Math.abs(1.0 - headDist) : Math.abs(1.08 - shoulderDist);
+          const wave = 0.5 + 0.5 * Math.sin(t * 3.8 + col * 0.22 - row * 0.18);
+          const lum = edge < 0.18 ? 0.96 : clamp(0.38 + wave * 0.44, 0.25, 0.92);
+          this.fgColorBuf[idx] = Math.min(15, Math.floor(lum * 15.99));
+          this.fgGlyphBuf[idx] = Math.min(14, Math.max(2, Math.floor(lum * 14.99)));
+        }
+      }
+      return;
+    }
+
+    // Muestreo de cámara a ~28 FPS en canvas local (0 datos a red)
+    const sampleW = Math.min(160, Math.max(80, spanC));
+    const sampleH = Math.min(96, Math.max(45, spanR));
+    if (
+      !this.mirrorPixels ||
+      this.mirrorSampleW !== sampleW ||
+      this.mirrorSampleH !== sampleH ||
+      nowMs - this.mirrorLastSampleAt >= 35
+    ) {
+      this.mirrorSampleW = sampleW;
+      this.mirrorSampleH = sampleH;
+      this.mirrorSampleCanvas.width = sampleW;
+      this.mirrorSampleCanvas.height = sampleH;
+      const mctx = this.mirrorSampleCtx;
+      mctx.save();
+      mctx.translate(sampleW, 0);
+      mctx.scale(-1, 1); // Efecto espejo natural
+      mctx.drawImage(this.mirrorVideo, 0, 0, sampleW, sampleH);
+      mctx.restore();
+      this.mirrorPixels = mctx.getImageData(0, 0, sampleW, sampleH).data;
+      this.mirrorLastSampleAt = nowMs;
+    }
+
+    const px = this.mirrorPixels;
+    if (!px) return;
+
+    // Auto-ganancia adaptativa (estira niveles oscuros/claros para que tu rostro destaque incluso con poca luz!)
+    let minL = 1.0;
+    let maxL = 0.0;
+    const stepCheck = 16;
+    for (let i = 0; i < px.length; i += stepCheck) {
+      const l = (px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114) / 255;
+      if (l < minL) minL = l;
+      if (l > maxL) maxL = l;
+    }
+    const rangeL = Math.max(0.18, maxL - minL);
+
+    for (let row = startRow; row < endRow; row++) {
+      const v = (row - startRow) / spanR;
+      const sy = Math.min(sampleH - 2, Math.max(1, Math.floor(v * (sampleH - 1))));
+
+      for (let col = startCol; col < endCol; col++) {
+        const u = (col - startCol) / spanC;
+        const sx = Math.min(sampleW - 2, Math.max(1, Math.floor(u * (sampleW - 1))));
+
+        const pIdx = (sy * sampleW + sx) * 4;
+        const rawLum = (px[pIdx] * 0.299 + px[pIdx + 1] * 0.587 + px[pIdx + 2] * 0.114) / 255;
+        const normLum = clamp((rawLum - minL * 0.85) / rangeL, 0, 1);
+        const gammaLum = Math.pow(normLum, 0.82);
+
+        // Detección de contornos Sobel para resaltar gafas, rasgos faciales, manos y ropa en cian/blanco!
+        const pL = (sy * sampleW + (sx - 1)) * 4;
+        const pR = (sy * sampleW + (sx + 1)) * 4;
+        const pU = ((sy - 1) * sampleW + sx) * 4;
+        const pD = ((sy + 1) * sampleW + sx) * 4;
+        const lumL = (px[pL] * 0.299 + px[pL + 1] * 0.587 + px[pL + 2] * 0.114) / 255;
+        const lumR = (px[pR] * 0.299 + px[pR + 1] * 0.587 + px[pR + 2] * 0.114) / 255;
+        const lumU = (px[pU] * 0.299 + px[pU + 1] * 0.587 + px[pU + 2] * 0.114) / 255;
+        const lumD = (px[pD] * 0.299 + px[pD + 1] * 0.587 + px[pD + 2] * 0.114) / 255;
+        const edge = Math.min(1, (Math.abs(lumR - lumL) + Math.abs(lumD - lumU)) * 2.6);
+
+        const intensity = clamp(gammaLum * 0.78 + edge * 0.55, 0, 1);
+        const idx = row * cols + col;
+
+        if (intensity < 0.08) {
+          this.fgColorBuf[idx] = 28;
+          this.fgGlyphBuf[idx] = G.DOT;
+          continue;
+        }
+
+        // Paleta 0..15 (Azul Cobalto -> Cian Eléctrico -> Blanco Puro) en primer plano!
+        const cIdx = edge > 0.36 ? Math.min(15, 11 + Math.floor(edge * 4.9)) : Math.min(15, Math.floor(intensity * 15.99));
+        const gIdx = Math.min(14, Math.max(0, Math.floor(intensity * 14.99)));
+        this.fgColorBuf[idx] = cIdx;
+        this.fgGlyphBuf[idx] = gIdx;
+      }
+    }
+  }
+
+  syncButtonsUI() {
+    this.physicsBtns.forEach((btn) => {
+      btn.classList.toggle("is-active", btn.getAttribute("data-knight-physics") === this.physicsMode);
+    });
+    this.renderBtns.forEach((btn) => {
+      btn.classList.toggle("is-active", btn.getAttribute("data-knight-render") === this.renderMode);
+    });
+  }
+
+  launchFirework(nx, ny) {
+    this.interactiveFireworks.push({
+      x: clamp(nx, 0.08, 0.92),
+      y: clamp(ny, 0.12, 0.55),
+      age: 0,
+    });
+  }
+
+  triggerShockwave(x, y) {
+    this.bloomPulse = 1.0;
+    this.shockwaves.push({
+      x,
+      y,
+      radius: 14,
+      maxRadius: Math.max(this.W, this.H) * 0.65,
+      speed: 620,
+      life: 1,
+    });
+  }
+
+  observeVisibility() {
+    if (!("IntersectionObserver" in window)) {
+      this.isVisible = true;
+      return;
+    }
+    this.observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          this.isVisible = entry.isIntersecting;
+          if (!this.isVisible && this.mirrorActive) {
+            this.stopAsciiMirror();
+          }
+        });
+      },
+      { threshold: 0.06 }
+    );
+    this.observer.observe(this.stageEl);
+  }
+
+  handleResize() {
+    if (!this.canvas || !this.ctx) return;
+    const rect = this.stageEl.getBoundingClientRect();
+    this.W = Math.max(320, rect.width || window.innerWidth);
+    this.H = Math.max(320, rect.height || window.innerHeight);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    this.canvas.width = Math.round(this.W * this.dpr);
+    this.canvas.height = Math.round(this.H * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    // Escala calculada para que la base del tallo (-184) nazca en la cima de la colina (0.815 H)
+    // y la corola (+118) resplandezca justo frente a la Luna ASCII
+    this.scale = Math.min(this.W / 530, (this.H * 0.485) / 302);
+
+    // Tamaño de celda optimizado: cada carácter ASCII es 100% legible y el frame rate vuela a 60 FPS
+    this.cellX = this.W < 640 ? 4.4 : 5.4;
+    this.cellY = this.W < 640 ? 6.0 : 7.3;
+    this.cols = Math.ceil(this.W / this.cellX);
+    this.rows = Math.ceil(this.H / this.cellY);
+
+    const total = this.cols * this.rows;
+    this.bgColorBuf = new Int16Array(total);
+    this.bgGlyphBuf = new Uint8Array(total);
+    this.fgColorBuf = new Int16Array(total);
+    this.fgGlyphBuf = new Uint8Array(total);
+    this.fgShadowBuf = new Uint8Array(total);
+    this.depthBuf = new Float32Array(total);
+
+    this.cellDx = new Float32Array(total);
+    this.cellDy = new Float32Array(total);
+    this.cellVx = new Float32Array(total);
+    this.cellVy = new Float32Array(total);
+    this.cellEnergy = new Float32Array(total);
+
+    this.rebuildCharacterAtlas();
+  }
+
+  startLoop() {
+    const tick = (now) => {
+      this.rafId = requestAnimationFrame(tick);
+      if (!this.isVisible || document.visibilityState !== "visible") {
+        this.lastFrameAt = now;
+        return;
+      }
+      const dt = clamp((now - this.lastFrameAt) / 1000, 0.004, 0.055);
+      this.lastFrameAt = now;
+      this.time += dt;
+      this.fpsSmooth = this.fpsSmooth * 0.88 + (1 / dt) * 0.12;
+      this.updateAndDraw(dt, now);
+    };
+    this.rafId = requestAnimationFrame(tick);
+  }
+
+  // Helper seguro para escribir una celda en el búfer de fondo ASCII
+  setBgCell(col, row, colorIdx, glyphIdx) {
+    if (col < 0 || col >= this.cols || row < 0 || row >= this.rows) return;
+    const idx = row * this.cols + col;
+    this.bgColorBuf[idx] = colorIdx;
+    this.bgGlyphBuf[idx] = glyphIdx;
+  }
+
+  // Escribe solo si es más brillante que el contenido actual en el cielo (ideal para estrellas/fuegos)
+  setBgBrighter(col, row, colorIdx, glyphIdx) {
+    if (col < 0 || col >= this.cols || row < 0 || row >= this.rows) return;
+    const idx = row * this.cols + col;
+    if (this.bgColorBuf[idx] < colorIdx) {
+      this.bgColorBuf[idx] = colorIdx;
+      this.bgGlyphBuf[idx] = glyphIdx;
+    }
+  }
+
+  /**
+   * 1. ESTRELLAS Y DESTELLOS EN CRUZ (+) — 100% ASCII
+   */
+  rasterStarsAscii(t, parX, parY) {
+    const cols = this.cols;
+    const rows = this.rows;
+    const invCX = 1 / this.cellX;
+    const invCY = 1 / this.cellY;
+
+    for (let i = 0; i < this.stars.length; i++) {
+      const s = this.stars[i];
+      const pulse = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * s.speed + s.phase), 2.5);
+      const col = Math.floor((s.nx * this.W - parX * 0.14) * invCX);
+      const row = Math.floor((s.ny * this.H - parY * 0.08) * invCY);
+      if (col < 1 || col >= cols - 1 || row < 1 || row >= rows - 1) continue;
+
+      if (s.tier > 0.86 && pulse > 0.62) {
+        this.setBgCell(col, row, pulse > 0.84 ? 35 : 34, G.SPARK);
+        this.setBgBrighter(col - 1, row, 32, G.DASH);
+        this.setBgBrighter(col + 1, row, 32, G.DASH);
+        this.setBgBrighter(col, row - 1, 32, G.COLON);
+        this.setBgBrighter(col, row + 1, 32, G.COLON);
+      } else if (s.tier > 0.56) {
+        this.setBgCell(col, row, pulse > 0.68 ? 33 : 31, pulse > 0.68 ? G.PLUS : G.STAR);
+      } else {
+        this.setBgCell(col, row, pulse > 0.55 ? 32 : 30, pulse > 0.55 ? G.MIDDOT : G.DOT);
+      }
+    }
+  }
+
+  /**
+   * 2. LUNA LLENA GIGANTE CON CRÁTERES, MARES LUNARES Y CORONA GLOW — 100% ASCII
+   */
+  rasterMoonAscii(t, parX, parY) {
+    const mx = this.W * 0.568 - parX * 0.24;
+    const my = this.H * 0.392 - parY * 0.16;
+    const mR = Math.min(this.W * 0.155, this.H * 0.215) * (1 + this.bloomPulse * 0.025);
+    const outerR = mR * 1.44;
+
+    const minCol = Math.max(0, Math.floor((mx - outerR) / this.cellX));
+    const maxCol = Math.min(this.cols - 1, Math.ceil((mx + outerR) / this.cellX));
+    const minRow = Math.max(0, Math.floor((my - outerR) / this.cellY));
+    const maxRow = Math.min(this.rows - 1, Math.ceil((my + outerR) / this.cellY));
+
+    const invR = 1 / mR;
+    const maria = this.moonMaria;
+    const craters = this.moonCraters;
+
+    for (let row = minRow; row <= maxRow; row++) {
+      const py = (row + 0.5) * this.cellY;
+      const dy = py - my;
+      const ny = dy * invR;
+      const ny2 = ny * ny;
+
+      for (let col = minCol; col <= maxCol; col++) {
+        const px = (col + 0.5) * this.cellX;
+        const dx = px - mx;
+        const nx = dx * invR;
+        const r2 = nx * nx + ny2;
+
+        if (r2 > 1.44 * 1.44) continue;
+
+        const r = Math.sqrt(r2);
+
+        if (r > 1.0) {
+          // Corona externa brillante en caracteres ASCII titilando (. · : + *)
+          const fall = 1 - (r - 1.0) / 0.44;
+          const ang = Math.atan2(ny, nx);
+          const wave = 0.5 + 0.5 * Math.sin(t * 2.1 + ang * 7 - r * 9 + col * 0.3);
+          const haloVal = fall * fall * (0.45 + 0.55 * wave) + this.bloomPulse * 0.15 * fall;
+          if (haloVal > 0.14) {
+            const cIdx = haloVal > 0.58 ? 33 : haloVal > 0.34 ? 32 : haloVal > 0.22 ? 31 : 29;
+            const gIdx = haloVal > 0.62 ? G.PLUS : haloVal > 0.40 ? G.COLON : haloVal > 0.24 ? G.MIDDOT : G.DOT;
+            this.setBgBrighter(col, row, cIdx, gIdx);
+          }
+          continue;
+        }
+
+        // Disco Lunar 3D esférico
+        const nz = Math.sqrt(Math.max(0, 1 - r2));
+        // Iluminación lunar intensa desde arriba-derecha (fiel a la referencia)
+        const sunDot = clamp(nx * 0.46 + (-ny) * 0.44 + nz * 0.76, 0, 1);
+
+        // Textura orgánica de mares lunares (manchas azul cobalto oscuro sobre el disco)
+        let shade = 0.36 + sunDot * 0.56;
+        for (let m = 0; m < maria.length; m++) {
+          const mr = maria[m];
+          const mxD = (nx - mr.x) / mr.rx;
+          const myD = (ny - mr.y) / mr.ry;
+          const md2 = mxD * mxD + myD * myD;
+          if (md2 < 1.0) {
+            shade -= (1 - md2) * mr.depth;
+          }
+        }
+
+        // Ruido mineral fino lunar
+        const micro = Math.sin(nx * 14.5 + ny * 9.2) * Math.cos(nx * 11.3 - ny * 16.4) * 0.08;
+        shade += micro;
+
+        // Cráteres con interior oscuro y borde superior-derecho brillante
+        let craterRing = false;
+        for (let c = 0; c < craters.length; c++) {
+          const cr = craters[c];
+          const cdx = nx - cr.x;
+          const cdy = ny - cr.y;
+          const cd = Math.hypot(cdx, cdy);
+          if (cd < cr.r) {
+            shade -= (1 - cd / cr.r) * cr.depth;
+            if (cd > cr.r * 0.68 && cdx * 0.6 - cdy * 0.6 > 0) {
+              shade += 0.18;
+              craterRing = true;
+            }
+          }
+        }
+
+        // Brillo especular en el contorno (rim crescent glow arriba-derecha)
+        if (r > 0.86 && nx * 0.55 - ny * 0.55 > -0.18) {
+          shade += (r - 0.86) * 2.4;
+        }
+
+        // Suave titileo vivo en los caracteres de la luna
+        shade += Math.sin(t * 2.0 + col * 0.24 + row * 0.19) * 0.045 + this.bloomPulse * 0.12;
+        const lum = clamp(shade, 0.08, 1.0);
+
+        const cIdx = 28 + Math.min(7, Math.floor(lum * 7.99));
+        let gIdx;
+        if (craterRing && lum > 0.62) {
+          gIdx = G.O;
+        } else {
+          gIdx = Math.min(14, Math.max(1, Math.floor(lum * 14.99)));
+        }
+        this.setBgCell(col, row, cIdx, gIdx);
+      }
+    }
+  }
+
+  /**
+   * 3. NUBES TRANSLÚCIDAS FLOTANDO JUNTO A LA LUNA — 100% ASCII (░ ▒ ~ = : .)
+   */
+  rasterCloudsAscii(t, parX, parY) {
+    const drift = Math.sin(t * 0.16) * 24;
+    const clouds = [
+      // Nube izquierda junto a la luna
+      { cx: this.W * 0.30 + drift - parX * 0.34, cy: this.H * 0.345 - parY * 0.18, rx: this.W * 0.095, ry: this.H * 0.042, puffs: [[-0.55, 0.18, 0.65], [0, -0.22, 0.88], [0.58, 0.12, 0.72]] },
+      // Nube derecha
+      { cx: this.W * 0.83 - drift * 0.85 - parX * 0.32, cy: this.H * 0.365 - parY * 0.16, rx: this.W * 0.090, ry: this.H * 0.038, puffs: [[-0.52, 0.14, 0.70], [0.06, -0.20, 0.85], [0.60, 0.15, 0.65]] },
+      // Nube sutil alta izquierda
+      { cx: this.W * 0.15 + drift * 0.6 - parX * 0.22, cy: this.H * 0.25 - parY * 0.12, rx: this.W * 0.065, ry: this.H * 0.025, puffs: [[-0.4, 0.1, 0.7], [0.3, -0.1, 0.8]] },
+    ];
+
+    clouds.forEach((cl) => {
+      const minCol = Math.max(0, Math.floor((cl.cx - cl.rx * 1.4) / this.cellX));
+      const maxCol = Math.min(this.cols - 1, Math.ceil((cl.cx + cl.rx * 1.4) / this.cellX));
+      const minRow = Math.max(0, Math.floor((cl.cy - cl.ry * 1.4) / this.cellY));
+      const maxRow = Math.min(this.rows - 1, Math.ceil((cl.cy + cl.ry * 1.4) / this.cellY));
+
+      for (let row = minRow; row <= maxRow; row++) {
+        const py = (row + 0.5) * this.cellY;
+        for (let col = minCol; col <= maxCol; col++) {
+          const px = (col + 0.5) * this.cellX;
+          let d = 0;
+          for (let p = 0; p < cl.puffs.length; p++) {
+            const [ox, oy, rad] = cl.puffs[p];
+            const ux = (px - (cl.cx + ox * cl.rx)) / (cl.rx * rad);
+            const uy = (py - (cl.cy + oy * cl.ry)) / (cl.ry * rad);
+            const v = 1 - (ux * ux + uy * uy);
+            if (v > d) d = v;
+          }
+          if (d <= 0.06) continue;
+          const shimmer = 0.85 + 0.15 * Math.sin(t * 1.4 + col * 0.35 + row * 0.5);
+          const val = d * shimmer;
+          const gIdx = val > 0.62 ? G.SHADE2 : val > 0.36 ? G.SHADE1 : val > 0.20 ? G.TILDE : G.DOT;
+          const cIdx = val > 0.58 ? 33 : val > 0.32 ? 32 : 31;
+          this.setBgBrighter(col, row, cIdx, gIdx);
+        }
+      }
+    });
+  }
+
+  /**
+   * 4. FUEGOS ARTIFICIALES RADIALES EN EL CIELO — 100% CARACTERES ASCII
+   */
+  rasterFireworkAscii(nx, ny, age, maxRadPx) {
+    if (age < 0 || age > 3.1) return;
+    const fx = nx * this.W;
+    const fy = ny * this.H;
+    const invCX = 1 / this.cellX;
+    const invCY = 1 / this.cellY;
+
+    if (age < 0.62) {
+      // Estela ascendente del cohete en ASCII (^ | ! : .)
+      const p = age / 0.62;
+      const headY = fy + 95 * (1 - p);
+      const col = Math.floor(fx * invCX);
+      const headRow = Math.floor(headY * invCY);
+      this.setBgBrighter(col, headRow, 35, G.CARET);
+      this.setBgBrighter(col, headRow + 1, 34, G.BANG);
+      this.setBgBrighter(col, headRow + 2, 33, G.PIPE);
+      this.setBgBrighter(col, headRow + 3, 32, G.COLON);
+      this.setBgBrighter(col, headRow + 4, 31, G.DOT);
+      return;
+    }
+
+    const a = age - 0.62;
+    const spread = maxRadPx * (1 - Math.exp(-a * 1.95));
+    const fade = Math.max(0, 1 - a / 2.48);
+    if (fade <= 0.05) return;
+
+    // Flash central de detonación
+    if (a < 0.42) {
+      const cc = Math.floor(fx * invCX);
+      const cr = Math.floor(fy * invCY);
+      this.setBgBrighter(cc, cr, 35, G.AT);
+      this.setBgBrighter(cc - 1, cr, 34, G.SPARK);
+      this.setBgBrighter(cc + 1, cr, 34, G.SPARK);
+      this.setBgBrighter(cc, cr - 1, 34, G.STAR);
+      this.setBgBrighter(cc, cr + 1, 34, G.STAR);
+    }
+
+    // 40 rayos radiales de chispas ASCII con gravedad suave + doble anillo luminoso
+    const rays = 40;
+    for (let j = 0; j < rays; j++) {
+      const ang = (j / rays) * TAU + (j % 2) * 0.05;
+      const ring = j % 3 === 0 ? 0.56 : 1.0;
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+
+      for (let trail = 0; trail < 4; trail++) {
+        const rDist = Math.max(0, spread * ring - trail * 9.5);
+        const sx = fx + ca * rDist;
+        const sy = fy + sa * rDist + a * a * 18;
+        const col = Math.floor(sx * invCX);
+        const row = Math.floor(sy * invCY);
+
+        const intensity = fade * (1 - trail * 0.24);
+        if (intensity < 0.12) continue;
+
+        let gIdx;
+        if (trail === 0) {
+          gIdx = intensity > 0.58 ? G.SPARK : intensity > 0.36 ? G.STAR : G.PLUS;
+        } else if (trail === 1) {
+          gIdx = intensity > 0.42 ? G.STAR : G.PLUS;
+        } else if (trail === 2) {
+          gIdx = G.COLON;
+        } else {
+          gIdx = G.DOT;
+        }
+        const cIdx =
+          intensity > 0.68 ? 27 : intensity > 0.46 ? 25 : intensity > 0.28 ? 34 : 32;
+        this.setBgBrighter(col, row, cIdx, gIdx);
+      }
+    }
+  }
+
+  /**
+   * 5. VENTANAS WIREFRAME RETRO FANTASMA — 100% ASCII BOX-DRAWING (┌ ─ ┐ │ └ ┘ ░ ▒)
+   */
+  rasterRetroWindowsAscii(t, parX, parY) {
+    const invCX = 1 / this.cellX;
+    const invCY = 1 / this.cellY;
+
+    this.retroWindows.forEach((rw, idx) => {
+      const c0 = Math.floor((rw.x * this.W - parX * rw.depth * 0.55) * invCX);
+      const r0 = Math.floor((rw.y * this.H - parY * rw.depth * 0.35) * invCY);
+      const cw = Math.max(10, Math.floor(rw.w * this.W * invCX));
+      const ch = Math.max(6, Math.floor(rw.h * this.H * invCY));
+      const c1 = c0 + cw;
+      const r1 = r0 + ch;
+      const shimmer = 0.5 + 0.5 * Math.sin(t * 1.4 + idx * 1.7);
+      const borderCol = shimmer > 0.55 ? 33 : 32;
+
+      // Dither interior suave estilo pantalla fantasma retro (solo zonas iluminadas diagonales)
+      for (let r = r0 + 2; r < r1; r++) {
+        const vn = (r - r0) / ch;
+        for (let c = c0 + 1; c < c1; c++) {
+          const hn = (c - c0) / cw;
+          // Halo diagonal difuso como las ventanas de la imagen de referencia
+          const diagGlow = Math.max(0, 1 - Math.hypot(hn - (idx % 2 === 0 ? 0.25 : 0.78), vn - 0.78) * 1.45);
+          if (diagGlow > 0.48) {
+            this.setBgBrighter(c, r, 32, G.SHADE2);
+          } else if (diagGlow > 0.24) {
+            this.setBgBrighter(c, r, 31, G.SHADE1);
+          } else if ((c + r) % 4 === 0 && vn < 0.35) {
+            this.setBgBrighter(c, r, 30, G.DOT);
+          }
+        }
+      }
+
+      // Barra superior, bordes y controles [ □ × ] en box-drawing ASCII
+      this.setBgCell(c0, r0, borderCol, G.BOX_TL);
+      this.setBgCell(c1, r0, borderCol, G.BOX_TR);
+      this.setBgCell(c0, r1, borderCol, G.BOX_BL);
+      this.setBgCell(c1, r1, borderCol, G.BOX_BR);
+
+      for (let c = c0 + 1; c < c1; c++) {
+        this.setBgCell(c, r0, borderCol, G.BOX_H);
+        this.setBgCell(c, r1, borderCol, G.BOX_H);
+        // Separador de barra de título
+        if (ch >= 7) {
+          this.setBgCell(c, r0 + 2, 31, G.BOX_H);
+          // Relleno sutil barra de título
+          if (c < c1 - 4) {
+            this.setBgCell(c, r0 + 1, 31, c % 2 === 0 ? G.SHADE1 : G.DASH);
+          }
+        }
+      }
+
+      // Botoncitos de ventana retro [- □ ×] arriba a la derecha
+      if (ch >= 7 && cw >= 10) {
+        this.setBgCell(c1 - 3, r0 + 1, 33, G.DASH);
+        this.setBgCell(c1 - 2, r0 + 1, 33, G.MAX);
+        this.setBgCell(c1 - 1, r0 + 1, 34, G.CLOSE);
+        this.setBgCell(c0, r0 + 2, borderCol, G.BOX_ML);
+        this.setBgCell(c1, r0 + 2, borderCol, G.BOX_MR);
+      }
+
+      for (let r = r0 + 1; r < r1; r++) {
+        if (ch >= 7 && r === r0 + 2) continue;
+        this.setBgCell(c0, r, borderCol, G.BOX_V);
+        this.setBgCell(c1, r, borderCol, G.BOX_V);
+      }
+    });
+  }
+
+  /**
+   * 6. TRES CORDILLERAS DE MONTAÑAS + NEBLINA DE VALLES — 100% CARACTERES ASCII
+   */
+  rasterMountainsAscii(t, parX) {
+    const cols = this.cols;
+    const rows = this.rows;
+
+    const samplePoly = (pts, u) => {
+      if (u <= pts[0][0]) return pts[0][1];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i];
+        const [x1, y1] = pts[i + 1];
+        if (u >= x0 && u <= x1) {
+          const f = (u - x0) / Math.max(0.0001, x1 - x0);
+          return lerp(y0, y1, f);
+        }
+      }
+      return pts[pts.length - 1][1];
+    };
+
+    const moonCol = (this.W * 0.565) / this.cellX;
+
+    this.mountainRanges.forEach((range, rIdx) => {
+      const shiftCols = (-parX * range.parallax) / this.cellX;
+
+      for (let col = 0; col < cols; col++) {
+        const u = clamp((col - shiftCols) / cols, 0, 1);
+        // Altura de la cresta + rugosidad alpina sutil
+        const baseY = samplePoly(range.pts, u);
+        const crag =
+          Math.sin(col * range.cragFreq + rIdx * 3.1) * 0.008 +
+          Math.cos(col * range.cragFreq * 2.3 - rIdx) * 0.004;
+        const ridgeRow = Math.floor((baseY + crag) * rows);
+
+        // Pendiente para elegir caracteres direccionales (/ \ ^ A) y lado iluminado por la luna
+        const nextU = clamp((col + 1 - shiftCols) / cols, 0, 1);
+        const slope = samplePoly(range.pts, nextU) - baseY;
+        const towardsMoon = (col < moonCol && slope > 0) || (col > moonCol && slope < 0);
+
+        for (let row = Math.max(0, ridgeRow); row < rows; row++) {
+          const depth = row - ridgeRow;
+
+          if (depth === 0) {
+            // Filo de la montaña besado por la luz lunar
+            const gIdx =
+              Math.abs(slope) < 0.003 ? G.CARET : slope < 0 ? G.SLASH : G.BSLASH;
+            this.setBgCell(col, row, towardsMoon ? range.rimColor : range.rimColor - 1, gIdx);
+          } else if (depth <= 2) {
+            // Sub-cresta luminosa
+            const gIdx = towardsMoon ? (depth === 1 ? G.HASH : G.M) : (depth === 1 ? G.X : G.SEMI);
+            this.setBgCell(col, row, towardsMoon ? range.rimColor - 1 : range.baseColor + 1, gIdx);
+          } else if (rIdx < 2 && depth > 7 && depth < 14) {
+            // Neblina luminosa flotando en los valles entre cordilleras (~ ░ : .)
+            const mistWave = 0.5 + 0.5 * Math.sin(t * 0.6 + col * 0.14 + rIdx * 2.1);
+            const gIdx = mistWave > 0.65 ? G.TILDE : mistWave > 0.35 ? G.SHADE1 : G.COLON;
+            this.setBgCell(col, row, mistWave > 0.55 ? range.mistColor : range.baseColor + 1, gIdx);
+          } else {
+            // Cuerpo sombreado de la cordillera en caracteres ASCII con textura rocosa
+            const rock = Math.sin(col * 0.45 + row * 0.72 + rIdx * 5) * 0.5 + 0.5;
+            const gIdx =
+              towardsMoon && rock > 0.62
+                ? G.SLASH
+                : rock > 0.75
+                  ? G.X
+                  : rock > 0.48
+                    ? G.SEMI
+                    : rock > 0.25
+                      ? G.COLON
+                      : G.DOT;
+            const cIdx = towardsMoon && rock > 0.58 ? range.baseColor + 1 : range.baseColor;
+            this.setBgCell(col, row, cIdx, gIdx);
+          }
+        }
+      }
+    });
+  }
+
+  /**
+   * 7. COLINA CURVA EN PRIMER PLANO + PIEDRAS + HIERBA MECIÉNDOSE — 100% ASCII
+   */
+  rasterHillAndGrassAscii(t) {
+    const cols = this.cols;
+    const rows = this.rows;
+    const peakY = 0.805;
+    const edgeY = 0.975;
+
+    for (let col = 0; col < cols; col++) {
+      const u = col / Math.max(1, cols - 1);
+      // Parábola exacta de la colina curva donde nace el tallo de la flor
+      const dCenter = (u - 0.5) * 2; // -1 .. +1
+      const hillNormY = peakY + (edgeY - peakY) * (dCenter * dCenter);
+      const crestRow = Math.floor(hillNormY * rows);
+      const nearStem = Math.max(0, 1 - Math.abs(dCenter) * 1.45);
+
+      // Briznas de hierba ASCII brotando 1-2 filas sobre la cresta y meciéndose con la brisa
+      const grassSeed = Math.sin(col * 12.9898) * 43758.5453;
+      const frac = grassSeed - Math.floor(grassSeed);
+      if (frac > 0.22 && crestRow > 2) {
+        const sway = Math.sin(t * 2.2 + col * 0.34);
+        const bladeGlyph = sway > 0.32 ? G.SLASH : sway < -0.32 ? G.BSLASH : G.PIPE;
+        const bladeCol = nearStem > 0.42 ? 34 : nearStem > 0.15 ? 32 : 31;
+        this.setBgCell(col, crestRow - 1, bladeCol, bladeGlyph);
+        if (frac > 0.66 && nearStem > 0.2) {
+          this.setBgCell(col, crestRow - 2, nearStem > 0.55 ? 33 : 31, sway > 0 ? G.APOS : G.COMMA);
+        }
+      }
+
+      // Superficie de la colina llena de textura ASCII iluminada desde la cima bajo la flor
+      for (let row = Math.max(0, crestRow); row < rows; row++) {
+        const depth = row - crestRow;
+        const lightFall = clamp(nearStem * 0.85 + 0.22 - depth * 0.055, 0.05, 1.0);
+        const tex = 0.5 + 0.5 * Math.sin(col * 0.65 + row * 1.15);
+
+        // Dos rocas/piedras ASCII sutiles en las laderas izquierda y derecha (como en la ref)
+        const stoneL = Math.hypot((u - 0.305) * 14, (row - (crestRow + 4)) * 0.7);
+        const stoneR = Math.hypot((u - 0.695) * 15, (row - (crestRow + 5)) * 0.7);
+        if (stoneL < 1.35 || stoneR < 1.25) {
+          const isTop = row <= crestRow + 4;
+          this.setBgCell(col, row, isTop ? 31 : 28, isTop ? G.HASH : G.M);
+          continue;
+        }
+
+        if (depth === 0) {
+          // Cresta iluminada por la flor neón
+          this.setBgCell(col, row, nearStem > 0.45 ? 34 : 32, nearStem > 0.45 ? G.HASH : G.CARET);
+        } else {
+          const lum = clamp(lightFall * 0.78 + tex * 0.22, 0.08, 1.0);
+          const cIdx = 28 + Math.min(5, Math.floor(lum * 5.6));
+          const gIdx =
+            depth <= 2 && tex > 0.55
+              ? G.SLASH
+              : lum > 0.72
+                ? G.HASH
+                : lum > 0.52
+                  ? G.X
+                  : lum > 0.34
+                    ? G.SEMI
+                    : lum > 0.18
+                      ? G.COLON
+                      : G.DOT;
+          this.setBgCell(col, row, cIdx, gIdx);
+        }
+      }
+    }
+  }
+
+  /**
+   * 8. PÉTALOS CAYENDO EN LA BRISA NOCTURNA — 100% ASCII
+   */
+  rasterFallingPetalsAscii(t) {
+    const invCX = 1 / this.cellX;
+    const invCY = 1 / this.cellY;
+    const petalCycleGlyphs = [G.LPAR, G.TILDE, G.RPAR, G.STAR, G.O, G.COMMA];
+
+    for (let i = 0; i < this.petals.length; i++) {
+      const p = this.petals[i];
+      const cycle = (p.phase + t * p.speed) % 1;
+      const py = cycle * (this.H + 30) - 15;
+      const px = p.x * this.W + Math.sin(t * 0.75 + p.turn) * 32;
+      const col = Math.floor(px * invCX);
+      const row = Math.floor(py * invCY);
+      if (col < 0 || col >= this.cols || row < 0 || row >= this.rows) continue;
+
+      const idx = row * this.cols + col;
+      if (this.fgColorBuf[idx] >= 0) continue; // No tapar la flor principal
+
+      const gIdx = petalCycleGlyphs[Math.floor((t * 3.2 + i) % petalCycleGlyphs.length)];
+      this.fgColorBuf[idx] = p.depth > 0.55 ? 14 : 11;
+      this.fgGlyphBuf[idx] = gIdx;
+    }
+  }
+
+  updateAndDraw(dt, nowMs) {
+    const ctx = this.ctx;
+    const W = this.W;
+    const H = this.H;
+    const t = this.time;
+
+    // 1. Rotación continua 360° + arrastre manual con retorno suave
+    if (!this.isDragging) {
+      const sinceDrag = (nowMs - this.lastInteractionAt) * 0.001;
+      const blend = clamp(sinceDrag / 1.4, 0, 1);
+      this.dragVelYaw *= Math.pow(0.12, dt);
+      const omega = this.dragVelYaw * (1 - blend) + this.autoOmega * blend;
+      this.yaw = (this.yaw + omega * dt) % TAU;
+      this.targetPitch = this.targetPitch * Math.pow(0.35, dt) + 0.08 * (1 - Math.pow(0.35, dt));
+    }
+    this.pitch += (this.targetPitch - this.pitch) * 0.14;
+    this.bloomPulse *= Math.pow(0.08, dt);
+
+    const parX = this.cursor.active ? this.cursor.nx * 14 : Math.sin(t * 0.28) * 6;
+    const parY = this.cursor.active ? this.cursor.ny * 9 : Math.cos(t * 0.24) * 4;
+
+    // 2. Fondo nocturno cobalto profundo + resplandor atmosférico difuso (glow detrás del ASCII)
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+    skyGrad.addColorStop(0, "#01041a");
+    skyGrad.addColorStop(0.50, "#030b38");
+    skyGrad.addColorStop(0.85, "#051252");
+    skyGrad.addColorStop(1, "#020622");
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    const isNeonExtra = this.renderMode === "hybrid";
+    const glowBoost = (isNeonExtra ? 1.45 : 0.85) + this.bloomPulse * 0.45;
+
+    const isMirrorFull = this.mirrorActive && this.mirrorSceneMode === "full";
+    const isMirrorBlend = this.mirrorActive && this.mirrorSceneMode === "blend";
+
+    // Resplandor difuso detrás de la Luna ASCII (se oculta en Espejo Pantalla Completa para máxima nitidez)
+    if (this.moonGlowSprite && !isMirrorFull) {
+      const mGlowSize = Math.min(W * 0.54, H * 0.68) * (1 + this.bloomPulse * 0.05);
+      const mx = (isMirrorBlend ? W * 0.79 : W * 0.568) - parX * 0.24;
+      const my = H * 0.392 - parY * 0.16;
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.globalAlpha = clamp(0.84 * glowBoost, 0.42, 1.0);
+      ctx.drawImage(this.moonGlowSprite, mx - mGlowSize * 0.5, my - mGlowSize * 0.5, mGlowSize, mGlowSize);
+      ctx.restore();
+    }
+
+    // Resplandor neón difuso detrás de la Flor 3D ASCII
+    const centerX = isMirrorBlend ? W * 0.79 : W * 0.5;
+    const centerY = H * 0.815 - 184 * this.scale;
+    const cy = Math.cos(this.yaw);
+    const sy = Math.sin(this.yaw);
+    const cp = Math.cos(this.pitch);
+    const sp = Math.sin(this.pitch);
+    const sc = isMirrorBlend ? this.scale * 0.84 : this.scale;
+
+    if (this.flowerGlowSprite && !isMirrorFull) {
+      const bc = this.bloomCenter3D;
+      const bx = centerX + (bc.x * cy + bc.z * sy) * sc;
+      const by = centerY - bc.y * sc;
+      const fGlowR = (165 + this.bloomPulse * 48) * sc;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = clamp(0.62 * glowBoost, 0.30, 0.95);
+      ctx.drawImage(this.flowerGlowSprite, bx - fGlowR, by - fGlowR, fGlowR * 2, fGlowR * 2);
+      ctx.restore();
+    }
+
+    // 3. Limpiar búferes de la rejilla unificada 100% ASCII
+    this.bgColorBuf.fill(-1);
+    this.fgColorBuf.fill(-1);
+    this.fgShadowBuf.fill(0);
+    this.depthBuf.fill(-1e8);
+
+    // 4. RASTERIZACIÓN DE TODA LA ESCENA EN CARACTERES ASCII PUROS
+    this.rasterStarsAscii(t, parX, parY);
+    if (!isMirrorFull) {
+      if (!isMirrorBlend) this.rasterMoonAscii(t, parX, parY);
+      this.rasterCloudsAscii(t, parX, parY);
+    }
+
+    // Fuegos artificiales automáticos e interactivos — 100% ASCII
+    const fwRad = Math.min(W * 0.17, 138);
+    for (let i = 0; i < this.fireworks.length; i++) {
+      const b = this.fireworks[i];
+      const age = (t + b.phase) % 11.2;
+      this.rasterFireworkAscii(b.x, b.y, age, fwRad);
+    }
+    for (let i = this.interactiveFireworks.length - 1; i >= 0; i--) {
+      const fw = this.interactiveFireworks[i];
+      fw.age += dt;
+      if (fw.age > 3.1) {
+        this.interactiveFireworks.splice(i, 1);
+      } else {
+        this.rasterFireworkAscii(fw.x, fw.y, fw.age, fwRad * 1.18);
+      }
+    }
+
+    if (!isMirrorFull) {
+      this.rasterRetroWindowsAscii(t, parX, parY);
+      this.rasterMountainsAscii(t, parX);
+      this.rasterHillAndGrassAscii(t);
+    }
+
+    // 5. Proyección 3D + Iluminación Lunar + Z-Buffer de la Flor (solo si no está en Espejo Pantalla Completa)
+    const invCellX = 1 / this.cellX;
+    const invCellY = 1 / this.cellY;
+    const cols = this.cols;
+    const rows = this.rows;
+
+    const L1x = 0.45, L1y = 0.68, L1z = 0.58;
+    const L2x = -0.62, L2y = 0.35, L2z = 0.70;
+    const hybridBoost = isNeonExtra ? 0.14 : 0;
+    const pulseBoost = this.bloomPulse * 0.24;
+    const windSway = Math.sin(t * 1.15) * 4.5;
+
+    const pts = this.points;
+    const nPts = isMirrorFull ? 0 : pts.length;
+    const depthBuf = this.depthBuf;
+    const fgColorBuf = this.fgColorBuf;
+    const fgGlyphBuf = this.fgGlyphBuf;
+    const fgShadowBuf = this.fgShadowBuf;
+
+    for (let i = 0; i < nPts; i++) {
+      const p = pts[i];
+      const heightRatio = clamp((p.y + 184) / 300, 0, 1);
+      const px0 = p.x + windSway * heightRatio * heightRatio;
+
+      const x1 = px0 * cy + p.z * sy;
+      const z1 = p.z * cy - px0 * sy;
+      const y2 = p.y * cp - z1 * sp;
+      const z2 = p.y * sp + z1 * cp;
+
+      const persp = 900 / (900 - z2);
+      const sx = centerX + x1 * sc * persp;
+      const syScreen = centerY - y2 * sc * persp;
+
+      const ix = Math.floor(sx * invCellX);
+      const iy = Math.floor(syScreen * invCellY);
+      if (ix < 0 || ix >= cols || iy < 0 || iy >= rows) continue;
+
+      const idx = iy * cols + ix;
+      if (z2 <= depthBuf[idx]) continue;
+
+      depthBuf[idx] = z2;
+
+      const nx1 = p.nx * cy + p.nz * sy;
+      const nz1 = p.nz * cy - p.nx * sy;
+      const ny2 = p.ny * cp - nz1 * sp;
+      const nz2 = p.ny * sp + nz1 * cp;
+
+      const flip = nz2 < 0 ? -1 : 1;
+      const vx = nx1 * flip, vy = ny2 * flip, vz = nz2 * flip;
+
+      const d1 = Math.max(0, vx * L1x + vy * L1y + vz * L1z);
+      const d2 = Math.max(0, vx * L2x + vy * L2y + vz * L2z);
+      const rim = Math.pow(1 - Math.max(0, vz), 1.85);
+      const livingShimmer = Math.sin(t * 2.9 + p.seed + p.y * 0.04) * 0.09;
+
+      if (p.kind === 0) {
+        // Sombreado 3D calibrado: cobalto profundo en garganta -> azul eléctrico en cuerpo -> cian/blanco brillante en nervadura y filos!
+        const lum = clamp(
+          0.16 + d1 * 0.34 + d2 * 0.14 + rim * 0.24 + p.toneBias + livingShimmer + hybridBoost * 0.7 + pulseBoost * 0.75,
+          0.08,
+          1.0
+        );
+        fgColorBuf[idx] = Math.min(15, Math.floor(lum * 15.99));
+        fgGlyphBuf[idx] = Math.min(14, Math.max(2, Math.floor(lum * 14.99)));
+      } else if (p.kind === 1) {
+        const lum = clamp(0.18 + d1 * 0.38 + rim * 0.24 + p.toneBias + livingShimmer * 0.65, 0.10, 1.0);
+        fgColorBuf[idx] = 16 + Math.min(7, Math.floor(lum * 7.99));
+        fgGlyphBuf[idx] = Math.min(13, Math.max(2, Math.floor(lum * 13.99)));
+      } else {
+        const lum = clamp(0.75 + p.toneBias * 0.30 + livingShimmer, 0.66, 1.0);
+        fgColorBuf[idx] = 24 + Math.min(3, Math.floor(lum * 3.99));
+        fgGlyphBuf[idx] = Math.min(14, Math.max(9, Math.floor(lum * 14.99)));
+      }
+
+      // Halo sutil de 1 celda de separación para que la flor ASCII destaque con nitidez sobre la Luna ASCII
+      if (ix > 0) fgShadowBuf[idx - 1] = 1;
+      if (ix < cols - 1) fgShadowBuf[idx + 1] = 1;
+      if (iy > 0) fgShadowBuf[idx - cols] = 1;
+      if (iy < rows - 1) fgShadowBuf[idx + cols] = 1;
+    }
+
+    // Pétalos azules cayendo en primer plano + Espejo ASCII en primer plano absoluto (jamás tapado por montañas o luna!)
+    if (!isMirrorFull) {
+      this.rasterFallingPetalsAscii(t);
+    }
+    if (this.mirrorActive) {
+      this.rasterAsciiMirror(t, nowMs);
+    }
+
+    // 6. Ondas expansivas en caracteres ASCII (anillo de chispas + impulso físico)
+    for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+      const sw = this.shockwaves[i];
+      sw.radius += sw.speed * dt;
+      sw.life = Math.max(0, 1 - sw.radius / sw.maxRadius);
+      if (sw.life <= 0) {
+        this.shockwaves.splice(i, 1);
+      } else {
+        const steps = 48;
+        for (let k = 0; k < steps; k++) {
+          const ang = (k / steps) * TAU + t;
+          const scCol = Math.floor((sw.x + Math.cos(ang) * sw.radius) * invCellX);
+          const scRow = Math.floor((sw.y + Math.sin(ang) * sw.radius) * invCellY);
+          this.setBgBrighter(scCol, scRow, sw.life > 0.45 ? 34 : 32, sw.life > 0.45 ? G.PLUS : G.DOT);
+        }
+      }
+    }
+
+    // 7. COMPOSICIÓN UNIFICADA 100% ASCII + FÍSICA ELÁSTICA DE CURSOR (EN TODA LA ESCENA!)
+    const atlas = this.atlas;
+    const sw = this.cellX * this.dpr;
+    const sh = this.cellY * this.dpr;
+    const cX = this.cellX;
+    const cY = this.cellY;
+    const curActive = this.cursor.active;
+    const curX = this.cursor.x;
+    const curY = this.cursor.y;
+    const curR = this.cursor.radius;
+    const pMode = this.physicsMode;
+    const hasShock = this.shockwaves.length > 0;
+    const damp = Math.pow(0.05, dt);
+
+    const bgColorBuf = this.bgColorBuf;
+    const bgGlyphBuf = this.bgGlyphBuf;
+    const cellDx = this.cellDx;
+    const cellDy = this.cellDy;
+    const cellVx = this.cellVx;
+    const cellVy = this.cellVy;
+    const cellEnergy = this.cellEnergy;
+
+    let letters = 0;
+    if (atlas) {
+      const total = cols * rows;
+      for (let idx = 0; idx < total; idx++) {
+        const isFg = fgColorBuf[idx] >= 0;
+        let cIdx = isFg ? fgColorBuf[idx] : bgColorBuf[idx];
+        if (cIdx < 0) {
+          if (cellDx[idx] !== 0 || cellDy[idx] !== 0) {
+            cellDx[idx] *= 0.8;
+            cellDy[idx] *= 0.8;
+            cellVx[idx] *= 0.8;
+            cellVy[idx] *= 0.8;
+          }
+          continue;
+        }
+
+        // Separación visual elegante de 1 celda alrededor de la flor sobre la luna brillante
+        if (!isFg && fgShadowBuf[idx] === 1 && cIdx >= 31) {
+          cIdx = 28;
+        }
+
+        let gIdx = isFg ? fgGlyphBuf[idx] : bgGlyphBuf[idx];
+
+        const col = idx % cols;
+        const row = (idx - col) / cols;
+        const baseX = col * cX;
+        const baseY = row * cY;
+
+        // Interacción física con el cursor: enérgica sobre la flor y suave sobre luna/montañas
+        const physMult = isFg ? 1.0 : 0.42;
+
+        if (curActive) {
+          const dx = baseX + cellDx[idx] - curX;
+          const dy = baseY + cellDy[idx] - curY;
+          const dist = Math.hypot(dx, dy);
+          if (dist < curR && dist > 0.2) {
+            const factor = Math.pow(1 - dist / curR, 1.55) * physMult;
+            const ux = dx / dist;
+            const uy = dy / dist;
+            if (pMode === "repel") {
+              cellVx[idx] += ux * 265 * factor * dt;
+              cellVy[idx] += uy * 265 * factor * dt;
+            } else if (pMode === "vortex") {
+              cellVx[idx] += (-uy * 310 + ux * 55) * factor * dt;
+              cellVy[idx] += (ux * 310 + uy * 55) * factor * dt;
+            } else if (pMode === "magnet") {
+              cellVx[idx] -= ux * 225 * factor * dt;
+              cellVy[idx] -= uy * 225 * factor * dt;
+            }
+            cellEnergy[idx] = Math.min(1, cellEnergy[idx] + factor * 0.55);
+          }
+        }
+
+        if (hasShock) {
+          for (let s = 0; s < this.shockwaves.length; s++) {
+            const wave = this.shockwaves[s];
+            const sdx = baseX - wave.x;
+            const sdy = baseY - wave.y;
+            const sdist = Math.hypot(sdx, sdy);
+            const band = Math.abs(sdist - wave.radius);
+            if (band < 48 && sdist > 0.2) {
+              const push = (1 - band / 48) * wave.life * 260 * physMult * dt;
+              cellVx[idx] += (sdx / sdist) * push;
+              cellVy[idx] += (sdy / sdist) * push;
+              cellEnergy[idx] = Math.min(1, cellEnergy[idx] + 0.45 * physMult);
+            }
+          }
+        }
+
+        // Integración de resortes elásticos solo si la celda tiene movimiento activo
+        if (cellDx[idx] !== 0 || cellDy[idx] !== 0 || cellVx[idx] !== 0 || cellVy[idx] !== 0) {
+          cellVx[idx] = (cellVx[idx] - cellDx[idx] * 26 * dt) * damp;
+          cellVy[idx] = (cellVy[idx] - cellDy[idx] * 26 * dt) * damp;
+          cellDx[idx] += cellVx[idx] * dt * 10;
+          cellDy[idx] += cellVy[idx] * dt * 10;
+          if (Math.abs(cellDx[idx]) < 0.05 && Math.abs(cellVx[idx]) < 0.05) {
+            cellDx[idx] = 0;
+            cellVx[idx] = 0;
+          }
+          if (Math.abs(cellDy[idx]) < 0.05 && Math.abs(cellVy[idx]) < 0.05) {
+            cellDy[idx] = 0;
+            cellVy[idx] = 0;
+          }
+        }
+
+        if (cellEnergy[idx] > 0) {
+          cellEnergy[idx] = Math.max(0, cellEnergy[idx] - dt * 2.2);
+          if (cellEnergy[idx] > 0.14) {
+            if (isFg && cIdx < 15) {
+              cIdx = Math.min(15, cIdx + Math.round(cellEnergy[idx] * 4));
+            } else if (!isFg && cIdx >= 28 && cIdx < 35) {
+              cIdx = Math.min(35, cIdx + Math.round(cellEnergy[idx] * 3));
+            }
+            if (gIdx <= 14) {
+              gIdx = Math.min(14, gIdx + Math.round(cellEnergy[idx] * 3));
+            }
+          }
+        }
+
+        ctx.drawImage(
+          atlas,
+          gIdx * sw,
+          cIdx * sh,
+          sw,
+          sh,
+          baseX + cellDx[idx],
+          baseY + cellDy[idx],
+          cX,
+          cY
+        );
+        letters++;
+      }
+    }
+    this.activeLetters = letters;
+
+    // 8. Telemetría minimalista ASCII con fondo translúcido cobalto
+    ctx.save();
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.textAlign = "left";
+    const deg = (((this.yaw * 180) / Math.PI) % 360 + 360) % 360;
+    const mirrorTag = this.mirrorActive ? "  ·  📷 espejo ascii (100% local)" : "";
+    const label = `@camilo.ascii  ·  100% full-scene ascii${mirrorTag}  ·  flor 3D ${deg.toFixed(1)}°  ·  glyphs ${this.activeLetters.toLocaleString()}  ·  ${Math.round(this.fpsSmooth)} fps  ·  click: firework ✦`;
+    const tw = ctx.measureText(label).width;
+    const barY = this.mirrorActive ? H - 126 : H - 86;
+    ctx.fillStyle = "rgba(2, 8, 38, 0.78)";
+    ctx.fillRect(16, barY, tw + 18, 20);
+    ctx.strokeStyle = "rgba(114, 214, 255, 0.32)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(16, barY, tw + 18, 20);
+    ctx.fillStyle = "rgba(186, 242, 255, 0.94)";
+    ctx.fillText(label, 25, barY + 14);
+    ctx.restore();
+  }
+}
