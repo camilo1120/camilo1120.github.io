@@ -150,25 +150,49 @@ export const PERSONA_COMMANDS = {
   item: {
     id: "item",
     buttonLabel: "DISEÑO & 3D",
-    jpLabel: "SUITE ADOBE, VIDEO & RENDER 3D",
+    jpLabel: "SUITE ADOBE, AUDIOVISUAL, TRANSMEDIA & 3D",
     badge: "□",
     accent: "#f472b6",
-    title: "DISEÑO GRÁFICO, CINE/VIDEO & MODELADO 3D",
+    title: "DISEÑO DIGITAL, PRODUCCIÓN AUDIOVISUAL & 3D (UDES + STUDIO)",
     subtitle:
-      "Ejecución visual de principio a fin: identidad de marca, empaques troquelados, edición audiovisual, motion graphics y visualización 3D.",
-    items: SOFTWARE_ARSENAL_100.filter((item) =>
-      [
-        "photoshop",
-        "illustrator",
-        "premiere",
-        "after-effects",
-        "davinci",
-        "lightroom",
-        "d5-render",
-        "blender",
-        "capcut",
-      ].includes(item.id)
-    ),
+      "Formación completa en Diseño Digital I–V, Fotografía, Realización Audiovisual, Audio/Podcast, VFX y 9 herramientas de producción.",
+    items: [
+      ...SOFTWARE_ARSENAL_100.filter((item) =>
+        [
+          "photoshop",
+          "illustrator",
+          "premiere",
+          "after-effects",
+          "davinci",
+          "lightroom",
+          "d5-render",
+          "blender",
+          "capcut",
+        ].includes(item.id)
+      ),
+      {
+        id: "udes-audiovisual-foto",
+        code: "AV",
+        name: "Fotografía Digital, Narrativa & Realización Audiovisual",
+        category: "PENSUM UDES // PRODUCCIÓN, MONTAJE & EFECTOS TV",
+        percent: 100,
+        accent: "#f472b6",
+        bgBadge: "#2c0d24",
+        desc: "Conceptualización de guiones, dirección de fotografía digital, realización audiovisual, edición y montaje comercial, posproducción de audio/radio/podcast y efectos especiales VFX.",
+        tags: ["Fotografía Digital", "Realización & Montaje", "Audio & Podcast"],
+      },
+      {
+        id: "udes-transmedia-ui",
+        code: "TM",
+        name: "Diseño Digital I–V, Apps Móviles & Proyectos Transmedia",
+        category: "PENSUM UDES // SEMIOLOGÍA, IDENTIDAD & EXPERIENCIA DIGITAL",
+        percent: 100,
+        accent: "#38bdf8",
+        bgBadge: "#082032",
+        desc: "Ecosistemas gráficos multicanal basados en semiología y semiótica, historia del arte publicitario, diseño web y de apps móviles, y narrativas transmedia interactivas.",
+        tags: ["Proyectos Transmedia", "Diseño Web & Apps", "Semiótica Visual"],
+      },
+    ],
   },
   sword: {
     id: "sword",
@@ -251,134 +275,134 @@ export const PERSONA_COMMANDS = {
   gun: {
     id: "gun",
     buttonLabel: "MERCADEO",
-    jpLabel: "ESTRATEGIA, PENSUM UDES & TENDENCIAS",
+    jpLabel: "PENSUM UDES 144 CRÉDITOS · ESTRATEGIA & GROWTH",
     badge: "✚",
     accent: "#facc15",
-    title: "MERCADEO, PUBLICIDAD & GROWTH // ALTO IMPACTO COMERCIAL",
+    title: "MERCADEO, PUBLICIDAD & GERENCIA COMERCIAL (UDES 2021)",
     subtitle:
-      "Lo más buscado por reclutadores y empresas hoy, respaldado por mi formación en Mercadeo y Publicidad (UDES) y premios nacionales/mundiales.",
+      "Todas mis competencias profesionales estructuradas según el plan de estudios oficial de Mercadeo y Publicidad UDES (144 créditos) + premios BTL.",
     items: [
       {
-        id: "growth-performance",
-        code: "GR",
-        name: "Growth Marketing, Embudos & Performance",
-        category: "TENDENCIA #1 RECLUTADORES // CONVERSIÓN & ROI",
+        id: "market-research-consumer",
+        code: "IM",
+        name: "Investigación de Mercados, Consumidor & Neuromarketing",
+        category: "UDES // INVESTIGACIÓN, ESTADÍSTICA & SOCIOANTROPOLOGÍA",
+        percent: 100,
+        accent: "#c084fc",
+        bgBadge: "#1e1035",
+        desc: "Investigación de mercados cualitativa/cuantitativa, estadística descriptiva, antropología del consumo, neuromarketing, información estratégica del consumidor, Big Data e inteligencia territorial (geomarketing).",
+        tags: ["Investigación Mercados", "Neuromarketing", "Geomarketing & Big Data"],
+      },
+      {
+        id: "strategy-pricing-finance",
+        code: "FN",
+        name: "Mercadeo Estratégico, Producto, Precios & Finanzas",
+        category: "UDES // TEORÍA DE PRODUCTO, COSTOS & EVALUACIÓN DE PROYECTOS",
         percent: 100,
         accent: "#4ade80",
         bgBadge: "#082618",
-        desc: "Diseño de embudos de conversión (Funnels), estrategias de adquisición y retención, optimización de tasa de conversión (CRO) y lectura de métricas clave (CAC, LTV, ROAS).",
-        tags: ["Growth & Funnels", "CRO & Ventas", "Analítica Digital"],
+        desc: "Diseño de propuesta de valor (Teoría del Producto), estructura de precios, costos y presupuestos, análisis financiero, evaluación de proyectos de mercadeo, simulación empresarial y gestión de la innovación.",
+        tags: ["Estructura de Precios", "Costos & Análisis Financiero", "Evaluación de Proyectos"],
       },
       {
         id: "creative-btl-awards",
         code: "BT",
-        name: "Dirección Creativa, Campañas 360° & BTL Premiado",
-        category: "PREMIOS ÉLITE 2024 (KTRONIX) & 2025 (ALKOSTO · KTRONIX) // VIBRA CREATIVA",
+        name: "Campañas 360°, Estrategia de Medios & BTL / OOH Premiado",
+        category: "PREMIOS ÉLITE 2024 (KTRONIX) & 2025 (ALKOSTO · KTRONIX)",
         percent: 100,
         accent: "#facc15",
         bgBadge: "#2b2108",
-        desc: "Con la agencia Vibra Creativa (UDES): ganador del Gran Prix Plata en Premios Élite 2024 (campaña para Ktronix) y Mención Especial Mundial BTL en Premios Élite 2025 (para Alkosto y Ktronix).",
-        tags: ["Ktronix · Gran Prix Plata 2024", "Alkosto & Ktronix · BTL 2025", "Agencia Vibra Creativa"],
+        desc: "Redacción publicitaria, semiótica, Account Planning, planeación estratégica de medios y estrategias BTL / OOH / Guerrilla premiadas con Gran Prix Plata 2024 (Ktronix) y Mención Mundial BTL 2025 (Alkosto y Ktronix).",
+        tags: ["BTL / OOH / Guerrilla", "Planeación de Medios", "Account Planning"],
       },
       {
-        id: "social-content-ai",
-        code: "SM",
-        name: "Social Media, Content Marketing & Reels con IA",
-        category: "TENDENCIA LABORAL // RETENCIÓN & COMUNIDAD",
+        id: "ecommerce-digital-growth",
+        code: "EC",
+        name: "Comercio Electrónico, Marketing Digital & Growth",
+        category: "UDES // ESTRATEGIAS DIGITALES, FUNNELS & CONTENIDOS",
         percent: 100,
         accent: "#38bdf8",
         bgBadge: "#092234",
-        desc: "Dirección de contenido vertical de alta retención (Reels, TikTok, Shorts), storytelling persuasivo, copywriting estratégico con IA, parrillas de contenido y pauta digital.",
-        tags: ["Reels & TikTok Virales", "Copywriting IA", "Social Ads"],
+        desc: "Estrategias y contenidos digitales de alta retención, comercio electrónico, embudos de conversión (CRO), pauta social media, analítica (CAC/LTV/ROAS) y producción de Reels comerciales acelerados con IA.",
+        tags: ["Comercio Electrónico", "Growth & Funnels", "Contenidos Digitales"],
       },
       {
-        id: "market-research-consumer",
-        code: "IM",
-        name: "Investigación de Mercados & Consumidor (Pensum UDES)",
-        category: "FUNDAMENTO ESTRATÉGICO // PSICOLOGÍA & INSIGHTS",
-        percent: 100,
-        accent: "#c084fc",
-        bgBadge: "#1e1035",
-        desc: "Investigación cualitativa y cuantitativa, análisis del comportamiento del consumidor, arquetipos Buyer Persona, mapas de empatía, benchmarking y hallazgo de insights.",
-        tags: ["Investigación Mercados", "Buyer Persona", "Comportamiento"],
-      },
-      {
-        id: "media-planning-trade",
-        code: "PM",
-        name: "Planeación de Medios, Presupuestos & Trade Marketing",
-        category: "PENSUM MERCADEO Y PUBLICIDAD // GESTIÓN COMERCIAL",
+        id: "commercial-trade-intl",
+        code: "GC",
+        name: "Gerencia Comercial, Negociación, Trade & Mercadeo Internacional",
+        category: "UDES // MERCADEO OPERATIVO, LOGÍSTICA & MERCHANDISING",
         percent: 100,
         accent: "#fb7185",
         bgBadge: "#2c0b16",
-        desc: "Planificación estratégica de medios ON/OFF, optimización de presupuesto publicitario, estrategias en punto de venta (Trade/Shopper Marketing), pricing y lanzamiento de productos.",
-        tags: ["Plan de Medios", "Trade Marketing", "Presupuestos & KPIs"],
+        desc: "Gerencia comercial y publicitaria, estrategias de negociación, mercadeo promocional y operativo, exhibición y merchandising en punto de venta, logística y distribución, y expansión en mercadeo internacional.",
+        tags: ["Exhibición & Merchandising", "Negociación & Logística", "Mercadeo Internacional"],
       },
       {
-        id: "branding-packaging-martech",
+        id: "branding-entrepreneurship",
         code: "BR",
-        name: "Branding, Identidad Visual, Packaging & MarTech",
-        category: "DIRECCIÓN DE ARTE COMERCIAL // MARCA & PRODUCTO",
+        name: "Identidad de Marca, Packaging & Creación de Empresa",
+        category: "UDES // BRANDING, INNOVACIÓN & EMPRENDIMIENTO",
         percent: 100,
         accent: "#fb923c",
         bgBadge: "#2e1508",
-        desc: "Construcción de marca desde cero, brandboards (ej. Lechonas Chevo), diseño estructural de empaques interactivos (Cereal Toon Galaxy) e integración de tecnología en mercadeo.",
-        tags: ["Branding & Manuales", "Packaging Estratégico", "MarTech"],
+        desc: "Construcción de identidad de marca, diseño estructural de empaques 3D, innovación y creatividad aplicada, modelos de negocio, creación de empresa y proyectos de financiación empresarial.",
+        tags: ["Identidad de Marca", "Packaging 3D", "Innovación & Emprendimiento"],
       },
     ],
   },
   order: {
     id: "order",
     buttonLabel: "PROCESO",
-    jpLabel: "DIRECCIÓN & FLUJO DE TRABAJO",
+    jpLabel: "METODOLOGÍA INTEGRAL UDES + AGENCIA",
     badge: "L2",
     accent: "#a855f7",
-    title: "FLUJO TÁCTICO DE TRABAJO // DE LA IDEA AL LANZAMIENTO",
+    title: "FLUJO TÁCTICO DE TRABAJO // DE LA INVESTIGACIÓN AL LANZAMIENTO",
     subtitle:
-      "Cómo conecto investigación de mercados, diseño en la Suite Adobe, modelado 3D y desarrollo web con IA en un solo flujo.",
+      "Cómo integro las 4 áreas de Mercadeo y Publicidad UDES con producción audiovisual, 3D e Ingeniería IA en un solo flujo sin fricción.",
     items: [
       {
         id: "step-01",
         code: "01",
-        name: "Brief, Investigación & Estrategia Comercial",
-        category: "FASE TÁCTICA 01 // MERCADEO, INSIGHTS & IA",
+        name: "Investigación, Consumidor, Finanzas & Estrategia",
+        category: "FASE 01 // INVESTIGACIÓN DE MERCADOS, PRECIOS & PRESUPUESTOS",
         percent: 100,
         accent: "#facc15",
         bgBadge: "#292007",
-        desc: "Análisis del negocio, público objetivo, competencia y propuesta de valor apoyado en metodologías de mercadeo e inteligencia artificial.",
-        tags: ["Investigación", "Estrategia", "ChatGPT & Hermes"],
+        desc: "Diagnóstico comercial con investigación de mercados, neuromarketing, insights del consumidor, estructura de precios, costos/presupuestos y evaluación de rentabilidad apoyado con IA.",
+        tags: ["Investigación & Insights", "Pricing & Finanzas", "Account Planning"],
       },
       {
         id: "step-02",
         code: "02",
-        name: "Identidad Visual, Branding & Diseño Gráfico",
-        category: "FASE TÁCTICA 02 // PHOTOSHOP, ILLUSTRATOR & LIGHTROOM",
+        name: "Semiótica, Redacción, Identidad & Diseño Digital",
+        category: "FASE 02 // BRANDING, ADOBE CC & PLAN DE MEDIOS",
         percent: 100,
         accent: "#38bdf8",
         bgBadge: "#072033",
-        desc: "Construcción del sistema visual de la marca, logotipos, piezas clave, planos de troqueles y retoque fotográfico profesional.",
-        tags: ["Photoshop 100%", "Illustrator 100%", "Lightroom 100%"],
+        desc: "Concepto creativo, redacción publicitaria, semiología de marca, identidad visual, planos estructurales de empaques, exhibición/merchandising y diseño de piezas digitales I–V.",
+        tags: ["Identidad & Semiótica", "Troqueles & Branding", "Redacción Creativa"],
       },
       {
         id: "step-03",
         code: "03",
-        name: "Modelado 3D, Render & Postproducción Audiovisual",
-        category: "FASE TÁCTICA 03 // BLENDER, D5, PREMIERE, AE & DAVINCI",
+        name: "Fotografía, Realización Audiovisual, 3D & VFX",
+        category: "FASE 03 // BLENDER 95%, D5 100%, PREMIERE, AE & DAVINCI",
         percent: 95,
         accent: "#c084fc",
         bgBadge: "#1f0d36",
-        desc: "Modelado 3D y render en Blender (95%) y D5 Render (100%), junto con montaje, motion graphics y color en Premiere, After Effects y DaVinci (85%).",
-        tags: ["Blender 95% & D5 100%", "Premiere & AE 100%", "DaVinci 85%"],
+        desc: "Fotografía digital, narrativa y realización audiovisual, montaje comercial, efectos especiales VFX, diseño de audio/podcast, modelado 3D en Blender y raytracing en D5 Render.",
+        tags: ["Realización & VFX", "Blender 95% & D5 100%", "Color & Audio"],
       },
       {
         id: "step-04",
         code: "04",
-        name: "Vibe Coding, Web Interactiva & Despliegue Seguro",
-        category: "FASE TÁCTICA 04 // ANTIGRAVITY, HERMES, MOON & OWASP",
+        name: "Transmedia, E-Commerce, Vibe Coding & Ciberseguridad",
+        category: "FASE 04 // PROYECTOS TRANSMEDIA, WEBAR, IA & OWASP",
         percent: 100,
         accent: "#4ade80",
         bgBadge: "#092617",
-        desc: "Desarrollo de la web, catálogo digital, menú QR o experiencia WebAR con buenas prácticas de seguridad y medición de resultados.",
-        tags: ["Web & Catálogos", "Asistente MOON", "Seguridad OWASP"],
+        desc: "Despliegue multicanal de sitios web interactivos, comercio electrónico, catálogos/menús QR, WebAR, automatizaciones IA y activaciones BTL con seguridad OWASP y medición de KPIs.",
+        tags: ["Transmedia & E-Commerce", "Vibe Coding & WebAR", "Seguridad OWASP"],
       },
     ],
   },
@@ -532,19 +556,62 @@ export class PersonaHubController {
       }
     });
 
-    // 4. Subtle 3D parallax on the Persona 5 scene when moving mouse
+    // 4. True 3-Layer 2.5D/3D Parallax Depth (Backdrop -> Subject Cutout -> Foreground Blades)
+    this.layerBgEl = document.getElementById("p5-layer-bg");
+    this.layerSubjectEl = document.getElementById("p5-layer-subject");
+    this.layerBladesEl = document.getElementById("p5-layer-blades");
+
     this.stageEl.addEventListener("pointermove", (e) => {
       if (this.isModalOpen || !this.sceneWrapEl) return;
       const rect = this.stageEl.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+
       gsap.to(this.sceneWrapEl, {
-        rotateY: nx * 3.8,
-        rotateX: -ny * 3.2,
-        x: nx * 8,
-        y: ny * 6,
-        duration: 0.35,
+        rotateY: nx * 4.2,
+        rotateX: -ny * 3.4,
+        duration: 0.4,
         ease: "power2.out",
+        overwrite: "auto",
+      });
+      if (this.layerBgEl) {
+        gsap.to(this.layerBgEl, {
+          x: -nx * 18,
+          y: -ny * 12,
+          duration: 0.45,
+          ease: "power2.out",
+          overwrite: "auto",
+        });
+      }
+      if (this.layerSubjectEl) {
+        gsap.to(this.layerSubjectEl, {
+          x: nx * 10,
+          y: ny * 7,
+          duration: 0.36,
+          ease: "power2.out",
+          overwrite: "auto",
+        });
+      }
+      if (this.layerBladesEl) {
+        gsap.to(this.layerBladesEl, {
+          x: nx * 18,
+          y: ny * 11,
+          duration: 0.3,
+          ease: "power2.out",
+          overwrite: "auto",
+        });
+      }
+    });
+
+    this.stageEl.addEventListener("pointerleave", () => {
+      if (!this.sceneWrapEl) return;
+      gsap.to([this.sceneWrapEl, this.layerBgEl, this.layerSubjectEl, this.layerBladesEl].filter(Boolean), {
+        x: 0,
+        y: 0,
+        rotateX: 0,
+        rotateY: 0,
+        duration: 0.6,
+        ease: "power3.out",
         overwrite: "auto",
       });
     });

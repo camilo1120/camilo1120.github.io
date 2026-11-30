@@ -248,28 +248,56 @@ export class PortfolioI18nController {
         num: "01 / STRATEGY",
         tag: "MARKETING UDES · ROI · FUNNELS",
         title: "MARKETING STRATEGY",
-        desc: "Connecting commercial business goals with a clear, measurable, human-centered creative strategy.",
+        desc: "Turning market research, consumer psychology, and financial structure into measurable commercial growth plans.",
+        chips: [
+          "Market Research",
+          "Neuromarketing & Consumer",
+          "Pricing & Budgets",
+          "Negotiation & Geomarketing",
+          "International Marketing",
+        ],
       },
       {
         sel: '[data-service-card="02"]',
         num: "02 / ADVERTISING",
         tag: "GRAN PRIX SILVER (KTRONIX) · BTL (ALKOSTO)",
         title: "360° & BTL CAMPAIGNS",
-        desc: "Turning brand briefs into award-winning concepts, physical activations, and integrated campaigns built with Vibra Creativa.",
+        desc: "From semiotics and persuasive copywriting to integrated campaigns, media planning, and award-winning BTL activations.",
+        chips: [
+          "Brand Identity",
+          "Semiotics & Copywriting",
+          "BTL / OOH / Guerrilla",
+          "Media Planning",
+          "Merchandising & Account Planning",
+        ],
       },
       {
         sel: '[data-service-card="03"]',
         num: "03 / AUDIOVISUAL",
         tag: "PREMIERE · AFTER EFFECTS · DAVINCI",
         title: "MOTION GRAPHICS & VFX",
-        desc: "Commercial reels, VFX timelapses, color grading, and dynamic storytelling designed to maximize audience retention.",
+        desc: "Direction of photography, audiovisual storytelling, commercial editing, VFX effects, sound design, and high-impact color grading.",
+        chips: [
+          "Digital Photography",
+          "Directing & Storytelling",
+          "Editing & Montage",
+          "VFX Special Effects",
+          "Audio, Radio & Podcast",
+        ],
       },
       {
         sel: '[data-service-card="04"]',
         num: "04 / 3D & PACKAGING",
         tag: "BLENDER 95% · D5 RENDER 100%",
         title: "3D PACKAGING & RENDERS",
-        desc: "Real structural dielines folded in interactive WebGL, product visualization, and photorealistic architectural rendering.",
+        desc: "End-to-end digital design, product theory, folding 3D structural dielines, photorealistic architecture, e-commerce, and WebAR.",
+        chips: [
+          "Digital Design I–V",
+          "3D Packaging & Product",
+          "Transmedia Projects",
+          "Web & App Design",
+          "E-Commerce & WebAR",
+        ],
       },
       {
         sel: '[data-service-card="05"]',
@@ -293,6 +321,12 @@ export class PortfolioI18nController {
       setText(card.querySelector(".service-tag"), svc.tag, target);
       setText(card.querySelector(".service-title"), svc.title, target);
       setText(card.querySelector(".service-desc"), svc.desc, target);
+      if (svc.chips) {
+        const chipEls = card.querySelectorAll(".service-udes-chip");
+        svc.chips.forEach((txt, idx) => {
+          if (chipEls[idx]) setText(chipEls[idx], txt, target);
+        });
+      }
     });
 
     setText("#btn-ai-advisory-whatsapp span", "💬 BOOK 1:1 AI SESSION ↗", target);
@@ -558,19 +592,19 @@ export class PortfolioI18nController {
     setText("#btn-knight-mirror-snap", "📸 SAVE PNG POSTCARD", target);
     setText("#btn-knight-mirror-stop", "✕ TURN CAMERA OFF", target);
 
-    // El Arsenal de Camilo (Skills & Subagentes — sin exponer archivos)
+    // El Arsenal de Camilo (Skills & Subagentes Activos + Bóveda Local — sin exponer archivos)
     setText("#arsenal-badge-num", "⚡ PROPRIETARY MULTI-AGENT SYSTEM", target);
     setText("#arsenal-vault-tag", "🔒 PRIVATE INDEX · CONFIDENTIAL FILES", target);
     setText("#arsenal-main-title", "CAMILO'S AI ARSENAL", target);
-    setText("#arsenal-live-pill", "● LIVE IN PRODUCTION 2026", target);
+    setText("#arsenal-live-pill", "● 261 ACTIVE + LOCAL VAULT INDEXED", target);
     setHtml(
       "#arsenal-main-desc",
-      `I operate my own private AI engineering infrastructure with <strong>custom-built Skills and specialized autonomous Subagents</strong> to accelerate commercial strategy, 3D art direction, motion VFX, Vibe Coding, and technical QA — while keeping internal prompts and source files strictly proprietary.`,
+      `I operate my own private AI engineering infrastructure combining <strong>261 active Skills, 39 custom Subagents, and my indexed Local Vault</strong> (+151 workflows & technical guides) to accelerate commercial strategy, 3D art direction, motion VFX, Vibe Coding, and QA — keeping all internal source files strictly private.`,
       target
     );
-    setText("#arsenal-kpi-skills", "CUSTOM SKILLS", target);
+    setText("#arsenal-kpi-skills", "SKILLS + VAULT", target);
     setText("#arsenal-kpi-agents", "AI SUBAGENTS", target);
-    setText("#arsenal-kpi-total", "CUSTOM MODULES", target);
+    setText("#arsenal-kpi-total", "TOTAL MODULES", target);
 
     // =========================================================================
     // MOBILE GREETER & LANDSCAPE BAR

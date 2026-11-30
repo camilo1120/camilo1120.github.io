@@ -1132,10 +1132,75 @@ button.game-prompt-pill:active,
 }
 
 .p5-interactive-svg {
+  position: relative;
+  z-index: 4;
   width: 100%;
   height: 100%;
   display: block;
   user-select: none;
+}
+
+/* TRUE 3-LAYER 2.5D PARALLAX DEPTH SEPARATION (Backdrop -> Cutout Subject -> SVG Blades) */
+.p5-parallax-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.p5-parallax-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+
+.p5-layer-bg {
+  z-index: 1;
+  transform: scale(1.09);
+}
+
+.p5-layer-subject {
+  z-index: 2;
+  transform: scale(1.025);
+}
+
+.p5-layer-subject img {
+  /* Crisp Persona 5 / Spider-Verse 2.5D rim-light & dark comic contour separating subject from backdrop */
+  filter:
+    drop-shadow(-5px -2px 0 rgba(168, 85, 247, 0.78))
+    drop-shadow(5px 3px 0 rgba(56, 189, 248, 0.55))
+    drop-shadow(0 18px 28px rgba(5, 3, 14, 0.88));
+}
+
+.p5-layer-blades {
+  will-change: transform;
+}
+
+/* Stage 03 UDES 144-Credit Curriculum Skill Chips (Clean, compact, zero overflow) */
+.service-udes-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.service-udes-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2.5px 7px;
+  border-radius: 3px;
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(192, 132, 252, 0.36);
+  color: #ede9fe;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
 }
 
 .p5-shard-group {
@@ -10352,11 +10417,11 @@ html.is-mobile-device .mobile-landscape-btn .mlb-label {
 }
 
 .audio-unlock-pill {
-  position: fixed;
+  position: absolute;
   left: 50%;
   bottom: 98px;
   transform: translateX(-50%);
-  z-index: 9992;
+  z-index: 55;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -10431,10 +10496,6 @@ html.is-mobile-device .mobile-landscape-btn .mlb-label {
 /* 3. DEDICATED RIGHT RAIL GUTTER FOR ALL DESKTOP & TABLET VIEWPORTS (>= 901px, incl. 1024x768 & 1440x900)
       Guarantees mathematically 0px collision between #recruiter-quick-nav and ALL 14 stages! */
 @media (min-width: 901px) {
-  .audio-unlock-pill {
-    left: calc(50% - 36px);
-  }
-
   .portfolio-scroll-container {
     padding-right: 72px !important;
     background: var(--bg-void);
