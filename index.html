@@ -89,9 +89,9 @@
         rel="stylesheet"
       />
     </noscript>
-    <script type="module" crossorigin src="/assets/index-DZ7bhA0B.js"></script>
+    <script type="module" crossorigin src="/assets/index-z__KRF0N.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/gsap-DdEiTQuA.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-CPOWZ7FN.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-DzpDMljd.css">
   </head>
   <body>
     <!-- SCROLLABLE MULTI-STAGE PORTFOLIO CONTAINER -->
@@ -321,6 +321,19 @@
             </div>
           </div>
         </div>
+
+        <!-- INDICADOR TÁCTIL AWWWARDS DE AUDIO (ANCLADO EN STAGE 01; DESAPARECE AL SONAR Y NO TAPA STAGES 02-14) -->
+        <button
+          type="button"
+          id="audio-unlock-pill"
+          class="audio-unlock-pill"
+          hidden
+          aria-label="Activar sonido y música de fondo del portafolio"
+        >
+          <span class="aup-pulse-dot" aria-hidden="true"></span>
+          <span class="aup-icon" aria-hidden="true">🔊</span>
+          <span id="audio-unlock-label" class="aup-label">ACTIVAR SONIDO</span>
+        </button>
 
         <!-- BOTTOM CARTOON GAME UI BAR -->
         <footer class="game-bottombar">
@@ -644,26 +657,40 @@
           </div>
         </header>
 
-        <!-- CENTER INTERACTIVE PERSONA 5 SCENE (Clean Photo + 6 Animated Spanish Battle Shards) -->
+        <!-- CENTER INTERACTIVE PERSONA 5 SCENE (True 3-Layer 2.5D Depth: Stylized Backdrop + Cutout Subject + 6 SVG Battle Shards) -->
         <div class="p5-stage-center">
           <div id="p5-scene-wrap" class="p5-scene-wrap">
+            <!-- LAYER 1 (DEEP BACK): Persona 5 / Spider-Verse Stylized Depth Backdrop -->
+            <div id="p5-layer-bg" class="p5-parallax-layer p5-layer-bg" aria-hidden="true">
+              <img
+                src="/assets/persona-hub/camilo-persona-bg-25d.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+              />
+            </div>
+
+            <!-- LAYER 2 (MIDGROUND HERO): Separated Real Subject Cutout with 2.5D Rim Depth -->
+            <div id="p5-layer-subject" class="p5-parallax-layer p5-layer-subject" aria-hidden="true">
+              <img
+                src="/assets/persona-hub/camilo-persona-subject.webp"
+                alt="Retrato de Camilo Álvarez separado en capa 2.5D"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+              />
+            </div>
+
+            <!-- LAYER 3 (FOREGROUND UI): 6 Interactive Persona 5 Battle Command Shards -->
             <svg
-              class="p5-interactive-svg"
+              id="p5-layer-blades"
+              class="p5-interactive-svg p5-layer-blades"
               viewBox="0 0 1376 768"
               preserveAspectRatio="xMidYMid slice"
               role="img"
-              aria-label="Escena interactiva estilo Persona 5 en español con 6 comandos clicables: PROCESO, MERCADEO, PROGRAMAS, DISEÑO 3D, IA & CÓDIGO y SEGURIDAD"
+              aria-label="Escena interactiva estilo Persona 5 en 3 capas 2.5D con 6 comandos clicables: PROCESO, MERCADEO, PROGRAMAS, DISEÑO 3D, IA & CÓDIGO y SEGURIDAD"
             >
-              <!-- Clean Camilo Photo with Purple Comic Silhouette Aura (Zero Baked Text) -->
-              <image
-                href="/assets/persona-hub/camilo-persona-clean.png"
-                x="0"
-                y="0"
-                width="1376"
-                height="768"
-                preserveAspectRatio="none"
-              />
-
               <!-- Decorative Persona 5 Comic Ink Splatters & Speed Slashes on Edges -->
               <g pointer-events="none" opacity="0.92">
                 <polygon points="0,125 98,178 0,192" fill="#06040b" />
@@ -1816,61 +1843,89 @@
             </div>
           </header>
 
-          <!-- CLEAN 2x2 ARCHITECTURAL BENTO GRID (ZERO VERTICAL OVERFLOW) -->
+          <!-- CLEAN 2x2 ARCHITECTURAL BENTO GRID (MAPEO COMPLETO PENSUM UDES 144 CRÉDITOS) -->
           <div class="stage07-bento-grid">
             <article class="petdex-service-card bento-span-6 is-active" data-service-card="01" tabindex="0">
               <span class="service-ghost-num" aria-hidden="true">01</span>
               <div class="service-card-top">
-                <span class="service-num">01 / ESTRATEGIA</span>
-                <span class="service-tag">MERCADEO UDES · ROI · FUNNELS</span>
+                <span class="service-num">01 / ESTRATEGIA &amp; NEGOCIO</span>
+                <span class="service-tag">PENSUM UDES · INVESTIGACIÓN · ROI</span>
               </div>
               <div class="service-card-body">
                 <h3 class="service-title">ESTRATEGIA DE MERCADEO</h3>
                 <p class="service-desc">
-                  Encuentro el hilo que conecta el objetivo comercial del negocio con una idea clara, medible y relevante para las personas.
+                  Convierto datos de mercado, psicología del consumidor y estructura financiera en planes comerciales medibles que impulsan ventas reales.
                 </p>
+                <div class="service-udes-chips">
+                  <span class="service-udes-chip">Investigación de Mercados</span>
+                  <span class="service-udes-chip">Neuromarketing &amp; Consumidor</span>
+                  <span class="service-udes-chip">Pricing &amp; Presupuestos</span>
+                  <span class="service-udes-chip">Negociación &amp; Geomarketing</span>
+                  <span class="service-udes-chip">Mercadeo Internacional</span>
+                </div>
               </div>
             </article>
 
             <article class="petdex-service-card bento-span-6 is-featured" data-service-card="02" tabindex="0">
               <span class="service-ghost-num" aria-hidden="true">02</span>
               <div class="service-card-top">
-                <span class="service-num">02 / CAMPAÑAS</span>
+                <span class="service-num">02 / MARCA &amp; CAMPAÑAS</span>
                 <span class="service-tag">GRAN PRIX PLATA · BTL MUNDIAL</span>
               </div>
               <div class="service-card-body">
-                <h3 class="service-title">PUBLICIDAD 360°</h3>
+                <h3 class="service-title">PUBLICIDAD 360° &amp; BRANDING</h3>
                 <p class="service-desc">
-                  Transformo mensajes en conceptos visuales, campañas integrales y activaciones BTL premiadas que viven en todo medio.
+                  De la semiótica y redacción persuasiva hasta campañas integrales, planeación de medios y activaciones BTL premiadas en todo canal.
                 </p>
+                <div class="service-udes-chips">
+                  <span class="service-udes-chip">Identidad de Marca</span>
+                  <span class="service-udes-chip">Semiótica &amp; Redacción</span>
+                  <span class="service-udes-chip">BTL / OOH / Guerrilla</span>
+                  <span class="service-udes-chip">Planeación de Medios</span>
+                  <span class="service-udes-chip">Merchandising &amp; Account Planning</span>
+                </div>
               </div>
             </article>
 
             <article class="petdex-service-card bento-span-6" data-service-card="03" tabindex="0">
               <span class="service-ghost-num" aria-hidden="true">03</span>
               <div class="service-card-top">
-                <span class="service-num">03 / CINE &amp; MOTION</span>
-                <span class="service-tag">AE 100% · DAVINCI 85%</span>
+                <span class="service-num">03 / CINE, FOTO &amp; MOTION</span>
+                <span class="service-tag">AE 100% · PREMIERE · DAVINCI 85%</span>
               </div>
               <div class="service-card-body">
-                <h3 class="service-title">MOTION DESIGN</h3>
+                <h3 class="service-title">PRODUCCIÓN AUDIOVISUAL &amp; VFX</h3>
                 <p class="service-desc">
-                  Ritmo, tipografía cinética, sonido y colorimetría en After Effects, Premiere Pro y DaVinci Resolve.
+                  Dirección de fotografía, narrativa audiovisual, montaje comercial, efectos especiales VFX, diseño sonoro y colorimetría de alto impacto.
                 </p>
+                <div class="service-udes-chips">
+                  <span class="service-udes-chip">Fotografía Digital</span>
+                  <span class="service-udes-chip">Narrativa &amp; Realización</span>
+                  <span class="service-udes-chip">Edición &amp; Montaje</span>
+                  <span class="service-udes-chip">Efectos Especiales VFX</span>
+                  <span class="service-udes-chip">Audio, Radio &amp; Podcast</span>
+                </div>
               </div>
             </article>
 
             <article class="petdex-service-card bento-span-6" data-service-card="04" tabindex="0">
               <span class="service-ghost-num" aria-hidden="true">04</span>
               <div class="service-card-top">
-                <span class="service-num">04 / VOLUMEN</span>
-                <span class="service-tag">BLENDER 95% · D5 100%</span>
+                <span class="service-num">04 / 3D, EMPAQUES &amp; DIGITAL</span>
+                <span class="service-tag">BLENDER 95% · D5 100% · TRANSMEDIA</span>
               </div>
               <div class="service-card-body">
-                <h3 class="service-title">CREACIÓN 3D</h3>
+                <h3 class="service-title">CREACIÓN 3D &amp; TRANSMEDIA</h3>
                 <p class="service-desc">
-                  Escenas, troqueles estructurales, textiles, arquitectura y producto 3D para que cada idea se gire y se sienta real.
+                  Diseño digital integral, teoría de producto, troqueles 3D plegables, arquitectura fotorrealista, comercio electrónico y experiencias WebAR.
                 </p>
+                <div class="service-udes-chips">
+                  <span class="service-udes-chip">Diseño Digital I–V</span>
+                  <span class="service-udes-chip">Empaques &amp; Producto 3D</span>
+                  <span class="service-udes-chip">Proyectos Transmedia</span>
+                  <span class="service-udes-chip">Diseño Web &amp; Apps</span>
+                  <span class="service-udes-chip">E-Commerce &amp; WebAR</span>
+                </div>
               </div>
             </article>
           </div>
@@ -2028,10 +2083,10 @@
                 <div class="camilo-arsenal-copy">
                   <div class="camilo-arsenal-headline-row">
                     <h3 class="service-title camilo-arsenal-title" id="arsenal-main-title">EL ARSENAL DE CAMILO</h3>
-                    <span class="arsenal-live-pill" id="arsenal-live-pill">● ACTIVO EN PRODUCCIÓN 2026</span>
+                    <span class="arsenal-live-pill" id="arsenal-live-pill">● 261 ACTIVAS + BÓVEDA LOCAL INDEXADA</span>
                   </div>
                   <p class="service-desc" id="arsenal-main-desc">
-                    Opero mi propia infraestructura privada de inteligencia artificial con <strong>Skills especializadas y Subagentes autónomos diseñados a medida</strong> para multiplicar velocidad y precisión en estrategia comercial, dirección de arte 3D, motion VFX, Vibe Coding y auditoría técnica — manteniendo mis flujos e instrucciones internas bajo reserva.
+                    Opero mi propia infraestructura privada de IA combinando <strong>261 Skills activas, 39 Subagentes propios y mi Bóveda Local indexada</strong> (+151 workflows y guías técnicas) para acelerar estrategia comercial, dirección de arte 3D, motion VFX, Vibe Coding y auditoría — manteniendo todos mis archivos internos bajo reserva.
                   </p>
                   <div class="ai-advisory-pills camilo-arsenal-domains" aria-label="Áreas cubiertas por El Arsenal de Camilo">
                     <span class="ai-adv-chip arsenal-domain-chip">✦ Dirección de Arte &amp; 3D</span>
@@ -2042,18 +2097,18 @@
                   </div>
                 </div>
 
-                <div class="camilo-arsenal-counters" aria-label="Métricas verificadas de El Arsenal de Camilo">
+                <div class="camilo-arsenal-counters" aria-label="Métricas verificadas de El Arsenal de Camilo (Activas + Bóveda Local)">
                   <div class="arsenal-kpi-box" style="--kpi-color: #d9ff3f">
-                    <strong class="arsenal-kpi-num">96</strong>
-                    <span class="arsenal-kpi-label" id="arsenal-kpi-skills">SKILLS PROPIAS</span>
+                    <strong class="arsenal-kpi-num">1,765</strong>
+                    <span class="arsenal-kpi-label" id="arsenal-kpi-skills">SKILLS + BÓVEDA</span>
                   </div>
                   <div class="arsenal-kpi-box" style="--kpi-color: #38bdf8">
-                    <strong class="arsenal-kpi-num">22</strong>
+                    <strong class="arsenal-kpi-num">477</strong>
                     <span class="arsenal-kpi-label" id="arsenal-kpi-agents">SUBAGENTES IA</span>
                   </div>
                   <div class="arsenal-kpi-box" style="--kpi-color: #f43f5e">
-                    <strong class="arsenal-kpi-num">118</strong>
-                    <span class="arsenal-kpi-label" id="arsenal-kpi-total">MÓDULOS PROPIOS</span>
+                    <strong class="arsenal-kpi-num">2,393</strong>
+                    <span class="arsenal-kpi-label" id="arsenal-kpi-total">MÓDULOS TOTALES</span>
                   </div>
                 </div>
               </div>
@@ -3275,19 +3330,6 @@
         </div>
       </div>
     </aside>
-
-    <!-- INDICADOR TÁCTIL AWWWARDS DE AUDIO (SOLO APARECE SI EL NAVEGADOR BLOQUEA AUTOPLAY; DESAPARECE AL SONAR) -->
-    <button
-      type="button"
-      id="audio-unlock-pill"
-      class="audio-unlock-pill"
-      hidden
-      aria-label="Activar sonido y música de fondo del portafolio"
-    >
-      <span class="aup-pulse-dot" aria-hidden="true"></span>
-      <span class="aup-icon" aria-hidden="true">🔊</span>
-      <span id="audio-unlock-label" class="aup-label">ACTIVAR SONIDO</span>
-    </button>
 
     <!-- CONTROL INTELIGENTE MÓVIL: DETECCIÓN AUTOMÁTICA + BOTÓN OPCIONAL MODO HORIZONTAL / CINE -->
     <div id="mobile-experience-bar" class="mobile-experience-bar" aria-label="Opciones de vista móvil">
