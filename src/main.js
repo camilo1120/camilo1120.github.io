@@ -335,6 +335,12 @@ function syncAudioHud(state) {
       audioLabelEl.textContent = isEn ? "SOUND: ON" : "SONIDO: ON";
     }
   }
+  const mghAudioBtn = document.getElementById("mgh-audio");
+  if (mghAudioBtn) {
+    mghAudioBtn.textContent = isMuted ? "🔇" : "🔊";
+    mghAudioBtn.classList.toggle("is-audio-waiting", needsUnlock);
+    mghAudioBtn.setAttribute("aria-pressed", String(!isMuted && isPlaying));
+  }
 }
 
 // Boot lightweight soundtrack controller on Frame 0 (4.6 kB gzip, artwork lazy-loaded at Stage 10)
@@ -808,7 +814,123 @@ copyEmailBtn?.addEventListener("click", () => {
   }
 });
 
-// Right-hand Quick Navigation Rail (Stages 01 -> 14)
+// ============================================================================
+// MOBILE HANDHELD GAME CONSOLE HUD & LEVEL SELECT (STAGES 01 -> 14)
+// ============================================================================
+const STAGE_META = [
+  { id: "stage-01-portada", es: "PORTADA", en: "COVER" },
+  { id: "stage-03-persona-hub", es: "COMMAND HUB", en: "COMMAND HUB" },
+  { id: "stage-07-petdex", es: "SERVICIOS", en: "SERVICES" },
+  { id: "stage-ai-arsenal", es: "IA & ARSENAL", en: "AI & ARSENAL" },
+  { id: "stage-09-crt-tv", es: "TV REELS", en: "CRT REELS" },
+  { id: "stage-08-packaging-lab", es: "PACKAGING 3D", en: "3D PACKAGING" },
+  { id: "stage-09-gallery", es: "PREMIOS 3D", en: "3D AWARDS" },
+  { id: "stage-02-lofi-room", es: "LO-FI ROOM", en: "LO-FI ROOM" },
+  { id: "stage-06-moon-assistant", es: "MOON IA", en: "MOON AI" },
+  { id: "stage-boombox-deck", es: "GRABADORA", en: "BOOMBOX" },
+  { id: "stage-pokemon-petdex", es: "CUARTO PIXEL", en: "PIXEL ROOM" },
+  { id: "stage-04-exodo-hermes", es: "ÉXODO 31", en: "EXODUS 31" },
+  { id: "stage-05-knight-ascii", es: "FLOR ASCII", en: "ASCII FLOWER" },
+  { id: "stage-11-contact", es: "CONTACTO", en: "CONTACT" },
+];
+
+const mghStageNumEl = document.getElementById("mgh-stage-num");
+const mghStageNameEl = document.getElementById("mgh-stage-name");
+const mghXpFillEl = document.getElementById("mgh-xp-fill");
+const mghStagePillBtn = document.getElementById("mgh-stage-pill");
+const mghPrevBtn = document.getElementById("mgh-prev");
+const mghNextBtn = document.getElementById("mgh-next");
+const mghAudioBtn = document.getElementById("mgh-audio");
+const mghLangBtn = document.getElementById("mgh-lang");
+const mghCvLink = document.getElementById("mgh-cv");
+const mghRotateBtn = document.getElementById("mgh-rotate");
+const mghRotateText = document.getElementById("mgh-rotate-text");
+const msdDrawer = document.getElementById("mobile-stage-drawer");
+const msdCloseBtn = document.getElementById("msd-close");
+const msdLandscapeBtn = document.getElementById("msd-landscape-btn");
+const msdHeadingEl = document.getElementById("msd-heading");
+const msdCards = Array.from(document.querySelectorAll("#mobile-stage-drawer [data-mgh-jump]"));
+
+let currentStageIdx = 0;
+
+function syncMobileGameHudStage(idx) {
+  const safeIdx = Math.max(0, Math.min(STAGE_META.length - 1, idx));
+  currentStageIdx = safeIdx;
+  const meta = STAGE_META[safeIdx];
+  const isEn = document.documentElement.lang === "en";
+  const num = String(safeIdx + 1).padStart(2, "0");
+
+  if (mghStageNumEl) mghStageNumEl.textContent = `${num}/14`;
+  if (mghStageNameEl) mghStageNameEl.textContent = isEn ? meta.en : meta.es;
+  if (mghXpFillEl) {
+    mghXpFillEl.style.width = `${(((safeIdx + 1) / STAGE_META.length) * 100).toFixed(2)}%`;
+  }
+  if (mghPrevBtn) mghPrevBtn.disabled = safeIdx === 0;
+  if (mghNextBtn) mghNextBtn.disabled = safeIdx === STAGE_META.length - 1;
+
+  msdCards.forEach((card, cardIdx) => {
+    card.classList.toggle("is-active", cardIdx === safeIdx);
+  });
+}
+
+function setMobileStageDrawerOpen(open) {
+  if (!msdDrawer) return;
+  msdDrawer.hidden = !open;
+  mghStagePillBtn?.setAttribute("aria-expanded", String(open));
+}
+
+mghStagePillBtn?.addEventListener("click", () => {
+  sound.playKeyDown("Enter");
+  setMobileStageDrawerOpen(Boolean(msdDrawer?.hidden));
+});
+
+msdCloseBtn?.addEventListener("click", () => {
+  sound.playKeyDown("Escape");
+  setMobileStageDrawerOpen(false);
+});
+
+msdDrawer?.addEventListener("click", (e) => {
+  if (e.target === msdDrawer) {
+    sound.playKeyDown("Escape");
+    setMobileStageDrawerOpen(false);
+  }
+});
+
+mghPrevBtn?.addEventListener("click", () => {
+  const prevIdx = Math.max(0, currentStageIdx - 1);
+  sound.playKeyDown("ArrowUp");
+  syncMobileGameHudStage(prevIdx);
+  jumpToStage(ORDERED_STAGES[prevIdx]);
+});
+
+mghNextBtn?.addEventListener("click", () => {
+  const nextIdx = Math.min(ORDERED_STAGES.length - 1, currentStageIdx + 1);
+  sound.playKeyDown("ArrowDown");
+  syncMobileGameHudStage(nextIdx);
+  jumpToStage(ORDERED_STAGES[nextIdx]);
+});
+
+msdCards.forEach((card) => {
+  card.addEventListener("click", () => {
+    const targetId = card.getAttribute("data-mgh-jump");
+    const targetIdx = Number(card.getAttribute("data-stg-idx") || "0");
+    sound.playKeyDown("Enter");
+    setMobileStageDrawerOpen(false);
+    syncMobileGameHudStage(targetIdx);
+    const targetEl = targetId ? document.getElementById(targetId) : null;
+    jumpToStage(targetEl);
+  });
+});
+
+mghAudioBtn?.addEventListener("click", () => {
+  toggleAudioMute();
+});
+
+mghLangBtn?.addEventListener("click", () => {
+  document.getElementById("btn-lang-toggle")?.click();
+});
+
+// Right-hand Quick Navigation Rail (Stages 01 -> 14) + Mobile Game HUD Sync
 const quickNavBtns = Array.from(document.querySelectorAll("#recruiter-quick-nav [data-jump-stage]"));
 quickNavBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -818,7 +940,7 @@ quickNavBtns.forEach((btn) => {
   });
 });
 
-  if ("IntersectionObserver" in window && quickNavBtns.length > 0) {
+if ("IntersectionObserver" in window && (quickNavBtns.length > 0 || mghStageNumEl)) {
   const navObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -830,6 +952,8 @@ quickNavBtns.forEach((btn) => {
         quickNavBtns.forEach((btn) => {
           btn.classList.toggle("is-active", btn.getAttribute("data-jump-stage") === id);
         });
+        const foundIdx = STAGE_META.findIndex((m) => m.id === id);
+        if (foundIdx >= 0) syncMobileGameHudStage(foundIdx);
       });
     },
     { root: scrollContainer || null, threshold: 0.25 }
@@ -845,7 +969,7 @@ document.getElementById("btn-open-gran-prix-case")?.addEventListener("click", as
 });
 
 // ============================================================================
-// NATIVE MOBILE-FIRST RESPONSIVE CONTROLLER (NO INTRUSIVE OVERLAYS!)
+// MOBILE HANDHELD GAME MODE CONTROLLER (PORTRAIT + HORIZONTAL CONSOLE MODE)
 // ============================================================================
 const mobileLandscapeBtn = document.getElementById("btn-mobile-landscape");
 const mobileLandscapeLabel = document.getElementById("mobile-landscape-label");
@@ -853,14 +977,17 @@ const mobileRotateToast = document.getElementById("mobile-rotate-toast");
 const closeRotateToastBtn = document.getElementById("btn-close-rotate-toast");
 const mobileGreeterEl = document.getElementById("mobile-camilo-greeter");
 
-// Mantener oculto el popup invasivo en Stage 01 porque ahora la web es 100% nativa en vertical!
 if (mobileGreeterEl) mobileGreeterEl.hidden = true;
 
 function syncDeviceExperienceClasses() {
   const isTouch = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const isMobileViewport = w <= 900 || (isTouch && Math.min(w, h) <= 640);
+  // Detect ALL phones in portrait OR modern wide landscape (e.g. 844x390, 915x412, 932x430)
+  const isMobileViewport =
+    w <= 900 ||
+    (isTouch && Math.min(w, h) <= 600) ||
+    (h <= 540 && w <= 1040);
   const isLandscape = w > h;
 
   document.documentElement.classList.toggle("is-mobile-device", isMobileViewport);
@@ -868,9 +995,22 @@ function syncDeviceExperienceClasses() {
   document.documentElement.classList.toggle("is-mobile-portrait", isMobileViewport && !isLandscape);
   document.documentElement.classList.toggle("is-mobile-landscape", isMobileViewport && isLandscape);
 
+  const inFs = Boolean(document.fullscreenElement);
+  const isEn = document.documentElement.lang === "en";
   if (mobileLandscapeLabel) {
-    const inFs = Boolean(document.fullscreenElement);
     mobileLandscapeLabel.textContent = inFs ? "✕" : "⤢";
+  }
+  if (mghRotateText) {
+    mghRotateText.textContent = inFs
+      ? (isEn ? "EXIT" : "SALIR")
+      : isLandscape
+        ? (isEn ? "FULL" : "FULL")
+        : (isEn ? "GAME" : "HORIZ");
+  }
+  if (msdLandscapeBtn) {
+    msdLandscapeBtn.textContent = inFs
+      ? (isEn ? "✕ EXIT HORIZONTAL MODE" : "✕ SALIR MODO HORIZONTAL")
+      : (isEn ? "⤢ HORIZONTAL GAME MODE" : "⤢ MODO JUEGO HORIZONTAL");
   }
   if (isLandscape && mobileRotateToast) {
     mobileRotateToast.hidden = true;
@@ -882,8 +1022,9 @@ window.addEventListener("resize", syncDeviceExperienceClasses, { passive: true }
 window.addEventListener("orientationchange", syncDeviceExperienceClasses, { passive: true });
 document.addEventListener("fullscreenchange", syncDeviceExperienceClasses);
 
-mobileLandscapeBtn?.addEventListener("click", async () => {
+async function toggleHorizontalGameMode() {
   sound.playKeyDown("Enter");
+  setMobileStageDrawerOpen(false);
   const inFs = Boolean(document.fullscreenElement);
   if (inFs) {
     try {
@@ -903,10 +1044,17 @@ mobileLandscapeBtn?.addEventListener("click", async () => {
       await screen.orientation.lock("landscape");
     }
   } catch (_e) {
-    // Fallback cleanly without blocking screen
+    // Fallback for iOS Safari where orientation.lock is unsupported: show helpful gentle toast
+    if (mobileRotateToast && window.innerHeight > window.innerWidth) {
+      mobileRotateToast.hidden = false;
+    }
   }
   syncDeviceExperienceClasses();
-});
+}
+
+mobileLandscapeBtn?.addEventListener("click", toggleHorizontalGameMode);
+mghRotateBtn?.addEventListener("click", toggleHorizontalGameMode);
+msdLandscapeBtn?.addEventListener("click", toggleHorizontalGameMode);
 
 closeRotateToastBtn?.addEventListener("click", () => {
   if (mobileRotateToast) mobileRotateToast.hidden = true;
@@ -920,6 +1068,24 @@ const i18n = new PortfolioI18nController({
       isPlaying: cassettePlayer.isPlaying,
       needsGestureUnlock: cassettePlayer.needsGestureUnlock,
     });
+    if (mghLangBtn) mghLangBtn.textContent = lang === "en" ? "EN" : "ES";
+    if (mghCvLink) {
+      const cvFile = lang === "en" ? "CV-Camilo-Alvarez-2026-EN.pdf" : "CV-Camilo-Alvarez-2026.pdf";
+      mghCvLink.href = `/assets/${cvFile}`;
+      mghCvLink.setAttribute("download", cvFile);
+    }
+    if (msdHeadingEl) {
+      msdHeadingEl.textContent = lang === "en" ? "SELECT LEVEL (01–14)" : "SELECCIONAR NIVEL (01–14)";
+    }
+    msdCards.forEach((card, idx) => {
+      const lbl = card.querySelector(".msd-lbl");
+      if (lbl && STAGE_META[idx]) {
+        lbl.textContent = lang === "en" ? STAGE_META[idx].en : STAGE_META[idx].es;
+      }
+    });
+    syncMobileGameHudStage(currentStageIdx);
+    syncDeviceExperienceClasses();
+
     const lab = loadedControllers.packagingLab;
     const list = loadedControllers.packagingTroqueles;
     if (stage08FooterCounterEl && lab?.activeMeta && list) {
@@ -934,3 +1100,4 @@ const i18n = new PortfolioI18nController({
   },
 });
 window.__portfolioI18n = i18n;
+syncMobileGameHudStage(0);

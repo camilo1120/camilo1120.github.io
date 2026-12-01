@@ -661,13 +661,19 @@ export class LofiRoom3DController {
     this.baseLookAt = new THREE.Vector3(0, 3.10, -0.35);
     this.zoomCamPos = new THREE.Vector3(1.55, 2.88, 6.15);
     this.zoomLookAt = new THREE.Vector3(3.15, 2.48, -0.25);
+    // Dedicated mobile presets: auto-focus directly on Camilo & his 3D desk setup!
+    this.mobilePortraitCamPos = new THREE.Vector3(2.05, 3.02, 6.85);
+    this.mobilePortraitLookAt = new THREE.Vector3(3.15, 2.55, -0.35);
+    this.mobileLandscapeCamPos = new THREE.Vector3(1.55, 2.95, 6.35);
+    this.mobileLandscapeLookAt = new THREE.Vector3(3.05, 2.48, -0.30);
     this.bioCamPos = new THREE.Vector3(-0.95, 2.95, 7.65);
     this.bioLookAt = new THREE.Vector3(0.45, 2.38, -0.15);
 
     this.gltfLoader = new GLTFLoader();
 
-    this.currentCamPos = this.baseCamPos.clone();
-    this.currentLookAt = this.baseLookAt.clone();
+    const initTarget = this.getActiveCameraTarget();
+    this.currentCamPos = initTarget.pos.clone();
+    this.currentLookAt = initTarget.look.clone();
     this.camera.position.copy(this.currentCamPos);
     this.camera.lookAt(this.currentLookAt);
 
@@ -1891,13 +1897,40 @@ export class LofiRoom3DController {
     window.addEventListener("resize", () => this.handleResize());
   }
 
+  isMobileMode() {
+    return (
+      document.documentElement.classList.contains("is-mobile-device") ||
+      window.innerWidth <= 900 ||
+      window.innerHeight <= 540
+    );
+  }
+
+  getActiveCameraTarget() {
+    if (this.bioOpen) {
+      return { pos: this.bioCamPos, look: this.bioLookAt, tight: true };
+    }
+    if (this.isMobileMode()) {
+      const isPortrait = window.innerHeight > window.innerWidth;
+      return isPortrait
+        ? { pos: this.mobilePortraitCamPos, look: this.mobilePortraitLookAt, tight: true }
+        : { pos: this.mobileLandscapeCamPos, look: this.mobileLandscapeLookAt, tight: true };
+    }
+    if (this.cameraZoomed) {
+      return { pos: this.zoomCamPos, look: this.zoomLookAt, tight: true };
+    }
+    return { pos: this.baseCamPos, look: this.baseLookAt, tight: false };
+  }
+
   handleResize() {
     if (!this.canvas) return;
     const width = this.canvas.clientWidth || window.innerWidth;
     const height = this.canvas.clientHeight || window.innerHeight;
     const aspect = width / height;
     this.camera.aspect = aspect;
-    this.camera.fov = aspect < 0.85 ? 50 : aspect < 1.2 ? 44 : 39;
+    const isMob = this.isMobileMode();
+    this.camera.fov = isMob
+      ? (aspect < 0.85 ? 48 : 42)
+      : (aspect < 0.85 ? 50 : aspect < 1.2 ? 44 : 39);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
   }
@@ -2027,20 +2060,15 @@ export class LofiRoom3DController {
     this.pointerCurrent.lerp(this.pointerTarget, 0.07);
     this.keyEnergy *= 0.93;
 
-    const targetPos = this.bioOpen
-      ? this.bioCamPos
-      : this.cameraZoomed
-        ? this.zoomCamPos
-        : this.baseCamPos;
-    const targetLook = this.bioOpen
-      ? this.bioLookAt
-      : this.cameraZoomed
-        ? this.zoomLookAt
-        : this.baseLookAt;
+    const camTarget = this.getActiveCameraTarget();
+    const targetPos = camTarget.pos;
+    const targetLook = camTarget.look;
 
     this._desiredPos.copy(targetPos);
-    this._desiredPos.x += this.pointerCurrent.x * (this.cameraZoomed ? 0.65 : 1.15);
-    this._desiredPos.y += this.pointerCurrent.y * (this.cameraZoomed ? 0.32 : 0.52);
+    const swayScaleX = camTarget.tight ? 0.55 : 1.15;
+    const swayScaleY = camTarget.tight ? 0.28 : 0.52;
+    this._desiredPos.x += this.pointerCurrent.x * swayScaleX;
+    this._desiredPos.y += this.pointerCurrent.y * swayScaleY;
 
     this.currentCamPos.lerp(this._desiredPos, 0.06);
     this.currentLookAt.lerp(targetLook, 0.06);

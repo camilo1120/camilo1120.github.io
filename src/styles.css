@@ -10493,15 +10493,15 @@ html.is-mobile-device .mobile-landscape-btn .mlb-label {
   }
 }
 
-/* 3. DEDICATED RIGHT RAIL GUTTER FOR ALL DESKTOP & TABLET VIEWPORTS (>= 901px, incl. 1024x768 & 1440x900)
-      Guarantees mathematically 0px collision between #recruiter-quick-nav and ALL 14 stages! */
+/* 3. DEDICATED RIGHT RAIL GUTTER STRICTLY FOR DESKTOP VIEWPORTS (html.is-desktop-device >= 901px)
+      Never triggers on wide phones in landscape (e.g. 915x412, 932x430)! */
 @media (min-width: 901px) {
-  .portfolio-scroll-container {
+  html.is-desktop-device .portfolio-scroll-container {
     padding-right: 72px !important;
     background: var(--bg-void);
   }
 
-  #recruiter-quick-nav.recruiter-quick-nav {
+  html.is-desktop-device #recruiter-quick-nav.recruiter-quick-nav {
     display: flex !important;
     flex-direction: column !important;
     right: 8px !important;
@@ -10514,15 +10514,15 @@ html.is-mobile-device .mobile-landscape-btn .mlb-label {
     gap: 4px !important;
   }
 
-  /* Keep full-bleed stages comfortably padded inside the remaining viewport width */
-  .petdex-stage-section,
-  .ai-arsenal-stage-section,
-  .packaging-lab-stage,
-  .crt-tv-stage,
-  .stage09-gallery-section,
-  .stage11-contact-section,
-  #stage-boombox-deck,
-  #stage-pokemon-petdex {
+  /* Keep full-bleed stages comfortably padded inside the remaining desktop viewport width */
+  html.is-desktop-device .petdex-stage-section,
+  html.is-desktop-device .ai-arsenal-stage-section,
+  html.is-desktop-device .packaging-lab-stage,
+  html.is-desktop-device .crt-tv-stage,
+  html.is-desktop-device .stage09-gallery-section,
+  html.is-desktop-device .stage11-contact-section,
+  html.is-desktop-device #stage-boombox-deck,
+  html.is-desktop-device #stage-pokemon-petdex {
     padding-left: clamp(20px, 3.2vw, 56px) !important;
     padding-right: clamp(20px, 3.2vw, 56px) !important;
   }
@@ -10641,3 +10641,1428 @@ html.is-mobile-device .mobile-landscape-btn .mlb-label {
 
 
 
+
+/* ============================================================================
+   UNIFIED RETRO · GAMING · CARTOON DESIGN SYSTEM (ALL 14 STAGES · DESKTOP & MOBILE)
+   Harmonizes every stage into ONE cohesive arcade/comic universe while
+   preserving each stage's signature color world and 100% of its features.
+   ============================================================================ */
+
+/* --- STAGE 05: TV RETRO CRT — Retro-Cartoon Comic Panels --- */
+#stage-09-crt-tv .crt-channel-meta-box {
+  border: 3px solid #f6efe2;
+  border-radius: 0;
+  background-color: #100918;
+  background-image: radial-gradient(rgba(251, 191, 36, 0.1) 1px, transparent 1px);
+  background-size: 10px 10px;
+  box-shadow:
+    6px 6px 0 #fbbf24,
+    9px 9px 0 #090612;
+}
+
+#stage-09-crt-tv .crt-spec-chip {
+  border-radius: 0;
+  border: 2px solid #fbbf24;
+  background: #1b1128;
+  color: #fef3c7;
+  box-shadow: 2.5px 2.5px 0 #090612;
+}
+
+#stage-09-crt-tv .per-case-study-card,
+#stage-08-packaging-lab .per-case-study-card {
+  border-radius: 0;
+  border: 2.5px solid #ffffff;
+  background: #0d0718;
+  box-shadow:
+    4px 4px 0 #4ade80,
+    7px 7px 0 #090612;
+}
+
+/* --- STAGE 06: PACKAGING 3D LAB — Bold Comic Frames & Cartridges --- */
+#stage-08-packaging-lab .stage08-viewer-frame {
+  border: 3px solid #ffffff;
+  border-radius: 0;
+  box-shadow:
+    8px 8px 0 #f43f5e,
+    12px 12px 0 #090612;
+}
+
+#stage-08-packaging-lab .stage08-spec-chip {
+  border-radius: 0;
+  border: 2px solid rgba(255, 255, 255, 0.86);
+  background: #130b24;
+  box-shadow: 3px 3px 0 #38bdf8, 5px 5px 0 #090612;
+}
+
+#stage-08-packaging-lab .stage08-troquel-tab {
+  border-radius: 0;
+  border: 2.5px solid #ffffff;
+  box-shadow: 3px 3px 0 #a855f7, 5px 5px 0 #090612;
+}
+
+#stage-08-packaging-lab .stage08-troquel-tab.is-active {
+  box-shadow: 4px 4px 0 #d9ff3f, 7px 7px 0 #090612;
+}
+
+#stage-08-packaging-lab .stage08-dieline-link {
+  border-radius: 0;
+  border: 2px solid #ffffff;
+  box-shadow: 3px 3px 0 #38bdf8, 5px 5px 0 #090612;
+}
+
+/* --- STAGE 07: PREMIOS ÉLITE 3D — Unified Arcade Gallery Frames --- */
+#stage-09-gallery .stage09-3d-viewport {
+  border: 3px solid #ffffff;
+  border-radius: 0;
+  box-shadow:
+    7px 7px 0 #facc15,
+    11px 11px 0 #090612;
+}
+
+#stage-09-gallery .stage09-room-btn,
+#stage-09-gallery .stage09-hover-bar,
+#stage-09-gallery .stage09-contact-footer {
+  border-radius: 0;
+  border: 2.5px solid #ffffff;
+  box-shadow: 4px 4px 0 #a855f7, 7px 7px 0 #090612;
+}
+
+#stage-09-gallery .stage09-room-btn.is-active {
+  box-shadow: 4px 4px 0 #facc15, 7px 7px 0 #090612;
+}
+
+/* --- STAGE 09: MOON IA — Retro-Cartoon Cyber Console (Upgraded from flat 1px glass) --- */
+#stage-06-moon-assistant.moon-ascii-stage {
+  background-color: #090414;
+  background-image:
+    radial-gradient(rgba(168, 85, 247, 0.14) 1px, transparent 1px),
+    radial-gradient(circle at 58% 36%, #1c0933 0%, #0b0416 62%, #06020d 100%);
+  background-size: 14px 14px, 100% 100%;
+}
+
+#stage-06-moon-assistant .moon-electron-titlebar {
+  background: #0d061c;
+  border-bottom: 2.5px solid #ffffff;
+  box-shadow: 0 3px 0 #a855f7;
+}
+
+#stage-06-moon-assistant .moon-engine-pill {
+  border-radius: 0;
+  border: 2px solid #4ade80;
+  background: #052e16;
+  color: #86efac;
+  box-shadow: 2.5px 2.5px 0 #090612;
+}
+
+#stage-06-moon-assistant .moon-sidebar {
+  border-right: 2.5px solid rgba(255, 255, 255, 0.28);
+  background: #0b0518;
+}
+
+#stage-06-moon-assistant .moon-local-card {
+  border-radius: 0;
+  border: 2.5px solid #ffffff;
+  background: #150a2c;
+  box-shadow: 4px 4px 0 #a855f7, 7px 7px 0 #090612;
+}
+
+#stage-06-moon-assistant .moon-workspace-header {
+  border-bottom: 2px solid rgba(255, 255, 255, 0.22);
+  background: rgba(11, 5, 24, 0.85);
+}
+
+#stage-06-moon-assistant .moon-control-pill-group {
+  border-radius: 0;
+  border: 2px solid #ffffff;
+  background: #0d061c;
+  box-shadow: 3px 3px 0 #a855f7, 5px 5px 0 #090612;
+}
+
+#stage-06-moon-assistant .moon-mini-chip {
+  border-radius: 0;
+}
+
+#stage-06-moon-assistant .moon-mini-chip.is-active {
+  background: #facc15;
+  color: #090612;
+  font-weight: 900;
+  box-shadow: none;
+}
+
+#stage-06-moon-assistant .aura-eyes-stage:not(.compact) {
+  border-radius: 4px;
+  border: 3px solid #ffffff;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(169, 108, 206, 0.22), transparent 64%),
+    linear-gradient(180deg, #120922, #07040e);
+  box-shadow:
+    6px 6px 0 #a855f7,
+    10px 10px 0 #090612;
+}
+
+#stage-06-moon-assistant .moon-voice-pill-btn {
+  border-radius: 0;
+  border: 2.5px solid #ffffff;
+  background: #1a0c36;
+  color: #ffffff;
+  transform: skewX(-6deg);
+  box-shadow: 4px 4px 0 #38bdf8, 6px 6px 0 #090612;
+}
+
+#stage-06-moon-assistant .moon-voice-pill-btn:hover {
+  background: #facc15;
+  color: #090612;
+  border-color: #090612;
+}
+
+#stage-06-moon-assistant .moon-chat-bubble {
+  border-radius: 0;
+  border: 2.5px solid #ffffff;
+  background: #120926;
+  box-shadow: 5px 5px 0 #a855f7, 8px 8px 0 #090612;
+}
+
+#stage-06-moon-assistant .moon-reply-chip,
+#stage-06-moon-assistant .moon-action-card,
+#stage-06-moon-assistant .moon-companion-badge {
+  border-radius: 0;
+  border: 2px solid #ffffff;
+  box-shadow: 3px 3px 0 #38bdf8, 5px 5px 0 #090612;
+}
+
+#stage-06-moon-assistant .moon-composer-box {
+  border-radius: 0;
+  border: 2.5px solid #ffffff;
+  background: #110824;
+  box-shadow: 5px 5px 0 #38bdf8, 8px 8px 0 #090612;
+}
+
+#stage-06-moon-assistant .moon-chat-send-btn {
+  border-radius: 0;
+  border: 2px solid #090612;
+  background: #d9ff3f;
+  color: #090612;
+  font-weight: 900;
+  box-shadow: 3px 3px 0 #a855f7;
+}
+
+/* --- STAGE 12: ÉXODO 31 CABALLERO COBALTO — Royal Cobalt Comic / Arcade Unity --- */
+#stage-04-exodo-hermes .exodo-stage-pill {
+  border-radius: 0;
+  border: 2.5px solid #ffffff;
+  background: #041054;
+  transform: skewX(-6deg);
+  box-shadow: 4px 4px 0 #38bdf8, 7px 7px 0 #020624;
+}
+
+#stage-04-exodo-hermes .exodo-action-btn {
+  border-radius: 0;
+  border: 2.5px solid #ffffff;
+  background: #06135e;
+  transform: skewX(-6deg);
+  box-shadow: 4px 4px 0 #facc15, 7px 7px 0 #020624;
+}
+
+#stage-04-exodo-hermes .exodo-action-btn:hover {
+  background: #ffffff;
+  color: #041054;
+  border-color: #020624;
+  transform: skewX(-6deg) translate(-2px, -2px);
+}
+
+#stage-04-exodo-hermes .exodo-main-title {
+  font-family: var(--font-game), var(--font-display), sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  filter: drop-shadow(4px 4px 0 #020624) drop-shadow(0 0 26px rgba(56, 189, 248, 0.55));
+}
+
+#stage-04-exodo-hermes .exodo-main-verse {
+  padding: 13px 16px;
+  border: 2.5px solid #ffffff;
+  border-left: 6px solid #38bdf8;
+  background:
+    radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px),
+    rgba(3, 12, 86, 0.88);
+  background-size: 10px 10px, 100% 100%;
+  box-shadow:
+    5px 5px 0 #38bdf8,
+    9px 9px 0 #020624;
+}
+
+#stage-04-exodo-hermes .exodo-telemetry-card {
+  border: 3px solid #ffffff;
+  border-radius: 0;
+  background:
+    radial-gradient(rgba(250, 204, 21, 0.1) 1px, transparent 1px),
+    linear-gradient(145deg, rgba(4, 15, 118, 0.92), rgba(2, 8, 66, 0.95));
+  background-size: 10px 10px, 100% 100%;
+  box-shadow:
+    6px 6px 0 #facc15,
+    10px 10px 0 #020624;
+}
+
+#stage-04-exodo-hermes .exodo-codex-tag {
+  background: #facc15;
+  color: #020624;
+  border: 2px solid #020624;
+  transform: skewX(-6deg);
+  font-weight: 900;
+  box-shadow: 3px 3px 0 #38bdf8;
+}
+
+#stage-04-exodo-hermes .exodo-pillar-chip {
+  border-radius: 0;
+  border: 2px solid #ffffff;
+  background: #04105c;
+  color: #ffffff;
+  box-shadow: 3px 3px 0 #38bdf8, 5px 5px 0 #020624;
+}
+
+#stage-04-exodo-hermes .exodo-pillar-chip.is-active {
+  background: #facc15;
+  color: #020624;
+  border-color: #020624;
+  box-shadow: 3px 3px 0 #ffffff, 6px 6px 0 #020624;
+}
+
+/* --- STAGE 13: FLOR AZUL NEÓN ASCII — Crisp Arcade HUD --- */
+#stage-05-knight-ascii .knight-stage-badge,
+#stage-05-knight-ascii .knight-ctrl-chip,
+#stage-05-knight-ascii .knight-action-btn,
+#stage-05-knight-ascii .knight-ascii-hint-pill {
+  border-radius: 0;
+  border: 2px solid #ffffff;
+  box-shadow: 3px 3px 0 #38bdf8, 5px 5px 0 #020617;
+}
+
+#stage-05-knight-ascii .knight-ctrl-chip.is-active {
+  background: #d9ff3f;
+  color: #06040b;
+  border-color: #06040b;
+  box-shadow: 3px 3px 0 #38bdf8, 5px 5px 0 #020617;
+}
+
+/* --- STAGE 14: CONTACTO — Unified Comic Cartridges --- */
+#stage-11-contact .stage11-camilo-bubble,
+#stage-11-contact .stage11-status-pill {
+  border-radius: 0;
+  border: 2.5px solid #ffffff;
+  box-shadow: 5px 5px 0 #a855f7, 8px 8px 0 #090612;
+}
+
+/* ============================================================================
+   MOBILE HANDHELD GAME CONSOLE HUD + LEVEL SELECT DRAWER (ONLY ON PHONES!)
+   Desktop stays 100% untouched. Phones get a dedicated Retro Arcade HUD bar
+   with instant ◀/▶ level switching, 01–14 Level Select Map, ES/EN, CV, Audio,
+   and 1-tap Horizontal Game Mode — ZERO overlapping floating corner icons!
+   ============================================================================ */
+.mobile-game-hud,
+.mobile-stage-drawer {
+  display: none;
+}
+
+html.is-mobile-device {
+  --mg-hud-h: 46px;
+}
+
+html.is-mobile-landscape {
+  --mg-hud-h: 38px;
+}
+
+html.is-mobile-device .mobile-game-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10020;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: var(--mg-hud-h);
+  padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 5px max(8px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, #0b0618 0%, #070312 100%);
+  border-bottom: 2.5px solid #ffffff;
+  box-shadow: 0 4px 0 #090612, 0 8px 20px rgba(0, 0, 0, 0.72);
+  box-sizing: border-box;
+}
+
+.mgh-nav-cluster,
+.mgh-tools-cluster {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mgh-nav-cluster {
+  flex: 1 1 auto;
+}
+
+.mgh-tools-cluster {
+  flex: 0 0 auto;
+}
+
+.mgh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 32px;
+  min-width: 30px;
+  padding: 0 7px;
+  background: #130a26;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #38bdf8;
+  transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mgh-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.mgh-btn:disabled {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.mgh-btn--step {
+  width: 30px;
+  padding: 0;
+  background: #1b0f36;
+  box-shadow: 2px 2px 0 #a855f7;
+}
+
+.mgh-btn--lang {
+  background: #facc15;
+  color: #090612;
+  border-color: #090612;
+  box-shadow: 2px 2px 0 #ffffff;
+}
+
+.mgh-btn--cv {
+  background: #4ade80;
+  color: #090612;
+  border-color: #090612;
+  box-shadow: 2px 2px 0 #ffffff;
+}
+
+.mgh-btn--rotate {
+  background: #38bdf8;
+  color: #090612;
+  border-color: #090612;
+  box-shadow: 2px 2px 0 #d9ff3f;
+  padding: 0 7px;
+}
+
+.mgh-btn--icon.is-audio-waiting {
+  border-color: #d9ff3f;
+  box-shadow: 2px 2px 0 #d9ff3f;
+}
+
+.mgh-stage-pill {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 190px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 0 7px 0 4px;
+  background: #0d061c;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 0;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #f43f5e;
+}
+
+.mgh-stg-badge {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  background: #f43f5e;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.mgh-stg-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-align: left;
+  color: #f8fafc;
+}
+
+.mgh-stg-caret {
+  flex: 0 0 auto;
+  font-size: 10px;
+  color: #facc15;
+}
+
+.mgh-xp-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2.5px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.mgh-xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8 0%, #d9ff3f 55%, #f43f5e 100%);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.is-mobile-landscape .mgh-btn,
+html.is-mobile-landscape .mgh-stage-pill {
+  height: 27px;
+  font-size: 9px;
+}
+
+html.is-mobile-landscape .mgh-btn--step {
+  width: 26px;
+}
+
+html.is-mobile-landscape .mgh-stage-pill {
+  max-width: 240px;
+}
+
+/* Full-Screen Retro Arcade Level Select Overlay (Stages 01–14) */
+html.is-mobile-device .mobile-stage-drawer:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--mg-hud-h) + 10px) 12px 14px;
+  background: rgba(5, 2, 14, 0.88);
+  backdrop-filter: blur(6px);
+}
+
+.msd-panel {
+  width: min(760px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background-color: #0e0720;
+  background-image: radial-gradient(rgba(168, 85, 247, 0.16) 1px, transparent 1px);
+  background-size: 12px 12px;
+  border: 3px solid #ffffff;
+  box-shadow: 6px 6px 0 #a855f7, 10px 10px 0 #090612;
+  overflow-y: auto;
+}
+
+.msd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.24);
+}
+
+.msd-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.msd-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #d9ff3f;
+}
+
+.msd-heading {
+  margin: 0;
+  font-family: var(--font-game);
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.msd-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.msd-horiz-btn {
+  padding: 6px 10px;
+  background: #38bdf8;
+  color: #090612;
+  border: 2px solid #ffffff;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #d9ff3f;
+}
+
+.msd-close-btn {
+  width: 32px;
+  height: 32px;
+  background: #f43f5e;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #090612;
+}
+
+.msd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html.is-mobile-landscape .msd-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.msd-card {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 8px;
+  background: #140b2c;
+  color: #f8fafc;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #38bdf8, 5px 5px 0 #090612;
+}
+
+.msd-card.is-active {
+  background: #facc15;
+  color: #090612;
+  border-color: #090612;
+  box-shadow: 3px 3px 0 #ffffff, 5px 5px 0 #f43f5e;
+}
+
+.msd-num {
+  padding: 2px 5px;
+  background: #090612;
+  color: #d9ff3f;
+  font-size: 9.5px;
+  font-weight: 900;
+}
+
+.msd-card.is-active .msd-num {
+  background: #090612;
+  color: #ffffff;
+}
+
+.msd-ico {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.msd-lbl {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   MOBILE CONSOLE BASE (BOTH PORTRAIT & LANDSCAPE PHONES — ZERO CLIPPING,
+   ZERO STAGE BLEED, ZERO HORIZONTAL OVERFLOW ACROSS ALL 14 STAGES!)
+   ============================================================================ */
+html.is-mobile-device,
+html.is-mobile-device body {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+
+html.is-mobile-device .portfolio-scroll-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100dvh !important;
+  padding-right: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scroll-snap-type: none !important;
+}
+
+/* Hide desktop rails & old floating bottom-right corner rotate square (now cleanly inside HUD!) */
+html.is-mobile-device #recruiter-quick-nav,
+html.is-mobile-device .recruiter-quick-nav,
+html.is-mobile-device .game-side-menu,
+html.is-mobile-device .petdex-toggle-dock,
+html.is-mobile-device .pixel-cassette-dock,
+html.is-mobile-device .mobile-experience-bar {
+  display: none !important;
+}
+
+/* Universal Stage Container Hygiene on Mobile (fixes 915x412 desktop chop + top title clip!) */
+html.is-mobile-device .stage-section {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 100svh !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  scroll-snap-align: none !important;
+  scroll-margin-top: 0 !important;
+  box-sizing: border-box !important;
+  padding-top: calc(var(--mg-hud-h) + env(safe-area-inset-top, 0px) + 12px) !important;
+  padding-bottom: 28px !important;
+}
+
+/* --- STAGE 01 PORTADA ON MOBILE --- */
+html.is-mobile-device #stage-01-portada.stage-section {
+  height: 100svh !important;
+  min-height: 100svh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+  padding-top: calc(var(--mg-hud-h) + env(safe-area-inset-top, 0px) + 4px) !important;
+  padding-bottom: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
+
+html.is-mobile-device #stage-01-portada .game-topbar {
+  padding: 4px 10px 2px !important;
+}
+
+html.is-mobile-device #stage-01-portada #btn-replay-crt,
+html.is-mobile-device #stage-01-portada .game-key-prompts {
+  display: none !important;
+}
+
+/* --- STAGE 05: TV RETRO CRT — ZERO RIGHT-EDGE CLIPPING ON ANY PHONE! --- */
+html.is-mobile-device #stage-09-crt-tv.crt-tv-stage {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  align-items: flex-start !important;
+}
+
+html.is-mobile-device #stage-09-crt-tv .crt-tv-shell {
+  width: 100% !important;
+  max-width: 100% !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 16px !important;
+}
+
+html.is-mobile-device #stage-09-crt-tv .crt-tv-monitor-col,
+html.is-mobile-device #stage-09-crt-tv .crt-tv-info-col,
+html.is-mobile-device #stage-09-crt-tv .tv80s-console-unit,
+html.is-mobile-device #stage-09-crt-tv .tv80s-cabinet,
+html.is-mobile-device #stage-09-crt-tv .tv80s-credenza,
+html.is-mobile-device #stage-09-crt-tv .crt-channel-meta-box,
+html.is-mobile-device #stage-09-crt-tv .per-case-study-card,
+html.is-mobile-device #stage-09-crt-tv .crt-channel-grid {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+html.is-mobile-device #stage-09-crt-tv .crt-info-title,
+html.is-mobile-device #stage-09-crt-tv .crt-info-desc,
+html.is-mobile-device #stage-09-crt-tv .per-text {
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+html.is-mobile-device #stage-09-crt-tv .crt-channel-card {
+  min-width: 0 !important;
+  transform: none !important;
+  padding: 8px 9px !important;
+}
+
+html.is-mobile-device #stage-09-crt-tv .crt-channel-card strong,
+html.is-mobile-device #stage-09-crt-tv .crt-channel-card span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- STAGE 08: LO-FI GAMER ROOM 3D — AUTO-FOCUSED ON CAMILO + ZERO BLEED! --- */
+html.is-mobile-device #stage-02-lofi-room.lofi-room-viewport {
+  height: 100svh !important;
+  min-height: 100svh !important;
+  max-height: 100svh !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  padding-top: calc(var(--mg-hud-h) + env(safe-area-inset-top, 0px) + 4px) !important;
+  padding-bottom: 0 !important;
+}
+
+/* Hide redundant zoom button & stage-jump duplicates on mobile (camera auto-focuses Camilo + HUD handles stage jumps!) */
+html.is-mobile-device #stage-02-lofi-room #btn-zoom-room,
+html.is-mobile-device #stage-02-lofi-room #btn-back-top,
+html.is-mobile-device #stage-02-lofi-room #btn-go-stage03,
+html.is-mobile-device #stage-02-lofi-room .game-key-prompts--right {
+  display: none !important;
+}
+
+html.is-mobile-device #stage-02-lofi-room .game-topbar--room {
+  position: relative !important;
+  z-index: 20 !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 4px 10px 2px !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+html.is-mobile-device #stage-02-lofi-room .game-title-cluster {
+  align-items: flex-start !important;
+  text-align: left !important;
+  gap: 2px !important;
+}
+
+html.is-mobile-device #stage-02-lofi-room .game-badge-tag {
+  font-size: 8px !important;
+  padding: 1px 6px !important;
+}
+
+html.is-mobile-device #stage-02-lofi-room .game-main-banner {
+  font-size: 15px !important;
+  gap: 4px !important;
+}
+
+html.is-mobile-device #stage-02-lofi-room .banner-word {
+  padding: 2px 6px !important;
+}
+
+html.is-mobile-device #stage-02-lofi-room .game-sub-banner {
+  display: none !important;
+}
+
+html.is-mobile-device #stage-02-lofi-room .game-bottombar--room {
+  position: relative !important;
+  z-index: 20 !important;
+  grid-row: auto !important;
+  padding: 6px 8px max(8px, env(safe-area-inset-bottom)) !important;
+  justify-content: center !important;
+  width: 100% !important;
+  flex-shrink: 0 !important;
+}
+
+html.is-mobile-device #stage-02-lofi-room .game-bottombar--room .game-key-prompts {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  width: 100% !important;
+  max-width: 560px !important;
+}
+
+html.is-mobile-device #stage-02-lofi-room .game-bottombar--room .game-prompt-pill {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 5px 4px !important;
+  gap: 4px !important;
+  justify-content: center !important;
+  transform: none !important;
+  font-size: 8.5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+
+html.is-mobile-device #stage-02-lofi-room .game-bottombar--room .prompt-text {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html.is-mobile-device #stage-02-lofi-room .lofi-interact-tooltip {
+  max-width: calc(100% - 20px) !important;
+  font-size: 10px !important;
+}
+
+/* --- STAGE 09: MOON IA (#stage-06-moon-assistant — FIXED REAL ID!) --- */
+html.is-mobile-device #stage-06-moon-assistant.moon-ascii-stage {
+  height: auto !important;
+  min-height: 100svh !important;
+  padding-top: calc(var(--mg-hud-h) + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: 18px !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+html.is-mobile-device #stage-06-moon-assistant .moon-sidebar,
+html.is-mobile-device #stage-06-moon-assistant .moon-electron-menubar,
+html.is-mobile-device #stage-06-moon-assistant .moon-window-controls,
+html.is-mobile-device #stage-06-moon-assistant .moon-nav-up-btn,
+html.is-mobile-device #stage-06-moon-assistant .moon-nav-down-btn,
+html.is-mobile-device #stage-06-moon-assistant .aura-eyes-stage.compact {
+  display: none !important;
+}
+
+html.is-mobile-device #stage-06-moon-assistant .moon-electron-titlebar {
+  height: auto !important;
+  min-height: 32px !important;
+  padding: 5px 10px !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+html.is-mobile-device #stage-06-moon-assistant .moon-app-shell {
+  grid-template-columns: minmax(0, 1fr) !important;
+  overflow: visible !important;
+}
+
+html.is-mobile-device #stage-06-moon-assistant .moon-main-area {
+  min-width: 0 !important;
+  width: 100% !important;
+  overflow: visible !important;
+}
+
+html.is-mobile-device #stage-06-moon-assistant .moon-workspace-header {
+  padding: 7px 10px !important;
+  gap: 6px !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+}
+
+html.is-mobile-device #stage-06-moon-assistant .moon-header-controls {
+  width: 100% !important;
+  gap: 6px !important;
+}
+
+html.is-mobile-device #stage-06-moon-assistant .moon-control-pill-group {
+  flex-wrap: wrap !important;
+  max-width: 100% !important;
+}
+
+html.is-mobile-device #stage-06-moon-assistant .moon-mini-chip {
+  font-size: 9px !important;
+  padding: 4px 7px !important;
+}
+
+html.is-mobile-device #stage-06-moon-assistant .moon-center-stage {
+  padding: 10px 10px 14px !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+html.is-mobile-device #stage-06-moon-assistant .aura-eyes-stage:not(.compact) {
+  width: 100% !important;
+  height: clamp(140px, 22svh, 195px) !important;
+}
+
+html.is-mobile-device #stage-06-moon-assistant .moon-actions-row {
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+html.is-mobile-device #stage-06-moon-assistant .moon-composer-box {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* --- STAGE 10: BOOMBOX DECK (#stage-boombox-deck — FIXED REAL ID!) --- */
+html.is-mobile-device #stage-boombox-deck.boombox-stage-section {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
+html.is-mobile-device #stage-boombox-deck .boombox-main-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 14px !important;
+}
+
+/* --- STAGE 11: CUARTO PIXEL GAMER (#stage-pokemon-petdex — ZERO TOP CLIP!) --- */
+html.is-mobile-device #stage-pokemon-petdex.pokemon-petdex-stage {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  align-items: flex-start !important;
+}
+
+html.is-mobile-device #stage-pokemon-petdex .pokemon-stage-header {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+}
+
+html.is-mobile-device #stage-pokemon-petdex .pokemon-headline {
+  font-size: clamp(22px, 6.8vw, 34px) !important;
+}
+
+/* --- STAGE 12: ÉXODO 31 (#stage-04-exodo-hermes — FIXED REAL ID & ZERO TOP CLIP!) --- */
+html.is-mobile-device #stage-04-exodo-hermes.exodo-cobalt-stage {
+  display: flex !important;
+  flex-direction: column !important;
+  padding-top: calc(var(--mg-hud-h) + env(safe-area-inset-top, 0px) + 6px) !important;
+  padding-bottom: 24px !important;
+}
+
+html.is-mobile-device #stage-04-exodo-hermes .exodo-topbar {
+  padding: 6px 12px 4px !important;
+  gap: 6px !important;
+}
+
+html.is-mobile-device #stage-04-exodo-hermes .exodo-top-actions {
+  display: none !important;
+}
+
+html.is-mobile-device #stage-04-exodo-hermes .exodo-editorial-frame {
+  padding: 8px 12px 16px !important;
+  align-items: flex-start !important;
+}
+
+html.is-mobile-device #stage-04-exodo-hermes .exodo-editorial-core {
+  width: 100% !important;
+  max-width: 100% !important;
+  gap: 11px !important;
+}
+
+html.is-mobile-device #stage-04-exodo-hermes .exodo-main-title {
+  font-size: clamp(32px, 9.8vw, 48px) !important;
+}
+
+html.is-mobile-device #stage-04-exodo-hermes .exodo-main-verse {
+  font-size: 11.5px !important;
+  line-height: 1.48 !important;
+  padding: 10px 12px !important;
+}
+
+html.is-mobile-device #stage-04-exodo-hermes .exodo-telemetry-card {
+  padding: 10px 12px !important;
+}
+
+html.is-mobile-device #stage-04-exodo-hermes .exodo-pillar-chip {
+  font-size: 9px !important;
+  padding: 5px 8px !important;
+}
+
+/* --- STAGE 13: FLOR AZUL NEÓN ASCII --- */
+html.is-mobile-device #stage-05-knight-ascii.knight-ascii-stage {
+  height: 100svh !important;
+  min-height: 100svh !important;
+  max-height: 100svh !important;
+  overflow: hidden !important;
+  padding-top: calc(var(--mg-hud-h) + env(safe-area-inset-top, 0px) + 2px) !important;
+  padding-bottom: 0 !important;
+}
+
+html.is-mobile-device #stage-05-knight-ascii #btn-back-stage04,
+html.is-mobile-device #stage-05-knight-ascii #btn-go-stage06 {
+  display: none !important;
+}
+
+html.is-mobile-device #stage-05-knight-ascii .knight-ascii-bottombar {
+  padding: 0 10px 10px !important;
+}
+
+/* ============================================================================
+   MOBILE HORIZONTAL GAME CONSOLE MODE (html.is-mobile-landscape)
+   Dedicated Handheld Console Scale & Panoramic 2-Column Layouts for ALL 14
+   Stages (844x390, 915x412, 932x430, etc.) — ZERO vertical chops, ZERO overlaps!
+   ============================================================================ */
+html.is-mobile-landscape .stage-section {
+  padding-left: max(12px, env(safe-area-inset-left)) !important;
+  padding-right: max(12px, env(safe-area-inset-right)) !important;
+  padding-top: calc(var(--mg-hud-h) + 8px) !important;
+  padding-bottom: 16px !important;
+}
+
+/* S01 Portada Landscape Game Screen */
+html.is-mobile-landscape #stage-01-portada .game-topbar {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 2px 6px !important;
+}
+
+html.is-mobile-landscape #stage-01-portada .game-title-cluster {
+  align-items: flex-start !important;
+  text-align: left !important;
+  width: auto !important;
+}
+
+html.is-mobile-landscape #stage-01-portada .game-role-ribbon {
+  display: none !important;
+}
+
+html.is-mobile-landscape #stage-01-portada .game-main-banner {
+  font-size: 16px !important;
+}
+
+html.is-mobile-landscape #stage-01-portada .game-top-controls {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  width: auto !important;
+  max-width: none !important;
+  gap: 5px !important;
+}
+
+html.is-mobile-landscape #stage-01-portada .cartoon-game-btn {
+  width: auto !important;
+  padding: 4px 8px !important;
+  font-size: 9px !important;
+}
+
+html.is-mobile-landscape #stage-01-portada .camilo-rig-wrap {
+  width: min(44svh, 175px) !important;
+}
+
+html.is-mobile-landscape #stage-01-portada .game-bottombar {
+  padding: 2px 10px 6px !important;
+}
+
+/* S02 Persona Hub Landscape Game Screen */
+html.is-mobile-landscape #stage-03-persona-hub.persona-hub-stage {
+  height: 100svh !important;
+  min-height: 100svh !important;
+  max-height: 100svh !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  padding-bottom: 6px !important;
+}
+
+html.is-mobile-landscape #stage-03-persona-hub .game-topbar--p5 {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 4px !important;
+}
+
+html.is-mobile-landscape #stage-03-persona-hub .game-sub-banner,
+html.is-mobile-landscape #stage-03-persona-hub #btn-back-stage02,
+html.is-mobile-landscape #stage-03-persona-hub #btn-go-stage04,
+html.is-mobile-landscape #stage-03-persona-hub .game-bottombar--p5 {
+  display: none !important;
+}
+
+html.is-mobile-landscape #stage-03-persona-hub .p5-stage-center {
+  position: relative !important;
+  inset: auto !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html.is-mobile-landscape #stage-03-persona-hub .p5-scene-wrap {
+  height: 100% !important;
+  width: auto !important;
+  max-width: 96% !important;
+  max-height: calc(100svh - var(--mg-hud-h) - 52px) !important;
+}
+
+/* S03 Servicios & S04 IA Arsenal Landscape: Compact 2-Column Game Cards */
+html.is-mobile-landscape .stage07-editorial-header {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-bottom: 10px !important;
+}
+
+html.is-mobile-landscape .stage07-giant-title {
+  font-size: clamp(20px, 3.2vw, 28px) !important;
+}
+
+html.is-mobile-landscape .bento-span-6 {
+  grid-column: span 6 !important;
+}
+
+html.is-mobile-landscape .petdex-service-card {
+  padding: 11px 12px !important;
+}
+
+html.is-mobile-landscape .camilo-arsenal-layout {
+  flex-direction: row !important;
+  align-items: center !important;
+}
+
+/* S05 TV Retro CRT Landscape: Panoramic 2-Column Console Split */
+html.is-mobile-landscape #stage-09-crt-tv .crt-tv-shell {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr) !important;
+  gap: 14px !important;
+  align-items: start !important;
+}
+
+html.is-mobile-landscape #stage-09-crt-tv .crt-stage-headline {
+  font-size: 20px !important;
+}
+
+html.is-mobile-landscape #stage-09-crt-tv .crt-channel-meta-box {
+  padding: 10px 12px !important;
+  gap: 5px !important;
+}
+
+html.is-mobile-landscape #stage-09-crt-tv .crt-info-title {
+  font-size: 14px !important;
+}
+
+html.is-mobile-landscape #stage-09-crt-tv .crt-info-desc {
+  font-size: 11px !important;
+  line-height: 1.36 !important;
+}
+
+html.is-mobile-landscape #stage-09-crt-tv .tv80s-credenza {
+  display: none !important;
+}
+
+/* S06 Packaging 3D Landscape: Panoramic 2-Column Lab */
+html.is-mobile-landscape #stage-08-packaging-lab .stage08-packaging-shell {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr) !important;
+  gap: 14px !important;
+  align-items: start !important;
+}
+
+html.is-mobile-landscape #stage-08-packaging-lab .stage08-viewer-frame {
+  height: clamp(220px, 66svh, 300px) !important;
+}
+
+html.is-mobile-landscape #stage-08-packaging-lab .stage08-giant-title {
+  font-size: 22px !important;
+}
+
+/* S07 Premios 3D Landscape: Crisp Viewport + Compact Footer */
+html.is-mobile-landscape #stage-09-gallery .stage09-3d-viewport {
+  height: clamp(210px, 58svh, 280px) !important;
+}
+
+html.is-mobile-landscape #stage-09-gallery .stage09-headline {
+  font-size: 20px !important;
+}
+
+/* S08 Lo-Fi Room Landscape: Clean Full-Screen 3D Canvas Focused on Camilo */
+html.is-mobile-landscape #stage-02-lofi-room .game-topbar--room {
+  padding: 2px 4px !important;
+}
+
+html.is-mobile-landscape #stage-02-lofi-room .game-bottombar--room {
+  padding: 4px 6px 6px !important;
+}
+
+/* S09 MOON IA Landscape: Handheld Dual-Pane AI Communicator */
+html.is-mobile-landscape #stage-06-moon-assistant .moon-center-stage {
+  display: grid !important;
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr) !important;
+  gap: 10px !important;
+  align-items: start !important;
+  padding: 8px 10px !important;
+}
+
+html.is-mobile-landscape #stage-06-moon-assistant .aura-eyes-stage:not(.compact) {
+  height: clamp(135px, 42svh, 190px) !important;
+}
+
+html.is-mobile-landscape #stage-06-moon-assistant .moon-actions-row,
+html.is-mobile-landscape #stage-06-moon-assistant .moon-composer-box {
+  grid-column: 1 / -1 !important;
+}
+
+/* S10 Boombox Landscape: 2-Column Stereo Console */
+html.is-mobile-landscape #stage-boombox-deck .boombox-main-grid {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr) !important;
+  gap: 12px !important;
+  align-items: start !important;
+}
+
+html.is-mobile-landscape #stage-boombox-deck .boombox-headline {
+  font-size: 20px !important;
+}
+
+/* S11 Cuarto Pixel Gamer Landscape: Switch-Style 2-Column Playable Room */
+html.is-mobile-landscape #stage-pokemon-petdex .pokemon-stage-shell {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr) !important;
+  gap: 10px !important;
+  align-items: start !important;
+}
+
+html.is-mobile-landscape #stage-pokemon-petdex .pokemon-stage-header {
+  grid-column: 1 / -1 !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+html.is-mobile-landscape #stage-pokemon-petdex .pokemon-headline {
+  font-size: 19px !important;
+}
+
+html.is-mobile-landscape #stage-pokemon-petdex .pokemon-dialog-box {
+  grid-template-columns: 1fr !important;
+  padding: 10px !important;
+  gap: 8px !important;
+}
+
+/* S12 Éxodo 31 Landscape: Left Royal Comic Manifesto + Right Open Knight */
+html.is-mobile-landscape #stage-04-exodo-hermes .exodo-editorial-core {
+  max-width: 66% !important;
+  gap: 8px !important;
+}
+
+html.is-mobile-landscape #stage-04-exodo-hermes .exodo-main-title {
+  font-size: 28px !important;
+}
+
+html.is-mobile-landscape #stage-04-exodo-hermes .exodo-main-verse {
+  font-size: 10.5px !important;
+  line-height: 1.38 !important;
+  padding: 8px 10px !important;
+}
+
+/* S14 Contacto Landscape: 2-Column Camilo Watcher + Stickers */
+html.is-mobile-landscape #stage-11-contact .stage11-main-stage {
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr) !important;
+  gap: 14px !important;
+  align-items: start !important;
+}
+
+html.is-mobile-landscape #stage-11-contact .stage11-stickers-board {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+/* ============================================================================
+   MOBILE CONSOLE MICRO-POLISH (GUARANTEES 14/14 ZERO OVERFLOW & ZERO CLIP!)
+   ============================================================================ */
+
+/* 1. Guarantee ID-level top clearance under #mobile-game-hud on EVERY stage */
+html.is-mobile-device #stage-03-persona-hub,
+html.is-mobile-device #stage-07-petdex,
+html.is-mobile-device #stage-ai-arsenal,
+html.is-mobile-device #stage-09-crt-tv,
+html.is-mobile-device #stage-08-packaging-lab,
+html.is-mobile-device #stage-09-gallery,
+html.is-mobile-device #stage-boombox-deck,
+html.is-mobile-device #stage-pokemon-petdex,
+html.is-mobile-device #stage-11-contact {
+  padding-top: calc(var(--mg-hud-h) + env(safe-area-inset-top, 0px) + 14px) !important;
+}
+
+/* 2. Stage 08 Lo-Fi Room: keep strictly 1 sleek 4-button arcade row on mobile */
+html.is-mobile-device #stage-02-lofi-room .game-bottombar--room .game-key-prompts--right {
+  display: none !important;
+}
+
+/* 3. Stage 05 TV CRT Portrait: keep fascia knobs, glass tuner & rotary dial strictly inside 100% width */
+html.is-mobile-device #stage-09-crt-tv .tv80s-fascia {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  gap: 5px !important;
+  padding: 6px 6px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+html.is-mobile-device #stage-09-crt-tv .tv80s-left-knobs {
+  gap: 4px !important;
+  flex-shrink: 0 !important;
+}
+
+html.is-mobile-device #stage-09-crt-tv .tv80s-mini-knob {
+  width: 22px !important;
+  height: 22px !important;
+  font-size: 10px !important;
+}
+
+html.is-mobile-device #stage-09-crt-tv .tv80s-glass-panel {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  padding: 5px 6px !important;
+}
+
+html.is-mobile-device #stage-09-crt-tv .tv80s-glass-top {
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+}
+
+html.is-mobile-device #stage-09-crt-tv .tv80s-glass-actions {
+  gap: 3px !important;
+  flex-wrap: wrap !important;
+}
+
+html.is-mobile-device #stage-09-crt-tv .tv80s-glass-btn {
+  padding: 3px 5px !important;
+  font-size: 8px !important;
+}
+
+html.is-mobile-device #stage-09-crt-tv .tv80s-right-tuner {
+  gap: 4px !important;
+  flex-shrink: 0 !important;
+}
+
+html.is-mobile-device #stage-09-crt-tv .tv80s-rotary-knob,
+html.is-mobile-device #stage-09-crt-tv #btn-crt-dial {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  flex-shrink: 0 !important;
+}
+
+html.is-mobile-device #stage-09-crt-tv .tv80s-power-cap {
+  display: none !important;
+}
+
+/* 4. Stage 03 Servicios Landscape: zero horizontal overflow on Social Proof strip */
+html.is-mobile-landscape #stage-07-petdex .stage07-petdex-strip,
+html.is-mobile-landscape #stage-07-petdex .stage07-strip-copy,
+html.is-mobile-landscape #stage-07-petdex .stage07-bento-grid {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  flex-wrap: wrap !important;
+}
+
+html.is-mobile-landscape #stage-07-petdex #social-proof-clients,
+html.is-mobile-landscape #stage-07-petdex #social-proof-impact {
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+
+/* 5. Stage 01 Landscape: super-clean single-row header (Audio & ES/EN already in top HUD!) */
+html.is-mobile-landscape #stage-01-portada #btn-toggle-audio,
+html.is-mobile-landscape #stage-01-portada #btn-hero-lang-toggle {
+  display: none !important;
+}
+
+html.is-mobile-landscape #stage-01-portada .game-topbar {
+  flex-wrap: nowrap !important;
+}
+
+html.is-mobile-landscape #stage-01-portada .camilo-rig-wrap {
+  width: min(52svh, 215px) !important;
+}
