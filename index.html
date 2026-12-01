@@ -89,9 +89,9 @@
         rel="stylesheet"
       />
     </noscript>
-    <script type="module" crossorigin src="/assets/index-z__KRF0N.js"></script>
+    <script type="module" crossorigin src="/assets/index-C68CeYDP.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/gsap-DdEiTQuA.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-DzpDMljd.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-DbSMcqbn.css">
   </head>
   <body>
     <!-- SCROLLABLE MULTI-STAGE PORTFOLIO CONTAINER -->
@@ -511,7 +511,7 @@
                   <span class="bio-skill-chip" style="--chip-accent: #a855f7">SUITE ADOBE, VIDEO &amp; 3D</span>
                   <span class="bio-skill-chip" style="--chip-accent: #4ade80">VIBE CODING, CATÁLOGOS &amp; MENÚS</span>
                   <span class="bio-skill-chip" style="--chip-accent: #f43f5e">IA &amp; ASISTENTE MOON</span>
-                  <span class="bio-skill-chip" style="--chip-accent: #d9ff3f">⚡ EL ARSENAL DE CAMILO: 96 SKILLS + 22 SUBAGENTES</span>
+                  <span class="bio-skill-chip" style="--chip-accent: #d9ff3f">⚡ EL ARSENAL DE CAMILO: 1,765 SKILLS + 477 SUBAGENTES</span>
                   <span class="bio-skill-chip" style="--chip-accent: #38bdf8">GOOGLE AI &amp; CIBERSEGURIDAD</span>
                 </div>
               </div>
@@ -3307,6 +3307,114 @@
       <button type="button" class="rqn-item" data-jump-stage="stage-05-knight-ascii" title="13 · Flor Azul Neón 3D & Espejo ASCII">13</button>
       <button type="button" class="rqn-item" data-jump-stage="stage-11-contact" title="14 · Contacto & Pegatinas">14</button>
     </nav>
+
+    <!-- CONSOLA MÓVIL RETRO ARCADE HUD (SOLO MÓVIL: BARRA DE NIVELES 01..14 + SELECTOR + MODO JUEGO HORIZONTAL) -->
+    <nav id="mobile-game-hud" class="mobile-game-hud" aria-label="Consola móvil de niveles (Stages 01 a 14)">
+      <div class="mgh-nav-cluster">
+        <button type="button" id="mgh-prev" class="mgh-btn mgh-btn--step" aria-label="Stage anterior">◀</button>
+        <button
+          type="button"
+          id="mgh-stage-pill"
+          class="mgh-stage-pill"
+          aria-expanded="false"
+          aria-controls="mobile-stage-drawer"
+          aria-label="Abrir mapa de 14 niveles"
+        >
+          <span id="mgh-stage-num" class="mgh-stg-badge">01/14</span>
+          <span id="mgh-stage-name" class="mgh-stg-name">PORTADA</span>
+          <span class="mgh-stg-caret" aria-hidden="true">▾</span>
+        </button>
+        <button type="button" id="mgh-next" class="mgh-btn mgh-btn--step" aria-label="Siguiente stage">▶</button>
+      </div>
+
+      <div class="mgh-tools-cluster">
+        <button type="button" id="mgh-audio" class="mgh-btn mgh-btn--icon" aria-label="Activar o silenciar audio" title="Audio">🔊</button>
+        <button type="button" id="mgh-lang" class="mgh-btn mgh-btn--lang" aria-label="Cambiar idioma ES / EN" title="ES / EN">ES</button>
+        <a
+          id="mgh-cv"
+          href="/assets/CV-Camilo-Alvarez-2026.pdf"
+          download="CV-Camilo-Alvarez-2026.pdf"
+          class="mgh-btn mgh-btn--cv"
+          aria-label="Descargar CV PDF"
+          title="Descargar CV PDF"
+        >CV</a>
+        <button
+          type="button"
+          id="mgh-rotate"
+          class="mgh-btn mgh-btn--rotate"
+          aria-label="Activar Modo Juego Horizontal"
+          title="Modo Juego Horizontal"
+        >
+          <span class="mgh-rot-ico" aria-hidden="true">⤢</span>
+          <span id="mgh-rotate-text" class="mgh-rot-txt">HORIZ</span>
+        </button>
+      </div>
+
+      <div class="mgh-xp-track" aria-hidden="true">
+        <div id="mgh-xp-fill" class="mgh-xp-fill" style="width: 7.14%"></div>
+      </div>
+    </nav>
+
+    <!-- MAPA ARCADE DE 14 NIVELES PARA MÓVIL (VERTICAL Y HORIZONTAL) -->
+    <aside id="mobile-stage-drawer" class="mobile-stage-drawer" hidden aria-label="Selector de niveles Stages 01 a 14">
+      <div class="msd-panel">
+        <div class="msd-header">
+          <div class="msd-title-wrap">
+            <span class="msd-tag">🎮 MULTIVERSE CONSOLE</span>
+            <h2 id="msd-heading" class="msd-heading">SELECCIONAR NIVEL (01–14)</h2>
+          </div>
+          <div class="msd-header-actions">
+            <button type="button" id="msd-landscape-btn" class="msd-horiz-btn">⤢ MODO JUEGO HORIZONTAL</button>
+            <button type="button" id="msd-close" class="msd-close-btn" aria-label="Cerrar selector de niveles">✕</button>
+          </div>
+        </div>
+
+        <div class="msd-grid" role="list">
+          <button type="button" class="msd-card is-active" data-mgh-jump="stage-01-portada" data-stg-idx="0">
+            <span class="msd-num">01</span><span class="msd-ico">📺</span><span class="msd-lbl">Portada CRT</span>
+          </button>
+          <button type="button" class="msd-card" data-mgh-jump="stage-03-persona-hub" data-stg-idx="1">
+            <span class="msd-num">02</span><span class="msd-ico">🎭</span><span class="msd-lbl">Command Hub</span>
+          </button>
+          <button type="button" class="msd-card" data-mgh-jump="stage-07-petdex" data-stg-idx="2">
+            <span class="msd-num">03</span><span class="msd-ico">🎯</span><span class="msd-lbl">Servicios UDES</span>
+          </button>
+          <button type="button" class="msd-card" data-mgh-jump="stage-ai-arsenal" data-stg-idx="3">
+            <span class="msd-num">04</span><span class="msd-ico">⚡</span><span class="msd-lbl">IA &amp; El Arsenal</span>
+          </button>
+          <button type="button" class="msd-card" data-mgh-jump="stage-09-crt-tv" data-stg-idx="4">
+            <span class="msd-num">05</span><span class="msd-ico">🎬</span><span class="msd-lbl">TV Reels CRT</span>
+          </button>
+          <button type="button" class="msd-card" data-mgh-jump="stage-08-packaging-lab" data-stg-idx="5">
+            <span class="msd-num">06</span><span class="msd-ico">📦</span><span class="msd-lbl">Packaging 3D</span>
+          </button>
+          <button type="button" class="msd-card" data-mgh-jump="stage-09-gallery" data-stg-idx="6">
+            <span class="msd-num">07</span><span class="msd-ico">🏆</span><span class="msd-lbl">Premios 3D</span>
+          </button>
+          <button type="button" class="msd-card" data-mgh-jump="stage-02-lofi-room" data-stg-idx="7">
+            <span class="msd-num">08</span><span class="msd-ico">🎧</span><span class="msd-lbl">Lo-Fi Room 3D</span>
+          </button>
+          <button type="button" class="msd-card" data-mgh-jump="stage-06-moon-assistant" data-stg-idx="8">
+            <span class="msd-num">09</span><span class="msd-ico">🌙</span><span class="msd-lbl">MOON IA Voz</span>
+          </button>
+          <button type="button" class="msd-card" data-mgh-jump="stage-boombox-deck" data-stg-idx="9">
+            <span class="msd-num">10</span><span class="msd-ico">📼</span><span class="msd-lbl">Grabadora 90s</span>
+          </button>
+          <button type="button" class="msd-card" data-mgh-jump="stage-pokemon-petdex" data-stg-idx="10">
+            <span class="msd-num">11</span><span class="msd-ico">🕹️</span><span class="msd-lbl">Cuarto Pixel</span>
+          </button>
+          <button type="button" class="msd-card" data-mgh-jump="stage-04-exodo-hermes" data-stg-idx="11">
+            <span class="msd-num">12</span><span class="msd-ico">🛡️</span><span class="msd-lbl">Éxodo 31:3-5</span>
+          </button>
+          <button type="button" class="msd-card" data-mgh-jump="stage-05-knight-ascii" data-stg-idx="12">
+            <span class="msd-num">13</span><span class="msd-ico">🌸</span><span class="msd-lbl">Flor ASCII 3D</span>
+          </button>
+          <button type="button" class="msd-card" data-mgh-jump="stage-11-contact" data-stg-idx="13">
+            <span class="msd-num">14</span><span class="msd-ico">✉️</span><span class="msd-lbl">Contacto &amp; CV</span>
+          </button>
+        </div>
+      </div>
+    </aside>
 
     <!-- SALUDO MÓVIL CON CAMILO SALUDANDO + RECOMENDACIÓN DE MODO HORIZONTAL (LISTO PARA TU VOZ) -->
     <aside id="mobile-camilo-greeter" class="mobile-camilo-greeter" hidden aria-label="Saludo de Camilo para modo horizontal">
