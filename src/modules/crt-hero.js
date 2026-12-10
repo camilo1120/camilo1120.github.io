@@ -1,4 +1,5 @@
 import gsap from "gsap";
+import { loadWasmSpringEngine, allocateWasmHeroRig } from "./wasm-physics.js";
 
 export class CrtHeroController {
   constructor({ stageEl, vortexCanvas, soundEngine }) {
@@ -65,6 +66,17 @@ export class CrtHeroController {
     this.isPoweredOn = false;
     this.blinkTimer = null;
     this.turnOnTimeline = null;
+    this.headRect = null;
+    this._prevLeftD = "";
+    this._prevRightD = "";
+    this._prevPupilTf = "";
+    this._prevBrowTf = "";
+    this._prevHeadTf = "";
+    this.wasmRig = null;
+
+    loadWasmSpringEngine().then((engine) => {
+      if (engine) this.wasmRig = allocateWasmHeroRig(engine);
+    });
 
     this.initEvents();
     this.initVortexCanvas();
@@ -139,17 +151,30 @@ export class CrtHeroController {
       halfDeg
     );
 
-    if (this.wedgeLeftPath) this.wedgeLeftPath.setAttribute("d", leftD);
-    if (this.wedgeLeftChroma) this.wedgeLeftChroma.setAttribute("d", leftD);
-    if (this.wedgeRightPath) this.wedgeRightPath.setAttribute("d", rightD);
-    if (this.wedgeRightChroma) this.wedgeRightChroma.setAttribute("d", rightD);
+    if (leftD !== this._prevLeftD) {
+      this._prevLeftD = leftD;
+      if (this.wedgeLeftPath) this.wedgeLeftPath.setAttribute("d", leftD);
+      if (this.wedgeLeftChroma) this.wedgeLeftChroma.setAttribute("d", leftD);
+    }
+    if (rightD !== this._prevRightD) {
+      this._prevRightD = rightD;
+      if (this.wedgeRightPath) this.wedgeRightPath.setAttribute("d", rightD);
+      if (this.wedgeRightChroma) this.wedgeRightChroma.setAttribute("d", rightD);
+    }
+  }
+
+  refreshHeadRect() {
+    if (this.headContainer) {
+      this.headRect = this.headContainer.getBoundingClientRect();
+    }
   }
 
   initEvents() {
+    this.refreshHeadRect();
+    window.addEventListener("resize", () => this.refreshHeadRect(), { passive: true });
     window.addEventListener("pointermove", (e) => {
       this.pointer.lastMoveAt = performance.now();
-
-      const rect = this.headContainer.getBoundingClientRect();
+      const rect = this.headRect || this.headContainer.getBoundingClientRect();
       const centerX = rect.left + rect.width * 0.5;
       const centerY = rect.top + rect.height * 0.56;
 
@@ -166,7 +191,7 @@ export class CrtHeroController {
 
       this.headTilt.targetX = clampedX * 10;
       this.headTilt.targetY = clampedY * 8;
-    });
+    }, { passive: true });
 
     this.headContainer.addEventListener("click", () => {
       this.sound.playKeyDown(" ");
@@ -437,40 +462,67 @@ export class CrtHeroController {
         this.headTilt.targetY = this.gaze.saccadeY * 0.35;
       }
 
-      const ax = (this.gaze.targetX - this.gaze.x) * 0.24;
-      const ay = (this.gaze.targetY - this.gaze.y) * 0.24;
-      this.gaze.vx = (this.gaze.vx + ax) * 0.7;
-      this.gaze.vy = (this.gaze.vy + ay) * 0.7;
-      this.gaze.x += this.gaze.vx;
-      this.gaze.y += this.gaze.vy;
+      if (this.wasmRig) {
+        const s = this.wasmRig.step(
+          this.gaze.targetX,
+          this.gaze.targetY,
+          this.headTilt.targetX,
+          this.headTilt.targetY
+        );
+        this.gaze.x = s[0];
+        this.gaze.y = s[1];
+        this.gaze.vx = s[2];
+        this.gaze.vy = s[3];
+        this.headTilt.x = s[4];
+        this.headTilt.y = s[5];
+      } else {
+        const ax = (this.gaze.targetX - this.gaze.x) * 0.24;
+        const ay = (this.gaze.targetY - this.gaze.y) * 0.24;
+        this.gaze.vx = (this.gaze.vx + ax) * 0.7;
+        this.gaze.vy = (this.gaze.vy + ay) * 0.7;
+        this.gaze.x += this.gaze.vx;
+        this.gaze.y += this.gaze.vy;
 
-      this.headTilt.x += (this.headTilt.targetX - this.headTilt.x) * 0.13;
-      this.headTilt.y += (this.headTilt.targetY - this.headTilt.y) * 0.13;
+        this.headTilt.x += (this.headTilt.targetX - this.headTilt.x) * 0.13;
+        this.headTilt.y += (this.headTilt.targetY - this.headTilt.y) * 0.13;
+      }
 
       const normX = Math.max(-1, Math.min(1, this.gaze.x / 24));
       const normY = Math.max(-1, Math.min(1, this.gaze.y / 18));
       this.updateDirectionalEyes(normX, normY, this.reactionWedgeBoost);
 
       if (this.pupilLeftEl && this.pupilRightEl) {
-        const px = this.gaze.x.toFixed(2);
-        const py = this.gaze.y.toFixed(2);
-        this.pupilLeftEl.setAttribute("transform", `translate(${px}, ${py})`);
-        this.pupilRightEl.setAttribute("transform", `translate(${px}, ${py})`);
+        const px = this.gaze.x.toFixed(1);
+        const py = this.gaze.y.toFixed(1);
+        const pTf = `translate(${px}, ${py})`;
+        if (pTf !== this._prevPupilTf) {
+          this._prevPupilTf = pTf;
+          this.pupilLeftEl.setAttribute("transform", pTf);
+          this.pupilRightEl.setAttribute("transform", pTf);
+        }
       }
 
       if (this.browLeftEl && this.browRightEl) {
-        const browLift = (-this.gaze.y * 0.38).toFixed(2);
-        const browRot = (this.gaze.x * 0.16).toFixed(2);
-        const browShiftX = (this.gaze.x * 0.16).toFixed(2);
-        this.browLeftEl.style.transform = `translate3d(${browShiftX}px, ${browLift}px, 0) rotate(${browRot}deg)`;
-        this.browRightEl.style.transform = `translate3d(${browShiftX}px, ${browLift}px, 0) rotate(${browRot}deg)`;
+        const browLift = (-this.gaze.y * 0.38).toFixed(1);
+        const browRot = (this.gaze.x * 0.16).toFixed(1);
+        const browShiftX = (this.gaze.x * 0.16).toFixed(1);
+        const bTf = `translate3d(${browShiftX}px, ${browLift}px, 0) rotate(${browRot}deg)`;
+        if (bTf !== this._prevBrowTf) {
+          this._prevBrowTf = bTf;
+          this.browLeftEl.style.transform = bTf;
+          this.browRightEl.style.transform = bTf;
+        }
       }
 
       if (this.headContainer) {
-        this.headContainer.style.transform = `translate3d(${(this.headTilt.x * 0.55).toFixed(2)}px, ${(this.headTilt.y * 0.45).toFixed(2)}px, 0) rotateX(${(-this.headTilt.y * 0.42).toFixed(2)}deg) rotateY(${(this.headTilt.x * 0.5).toFixed(2)}deg)`;
+        const hTf = `translate3d(${(this.headTilt.x * 0.55).toFixed(1)}px, ${(this.headTilt.y * 0.45).toFixed(1)}px, 0) rotateX(${(-this.headTilt.y * 0.42).toFixed(1)}deg) rotateY(${(this.headTilt.x * 0.5).toFixed(1)}deg)`;
+        if (hTf !== this._prevHeadTf) {
+          this._prevHeadTf = hTf;
+          this.headContainer.style.transform = hTf;
+        }
       }
 
-      this.renderAmbientPurpleLight(now);
+      // Ambient purple haze is painted once on #vortex-canvas + breathes via zero-CPU GPU CSS animation!
     };
 
     const resumeLoop = () => {

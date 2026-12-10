@@ -528,16 +528,37 @@ export class PortfolioI18nController {
     setText('[data-exodo-pillar="materia"]', "V · GOLD & 3D", target);
 
     // =========================================================================
-    // STAGE 13: FLOR AZUL NEÓN 3D + LUNA + ESPEJO ASCII VIVO
+    // KINETIC MARQUEE STAGE SEPARATOR (STAGE 02 -> STAGE 03)
+    // =========================================================================
+    const marqueeEn = `<div class="kinetic-marquee-group">
+      <span class="km-item km-item--gold">★ GRAN PRIX SILVER 2024 · KTRONIX</span>
+      <span class="km-sep" aria-hidden="true">✦</span>
+      <span class="km-item km-item--cyan">★ WORLD BTL MENTION 2025 · ALKOSTO</span>
+      <span class="km-sep" aria-hidden="true">✦</span>
+      <span class="km-item km-item--lime">⚡ 2,393 AI MODULES · THE ARSENAL</span>
+      <span class="km-sep" aria-hidden="true">✦</span>
+      <span class="km-item">🦀 RUST / WEBASSEMBLY 60 FPS</span>
+      <span class="km-sep" aria-hidden="true">✦</span>
+      <span class="km-item km-item--violet">🎓 MARKETING &amp; ADVERTISING UDES · 144 CR.</span>
+      <span class="km-sep" aria-hidden="true">✦</span>
+      <span class="km-item">🎬 3D · VFX · MOTION · WEBGL &amp; WEBAR</span>
+      <span class="km-sep" aria-hidden="true">✦</span>
+      <span class="km-item km-item--coral">🚀 OPEN FOR BRANDS &amp; AGENCIES 2026</span>
+      <span class="km-sep" aria-hidden="true">✦</span>
+    </div>`;
+    setHtml("#kinetic-marquee-track", marqueeEn + marqueeEn, target);
+
+    // =========================================================================
+    // STAGE 13: FLOR AZUL NEÓN 3D + COLLAGE EDITORIAL + ESPEJO ASCII VIVO
     // =========================================================================
     setText(
       "#stage-05-knight-ascii .knight-stage-badge span:last-child",
-      "STAGE 13 // 3D NEON-BLUE FLOWER, MOON & LIVE ASCII MIRROR",
+      "STAGE 13 // 3D NEON-BLUE ASCII FLOWER · EDITORIAL COLLAGE",
       target
     );
     setText(
       "#stage-05-knight-ascii .knight-sub-telemetry",
-      "ENTIRE SCENE IN LIVING ASCII · ROTATING 3D FLOWER · MOON GLOW · MOUNTAINS & FIREWORKS",
+      "LIVING 3D ASCII FLOWER (RUST/WASM) · PORTFOLIO COLLAGE · FIREWORKS & LOCAL MIRROR",
       target
     );
     setText('[data-knight-physics="repel"]', "CURSOR: REPEL", target);
@@ -550,7 +571,7 @@ export class PortfolioI18nController {
     setText("#btn-go-stage06 span:last-child", "STAGE 14 // CONTACT", target);
     setHtml(
       "#stage-05-knight-ascii .knight-hint-text",
-      `<strong>DRAG TO ROTATE 360°, HOVER OR CLICK:</strong> 3D NEON-BLUE FLOWER IN LIVING ASCII · GLOWING MOON · MOUNTAINS &amp; FIREWORKS`,
+      `<strong>DRAG TO ROTATE 360°, HOVER OR CLICK:</strong> 3D NEON-BLUE ASCII FLOWER OVER PORTFOLIO COLLAGE · RUST/WASM PHYSICS &amp; FIREWORKS`,
       target
     );
 

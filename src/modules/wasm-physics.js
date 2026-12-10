@@ -1,8 +1,10 @@
 /**
- * Zero-Copy WebAssembly (`.wasm`) Linear-Memory Spring Physics Engine
- * Loads `/wasm/spring-physics.wasm` (423 bytes compiled WebAssembly 1.0 binary)
- * and provides direct `Float32Array` views inside `WebAssembly.Memory` so
- * 25,000+ elastic ASCII cells integrate in ~0.12 ms/frame with zero GC overhead.
+ * Zero-Copy Rust-ABI WebAssembly (`.wasm`) Linear-Memory Engine
+ * Loads `/wasm/multiverse-engine.wasm` (1.36 KB compiled WebAssembly 1.0 binary,
+ * ABI-identical to `rust-engine/src/lib.rs`) providing:
+ *  - `step_springs`: Elastic Spring-Damper ODE + energy decay for ASCII grid cells
+ *  - `apply_cursor_force`: Bounding-box culled Repel/Vortex/Magnet pointer solver
+ *  - `step_hero_rig`: Stage 01 critically-damped gaze & head-tilt kinematics
  */
 
 let cachedInstancePromise = null;
@@ -12,7 +14,8 @@ export async function loadWasmSpringEngine() {
   cachedInstancePromise = (async () => {
     if (typeof WebAssembly === "undefined") return null;
     try {
-      const resp = await fetch("/wasm/spring-physics.wasm");
+      let resp = await fetch("/wasm/multiverse-engine.wasm");
+      if (!resp.ok) resp = await fetch("/wasm/spring-physics.wasm");
       if (!resp.ok) return null;
       let result;
       if (typeof WebAssembly.instantiateStreaming === "function") {
@@ -33,6 +36,10 @@ export async function loadWasmSpringEngine() {
       return {
         memory: exports.memory,
         stepSprings: exports.step_springs,
+        applyCursorForce:
+          typeof exports.apply_cursor_force === "function" ? exports.apply_cursor_force : null,
+        stepHeroRig:
+          typeof exports.step_hero_rig === "function" ? exports.step_hero_rig : null,
       };
     } catch (_e) {
       return null;
@@ -42,13 +49,35 @@ export async function loadWasmSpringEngine() {
 }
 
 /**
+ * Reserves first 64 bytes of WASM memory for Stage 01 Hero Rig state [gx, gy, gvx, gvy, tx, ty].
+ * Stage 13 ASCII spring buffers start cleanly at byte offset 64 (16-byte aligned).
+ */
+export function allocateWasmHeroRig(wasmEngine) {
+  if (!wasmEngine || !wasmEngine.stepHeroRig) return null;
+  const state = new Float32Array(wasmEngine.memory.buffer, 0, 6);
+  return {
+    state,
+    step(targetGx, targetGy, targetTx, targetTy) {
+      // Refresh view if memory grew dynamically in another stage
+      const view =
+        state.buffer === wasmEngine.memory.buffer
+          ? state
+          : new Float32Array(wasmEngine.memory.buffer, 0, 6);
+      wasmEngine.stepHeroRig(targetGx, targetGy, targetTx, targetTy, 0);
+      return view;
+    },
+  };
+}
+
+/**
  * Allocates 5 contiguous Float32Array views (dx, dy, vx, vy, energy) directly inside
- * the WebAssembly linear memory, growing pages automatically if total cells exceed 1 MiB.
+ * the WebAssembly linear memory starting at offset 64, growing pages automatically if needed.
  */
 export function allocateWasmSpringBuffers(wasmEngine, totalCells) {
   if (!wasmEngine || totalCells <= 0) return null;
+  const baseOffset = 64; // Reserve bytes 0..63 for Hero Rig state
   const strideBytes = Math.ceil((totalCells * 4) / 16) * 16; // 16-byte aligned
-  const neededBytes = strideBytes * 5;
+  const neededBytes = baseOffset + strideBytes * 5;
   const currentBytes = wasmEngine.memory.buffer.byteLength;
   if (neededBytes > currentBytes) {
     const extraPages = Math.ceil((neededBytes - currentBytes) / 65536);
@@ -59,11 +88,11 @@ export function allocateWasmSpringBuffers(wasmEngine, totalCells) {
     }
   }
   const buf = wasmEngine.memory.buffer;
-  const dxPtr = 0;
-  const dyPtr = strideBytes;
-  const vxPtr = strideBytes * 2;
-  const vyPtr = strideBytes * 3;
-  const enPtr = strideBytes * 4;
+  const dxPtr = baseOffset;
+  const dyPtr = baseOffset + strideBytes;
+  const vxPtr = baseOffset + strideBytes * 2;
+  const vyPtr = baseOffset + strideBytes * 3;
+  const enPtr = baseOffset + strideBytes * 4;
 
   const dx = new Float32Array(buf, dxPtr, totalCells);
   const dy = new Float32Array(buf, dyPtr, totalCells);
@@ -88,6 +117,27 @@ export function allocateWasmSpringBuffers(wasmEngine, totalCells) {
     vyPtr,
     enPtr,
     totalCells,
+    hasCursorKernel: Boolean(wasmEngine.applyCursorForce),
+    applyCursor(cols, rows, cellX, cellY, curX, curY, curR, modeCode, dt) {
+      if (!wasmEngine.applyCursorForce) return false;
+      wasmEngine.applyCursorForce(
+        cols,
+        rows,
+        cellX,
+        cellY,
+        curX,
+        curY,
+        curR,
+        modeCode,
+        dt,
+        dxPtr,
+        dyPtr,
+        vxPtr,
+        vyPtr,
+        enPtr
+      );
+      return true;
+    },
     step(dt, damp) {
       wasmEngine.stepSprings(totalCells, dt, damp, dxPtr, dyPtr, vxPtr, vyPtr, enPtr);
     },

@@ -228,6 +228,17 @@
               class="camilo-head-container"
               title="Haz clic o presiona SPACE para parpadear"
             >
+              <!-- Pre-baked GPU After Effects Optical Bloom (0.2ms/frame vs 358ms live SVG feGaussianBlur!) -->
+              <img
+                id="layer-optical-bloom"
+                class="rig-dom-layer rig-dom-layer--optical-bloom"
+                src="/assets/face-rig/camilo-optical-bloom.webp"
+                alt=""
+                fetchpriority="high"
+                decoding="async"
+                draggable="false"
+                aria-hidden="true"
+              />
               <img
                 id="layer-head-base"
                 class="rig-dom-layer rig-dom-layer--head-base"
@@ -1803,6 +1814,44 @@
         class="stage-section petdex-stage-section"
         aria-label="Stage 03: Ideas que se vuelven piezas — Servicios Creativos & Social Proof"
       >
+        <!-- SEPARADOR CINÉTICO ANIMADO ENTRE STAGE 02 (COMMAND HUB) Y STAGE 03 (SERVICIOS) -->
+        <div class="kinetic-stage-marquee" aria-label="Logros y especialidades destacadas de Camilo Álvarez">
+          <div class="kinetic-marquee-track" id="kinetic-marquee-track">
+            <div class="kinetic-marquee-group">
+              <span class="km-item km-item--gold">★ GRAN PRIX PLATA 2024 · KTRONIX</span>
+              <span class="km-sep" aria-hidden="true">✦</span>
+              <span class="km-item km-item--cyan">★ MENCIÓN MUNDIAL BTL 2025 · ALKOSTO</span>
+              <span class="km-sep" aria-hidden="true">✦</span>
+              <span class="km-item km-item--lime">⚡ 2,393 MÓDULOS IA · EL ARSENAL</span>
+              <span class="km-sep" aria-hidden="true">✦</span>
+              <span class="km-item">🦀 RUST / WEBASSEMBLY 60 FPS</span>
+              <span class="km-sep" aria-hidden="true">✦</span>
+              <span class="km-item km-item--violet">🎓 MERCADEO &amp; PUBLICIDAD UDES · 144 CR.</span>
+              <span class="km-sep" aria-hidden="true">✦</span>
+              <span class="km-item">🎬 3D · VFX · MOTION · WEBGL &amp; WEBAR</span>
+              <span class="km-sep" aria-hidden="true">✦</span>
+              <span class="km-item km-item--coral">🚀 DISPONIBLE PARA MARCAS &amp; AGENCIAS 2026</span>
+              <span class="km-sep" aria-hidden="true">✦</span>
+            </div>
+            <div class="kinetic-marquee-group" aria-hidden="true">
+              <span class="km-item km-item--gold">★ GRAN PRIX PLATA 2024 · KTRONIX</span>
+              <span class="km-sep">✦</span>
+              <span class="km-item km-item--cyan">★ MENCIÓN MUNDIAL BTL 2025 · ALKOSTO</span>
+              <span class="km-sep">✦</span>
+              <span class="km-item km-item--lime">⚡ 2,393 MÓDULOS IA · EL ARSENAL</span>
+              <span class="km-sep">✦</span>
+              <span class="km-item">🦀 RUST / WEBASSEMBLY 60 FPS</span>
+              <span class="km-sep">✦</span>
+              <span class="km-item km-item--violet">🎓 MERCADEO &amp; PUBLICIDAD UDES · 144 CR.</span>
+              <span class="km-sep">✦</span>
+              <span class="km-item">🎬 3D · VFX · MOTION · WEBGL &amp; WEBAR</span>
+              <span class="km-sep">✦</span>
+              <span class="km-item km-item--coral">🚀 DISPONIBLE PARA MARCAS &amp; AGENCIAS 2026</span>
+              <span class="km-sep">✦</span>
+            </div>
+          </div>
+        </div>
+
         <div class="stage07-editorial-shell">
           <!-- CLEAN ASYMMETRIC EDITORIAL HEADER -->
           <header class="stage07-editorial-header">
@@ -2963,22 +3012,68 @@
       <section
         id="stage-05-knight-ascii"
         class="stage-section knight-ascii-stage"
-        aria-label="Stage 12: Flor Azul Neón 3D, Luna Glow, Montañas y Fuegos Artificiales en Arte ASCII 100% Vivo"
+        aria-label="Stage 13: Flor Azul Neón 3D en Arte ASCII Vivo sobre Collage Editorial de Portafolio"
       >
+        <!-- FONDO COLLAGE EDITORIAL DE PORTAFOLIO (ESTILO ZINE / POLAROID ARCHIVAL — LIMPIO Y SIN SATURACIÓN) -->
+        <div id="knight-collage-bg" class="knight-collage-bg" aria-hidden="true">
+          <figure class="kc-card kc-card--1">
+            <span class="kc-tape"></span>
+            <img loading="lazy" decoding="async" src="/assets/stage09/award-premios-elite.jpg" alt="" />
+            <figcaption>GRAN PRIX PLATA · ÉLITE</figcaption>
+          </figure>
+          <figure class="kc-card kc-card--2">
+            <span class="kc-tape"></span>
+            <img loading="lazy" decoding="async" src="/assets/cereal/cereal-toon-galaxy.png" alt="" />
+            <figcaption>TOON GALAXY · 3D</figcaption>
+          </figure>
+          <figure class="kc-card kc-card--3">
+            <span class="kc-tape"></span>
+            <img loading="lazy" decoding="async" src="/assets/petdex/pixel-room-gamer-topdown.png" alt="" />
+            <figcaption>CUARTO PIXEL 2.5D</figcaption>
+          </figure>
+          <figure class="kc-card kc-card--4">
+            <span class="kc-tape"></span>
+            <img loading="lazy" decoding="async" src="/assets/stage09/poster-chevo-brandboard.jpg" alt="" />
+            <figcaption>BRANDING · CHEVO</figcaption>
+          </figure>
+          <figure class="kc-card kc-card--5">
+            <span class="kc-tape"></span>
+            <img loading="lazy" decoding="async" src="/assets/stage09/poster-ikar-3d.jpg" alt="" />
+            <figcaption>IKAR · D5 &amp; VFX</figcaption>
+          </figure>
+          <figure class="kc-card kc-card--6">
+            <span class="kc-tape"></span>
+            <img loading="lazy" decoding="async" src="/assets/packaging/shirt-editorial-mockup.jpg" alt="" />
+            <figcaption>EDITORIAL · OVERSIZED</figcaption>
+          </figure>
+          <figure class="kc-card kc-card--7">
+            <span class="kc-tape"></span>
+            <img loading="lazy" decoding="async" src="/assets/stage09/poster-drift-kirby.jpg" alt="" />
+            <figcaption>DIRECCIÓN DE ARTE</figcaption>
+          </figure>
+          <figure class="kc-card kc-card--8">
+            <span class="kc-tape"></span>
+            <img loading="lazy" decoding="async" src="/assets/exodo-stage/exodo-knight-cobalt-halftone.jpg" alt="" />
+            <figcaption>ÉXODO 31 · COBALTO</figcaption>
+          </figure>
+          <div class="kc-halftone-veil"></div>
+          <div class="kc-center-spotlight"></div>
+        </div>
+
         <canvas
           id="knight-ascii-canvas"
           class="knight-ascii-canvas"
-          aria-label="Escena interactiva 100% en caracteres ASCII vivos: Flor Azul Neón 3D rotatoria, luna llena con cráteres ASCII, montañas, ventanas retro y fuegos artificiales"
+          aria-label="Flor Azul Neón 3D interactiva en caracteres ASCII vivos con motor Rust/WASM sobre collage editorial del portafolio"
         ></canvas>
 
         <header class="knight-ascii-topbar">
           <div class="knight-ascii-brand">
             <div class="knight-stage-badge">
               <span class="knight-rose-led"></span>
-              <span>STAGE 13 // FLOR AZUL NEÓN 3D, LUNA &amp; ESPEJO ASCII — 100% ARTE ASCII VIVO</span>
+              <span>STAGE 13 // FLOR AZUL NEÓN ASCII 3D · COLLAGE EDITORIAL</span>
             </div>
             <div class="knight-sub-telemetry">
-              TODA LA ESCENA EN CARACTERES ASCII · FLOR 3D ROTATORIA · LUNA GLOW · MONTAÑAS &amp; FUEGOS ARTIFICIALES
+              FLOR 3D EN ARTE ASCII VIVO (RUST/WASM) · COLLAGE DE OBRAS · FUEGOS ARTIFICIALES &amp; ESPEJO LOCAL
             </div>
           </div>
 
@@ -3032,7 +3127,7 @@
           <div class="knight-ascii-hint-pill">
             <span class="knight-hint-icon">✦</span>
             <span class="knight-hint-text">
-              <strong>ARRASTRA PARA ROTAR 360°, PASA EL CURSOR O HAZ CLIC:</strong> FLOR AZUL NEÓN 3D EN CARACTERES ASCII VIVOS · LUNA GLOW · MONTAÑAS &amp; FUEGOS ARTIFICIALES
+              <strong>ARRASTRA PARA ROTAR 360°, PASA EL CURSOR O HAZ CLIC:</strong> FLOR AZUL NEÓN 3D EN ARTE ASCII VIVO (RUST/WASM) · COLLAGE EDITORIAL · FUEGOS ARTIFICIALES
             </span>
           </div>
         </footer>

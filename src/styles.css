@@ -392,12 +392,7 @@ body {
   align-items: center;
   justify-content: center;
   transform-style: preserve-3d;
-  filter:
-    brightness(1.06)
-    contrast(1.04)
-    drop-shadow(0 0 18px rgba(255, 228, 255, 0.28))
-    drop-shadow(0 0 48px rgba(168, 85, 247, 0.42))
-    drop-shadow(0 0 95px rgba(126, 34, 206, 0.28));
+  filter: none;
 }
 
 .camilo-head-container {
@@ -406,9 +401,34 @@ body {
   height: 100%;
   cursor: pointer;
   transform-style: preserve-3d;
-  transition: transform 0.12s ease-out;
-  /* After Effects Optical Glow (SVG filter defined in index.html, applied to the DOM rig) */
-  filter: url(#ae-face-glow);
+  will-change: transform;
+  /* Zero live SVG feGaussianBlur! Pre-baked GPU optical bloom sprite renders at 60 FPS! */
+  filter: none;
+}
+
+.rig-dom-layer--optical-bloom {
+  position: absolute;
+  left: -21.05%;
+  top: -22.22%;
+  width: 142.1%;
+  height: 144.44%;
+  z-index: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.96;
+  will-change: transform, opacity;
+  animation: gpuOpticalBloomBreath 4.2s ease-in-out infinite;
+}
+
+@keyframes gpuOpticalBloomBreath {
+  0%, 100% {
+    opacity: 0.90;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.028);
+  }
 }
 
 .ae-filter-defs {
@@ -10377,30 +10397,30 @@ html.is-mobile-device .mobile-landscape-btn .mlb-label {
    4. STAGE 01 1024px TOPBAR OVERFLOW FIX + ACCESSIBLE >= 44px MOBILE TOUCH TARGETS
    ============================================================================ */
 
-/* 1. STAGE 01 AUTHENTIC AFTER EFFECTS OPTICAL FACE GLOW (Exact match to Camilo's reference!) */
+/* 1. STAGE 01 60 FPS GPU-NATIVE OPTICAL FACE GLOW (Pre-baked .webp bloom sprite — zero CPU SVG blur lag!) */
 .camilo-rig-wrap {
   position: relative;
-  filter:
-    brightness(1.06)
-    contrast(1.04)
-    drop-shadow(0 0 18px rgba(255, 228, 255, 0.28))
-    drop-shadow(0 0 48px rgba(168, 85, 247, 0.42))
-    drop-shadow(0 0 95px rgba(126, 34, 206, 0.28)) !important;
+  filter: none !important;
 }
 
 .camilo-head-container {
-  filter: url(#ae-face-glow) !important;
+  filter: none !important;
   will-change: transform;
 }
 
-@media (max-width: 900px), (pointer: coarse) {
-  .camilo-rig-wrap {
-    filter:
-      brightness(1.06)
-      contrast(1.04)
-      drop-shadow(0 0 16px rgba(255, 228, 255, 0.28))
-      drop-shadow(0 0 42px rgba(168, 85, 247, 0.44))
-      drop-shadow(0 0 82px rgba(126, 34, 206, 0.28)) !important;
+.vortex-canvas {
+  will-change: transform, opacity;
+  animation: crtAmbientPulse 5.2s ease-in-out infinite;
+}
+
+@keyframes crtAmbientPulse {
+  0%, 100% {
+    opacity: 0.86;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.045);
   }
 }
 
@@ -12065,4 +12085,267 @@ html.is-mobile-landscape #stage-01-portada .game-topbar {
 
 html.is-mobile-landscape #stage-01-portada .camilo-rig-wrap {
   width: min(52svh, 215px) !important;
+}
+
+/* ============================================================================
+   KINETIC MARQUEE STAGE SEPARATOR (STAGE 02 -> STAGE 03 · 60 FPS GPU LOOP)
+   ============================================================================ */
+#stage-07-petdex.petdex-stage-section {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+}
+
+.kinetic-stage-marquee {
+  position: relative;
+  z-index: 8;
+  width: 100%;
+  flex-shrink: 0;
+  margin: 0 0 8px;
+  padding: 9px 0;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 6px,
+      transparent 6px,
+      transparent 14px
+    ),
+    #0b0618;
+  border-top: 2.5px solid #ffffff;
+  border-bottom: 2.5px solid #ffffff;
+  box-shadow:
+    0 5px 0 #facc15,
+    0 9px 0 #090612,
+    0 14px 28px rgba(0, 0, 0, 0.55);
+  transform: rotate(-0.55deg);
+}
+
+.kinetic-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: kineticMarqueeScroll 26s linear infinite;
+}
+
+.kinetic-stage-marquee:hover .kinetic-marquee-track {
+  animation-play-state: paused;
+}
+
+.kinetic-marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-right: 18px;
+  flex-shrink: 0;
+}
+
+.km-item {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #f8fafc;
+}
+
+.km-item--gold {
+  padding: 2px 8px;
+  background: #facc15;
+  color: #090612;
+  border: 1.5px solid #090612;
+  box-shadow: 2px 2px 0 #ffffff;
+}
+
+.km-item--cyan {
+  color: #38bdf8;
+}
+
+.km-item--lime {
+  padding: 2px 8px;
+  background: #d9ff3f;
+  color: #090612;
+  border: 1.5px solid #090612;
+  box-shadow: 2px 2px 0 #a855f7;
+}
+
+.km-item--violet {
+  color: #d8b4fe;
+}
+
+.km-item--coral {
+  padding: 2px 8px;
+  background: #f43f5e;
+  color: #ffffff;
+  border: 1.5px solid #ffffff;
+}
+
+.km-sep {
+  color: #facc15;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+@keyframes kineticMarqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-marquee-track {
+    animation: none;
+  }
+}
+
+html.is-mobile-device .kinetic-stage-marquee {
+  margin: 0 0 14px;
+  padding: 7px 0;
+  transform: none;
+}
+
+html.is-mobile-device .km-item {
+  font-size: 9.5px;
+}
+
+/* ============================================================================
+   STAGE 13: EDITORIAL PORTFOLIO COLLAGE BACKGROUND + LUMINOUS ASCII FLOWER
+   Replaces the oversaturated ASCII mountain sky with a curated archival
+   scrapbook collage of Camilo's real works behind the 60 FPS Neon ASCII Flower.
+   ============================================================================ */
+#stage-05-knight-ascii.knight-ascii-stage {
+  background:
+    radial-gradient(circle at 50% 48%, #07143b 0%, #04091f 52%, #020410 100%);
+}
+
+#stage-05-knight-ascii .knight-ascii-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: transparent;
+}
+
+.knight-collage-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.kc-card {
+  position: absolute;
+  margin: 0;
+  padding: 6px 6px 20px;
+  background: #f4efe6;
+  border: 2.5px solid #090612;
+  box-shadow:
+    5px 5px 0 rgba(56, 189, 248, 0.38),
+    10px 14px 28px rgba(0, 0, 0, 0.72);
+  opacity: 0.58;
+  filter: saturate(0.84) contrast(1.06) brightness(0.86);
+  transition: opacity 0.3s ease;
+}
+
+.kc-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 1.5px solid #090612;
+  background: #0b0718;
+}
+
+.kc-card figcaption {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #090612;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kc-tape {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 54px;
+  height: 16px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgba(250, 204, 21, 0.78);
+  border: 1px solid rgba(9, 6, 18, 0.45);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Curated Perimeter Scrapbook Composition — Keeps the center dark & open for the Neon ASCII Flower! */
+.kc-card--1 { left: 2.5%;  top: 12%;   width: 185px; height: 145px; transform: rotate(-7deg); }
+.kc-card--2 { left: 5.5%;  top: 43%;   width: 165px; height: 185px; transform: rotate(5deg); }
+.kc-card--3 { left: 2.8%;  bottom: 9%; width: 205px; height: 132px; transform: rotate(-4deg); }
+.kc-card--4 { left: 21%;   top: 14%;   width: 155px; height: 120px; transform: rotate(4deg); opacity: 0.30; }
+
+.kc-card--5 { right: 3%;   top: 13%;   width: 195px; height: 142px; transform: rotate(6deg); }
+.kc-card--6 { right: 5.5%; top: 43%;   width: 168px; height: 185px; transform: rotate(-5deg); }
+.kc-card--7 { right: 3%;   bottom: 9%; width: 190px; height: 145px; transform: rotate(4deg); }
+.kc-card--8 { right: 21%;  bottom: 11%; width: 160px; height: 130px; transform: rotate(-6deg); opacity: 0.32; }
+
+.kc-halftone-veil {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(2, 6, 28, 0.56) 0%, rgba(3, 9, 34, 0.28) 50%, rgba(2, 5, 22, 0.68) 100%);
+  background-size: 14px 14px, 100% 100%;
+}
+
+/* Deep dark center vignette so the glowing Neon Blue ASCII Flower ALWAYS has 100% crisp contrast! */
+.kc-center-spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 42% 58% at 50% 50%,
+    rgba(2, 7, 30, 0.86) 0%,
+    rgba(3, 10, 38, 0.64) 48%,
+    rgba(2, 5, 22, 0.12) 100%
+  );
+}
+
+html.is-mobile-device .kc-card {
+  opacity: 0.34;
+  padding: 4px 4px 14px;
+}
+
+html.is-mobile-device .kc-card figcaption {
+  font-size: 7px;
+  bottom: 2px;
+}
+
+html.is-mobile-portrait .kc-card--4,
+html.is-mobile-portrait .kc-card--8 {
+  display: none;
+}
+
+html.is-mobile-portrait .kc-card--1 { left: 2%; top: 14%; width: 118px; height: 96px; }
+html.is-mobile-portrait .kc-card--2 { left: 1%; top: 46%; width: 104px; height: 118px; }
+html.is-mobile-portrait .kc-card--3 { left: 2%; bottom: 10%; width: 126px; height: 84px; }
+html.is-mobile-portrait .kc-card--5 { right: 2%; top: 14%; width: 118px; height: 96px; }
+html.is-mobile-portrait .kc-card--6 { right: 1%; top: 46%; width: 104px; height: 118px; }
+html.is-mobile-portrait .kc-card--7 { right: 2%; bottom: 10%; width: 122px; height: 92px; }
+
+html.is-mobile-landscape .kc-card {
+  width: 118px;
+  height: 86px;
 }

@@ -1,0 +1,15 @@
+[package]
+name = "multiverse-wasm-engine"
+version = "2.0.0"
+edition = "2021"
+description = "Zero-allocation Rust -> WebAssembly physics & ASCII 3D projection engine for Camilo Alvarez Multiverse Portfolio"
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

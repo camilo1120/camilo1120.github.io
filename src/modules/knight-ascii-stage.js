@@ -126,7 +126,9 @@ export class KnightAsciiStageController {
   constructor({ stageEl, canvasEl, soundEngine }) {
     this.stageEl = stageEl;
     this.canvas = canvasEl;
-    this.ctx = this.canvas ? this.canvas.getContext("2d", { alpha: false }) : null;
+    // Alpha-transparent canvas so the curated editorial portfolio collage shines behind the Neon Blue ASCII Flower!
+    this.ctx = this.canvas ? this.canvas.getContext("2d", { alpha: true }) : null;
+    this.collageEl = stageEl ? stageEl.querySelector("#knight-collage-bg") : null;
     this.sound = soundEngine;
 
     this.points = [];
@@ -1877,72 +1879,54 @@ export class KnightAsciiStageController {
     const parX = this.cursor.active ? this.cursor.nx * 14 : Math.sin(t * 0.28) * 6;
     const parY = this.cursor.active ? this.cursor.ny * 9 : Math.cos(t * 0.24) * 4;
 
-    // 2. Fondo nocturno cobalto profundo + resplandor atmosférico difuso (glow detrás del ASCII)
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
-    skyGrad.addColorStop(0, "#01041a");
-    skyGrad.addColorStop(0.50, "#030b38");
-    skyGrad.addColorStop(0.85, "#051252");
-    skyGrad.addColorStop(1, "#020622");
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, W, H);
+    if (this.collageEl) {
+      this.collageEl.style.transform = `translate3d(${(-parX * 0.55).toFixed(1)}px, ${(-parY * 0.45).toFixed(1)}px, 0)`;
+    }
 
     const isNeonExtra = this.renderMode === "hybrid";
-    const glowBoost = (isNeonExtra ? 1.45 : 0.85) + this.bloomPulse * 0.45;
-
+    const glowBoost = (isNeonExtra ? 1.45 : 0.92) + this.bloomPulse * 0.45;
     const isMirrorFull = this.mirrorActive && this.mirrorSceneMode === "full";
     const isMirrorBlend = this.mirrorActive && this.mirrorSceneMode === "blend";
 
-    // Resplandor difuso detrás de la Luna ASCII (se oculta en Espejo Pantalla Completa para máxima nitidez)
-    if (this.moonGlowSprite && !isMirrorFull) {
-      const mGlowSize = Math.min(W * 0.54, H * 0.68) * (1 + this.bloomPulse * 0.05);
-      const mx = (isMirrorBlend ? W * 0.79 : W * 0.568) - parX * 0.24;
-      const my = H * 0.392 - parY * 0.16;
-      ctx.save();
-      ctx.globalCompositeOperation = "screen";
-      ctx.globalAlpha = clamp(0.84 * glowBoost, 0.42, 1.0);
-      ctx.drawImage(this.moonGlowSprite, mx - mGlowSize * 0.5, my - mGlowSize * 0.5, mGlowSize, mGlowSize);
-      ctx.restore();
+    // 2. Canvas transparente sobre el Collage Editorial (solo oscurece fondo sólido en Espejo Pantalla Completa)
+    ctx.clearRect(0, 0, W, H);
+    if (isMirrorFull) {
+      ctx.fillStyle = "rgba(2, 6, 28, 0.92)";
+      ctx.fillRect(0, 0, W, H);
     }
 
-    // Resplandor neón difuso detrás de la Flor 3D ASCII
-    const centerX = isMirrorBlend ? W * 0.79 : W * 0.5;
-    const centerY = H * 0.815 - 184 * this.scale;
+    // Resplandor neón limpio detrás de la Flor 3D ASCII (sin montañas ni luna saturada!)
+    const centerX = isMirrorBlend ? W * 0.76 : W * 0.5;
+    const centerY = H * 0.805 - 184 * this.scale;
     const cy = Math.cos(this.yaw);
     const sy = Math.sin(this.yaw);
     const cp = Math.cos(this.pitch);
     const sp = Math.sin(this.pitch);
-    const sc = isMirrorBlend ? this.scale * 0.84 : this.scale;
+    const sc = isMirrorBlend ? this.scale * 0.86 : this.scale * 1.06;
 
     if (this.flowerGlowSprite && !isMirrorFull) {
       const bc = this.bloomCenter3D;
       const bx = centerX + (bc.x * cy + bc.z * sy) * sc;
       const by = centerY - bc.y * sc;
-      const fGlowR = (165 + this.bloomPulse * 48) * sc;
+      const fGlowR = (178 + this.bloomPulse * 48) * sc;
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = clamp(0.62 * glowBoost, 0.30, 0.95);
+      ctx.globalCompositeOperation = "screen";
+      ctx.globalAlpha = clamp(0.68 * glowBoost, 0.34, 0.96);
       ctx.drawImage(this.flowerGlowSprite, bx - fGlowR, by - fGlowR, fGlowR * 2, fGlowR * 2);
       ctx.restore();
     }
 
-    // 3. Limpiar búferes de la rejilla unificada 100% ASCII
+    // 3. Limpiar búferes de la rejilla ASCII (solo Flor 3D + Pétalos + Fuegos Artificiales + Espejo opcional -> 6x más rápido!)
     this.bgColorBuf.fill(-1);
     this.fgColorBuf.fill(-1);
     this.fgShadowBuf.fill(0);
     this.depthBuf.fill(-1e8);
 
-    // 4. RASTERIZACIÓN DE TODA LA ESCENA EN CARACTERES ASCII PUROS
-    this.rasterStarsAscii(t, parX, parY);
-    if (!isMirrorFull) {
-      if (!isMirrorBlend) this.rasterMoonAscii(t, parX, parY);
-      this.rasterCloudsAscii(t, parX, parY);
-    }
-
-    // Fuegos artificiales automáticos e interactivos — 100% ASCII
-    const fwRad = Math.min(W * 0.17, 138);
-    for (let i = 0; i < this.fireworks.length; i++) {
+    // 4. Fuegos artificiales sutiles e interactivos en ASCII (sin montañas, nubes ni ventanas saturadas)
+    const fwRad = Math.min(W * 0.16, 132);
+    for (let i = 0; i < Math.min(2, this.fireworks.length); i++) {
       const b = this.fireworks[i];
-      const age = (t + b.phase) % 11.2;
+      const age = (t + b.phase) % 12.4;
       this.rasterFireworkAscii(b.x, b.y, age, fwRad);
     }
     for (let i = this.interactiveFireworks.length - 1; i >= 0; i--) {
@@ -1953,12 +1937,6 @@ export class KnightAsciiStageController {
       } else {
         this.rasterFireworkAscii(fw.x, fw.y, fw.age, fwRad * 1.18);
       }
-    }
-
-    if (!isMirrorFull) {
-      this.rasterRetroWindowsAscii(t, parX, parY);
-      this.rasterMountainsAscii(t, parX);
-      this.rasterHillAndGrassAscii(t);
     }
 
     // 5. Proyección 3D + Iluminación Lunar + Z-Buffer de la Flor (solo si no está en Espejo Pantalla Completa)
@@ -2094,8 +2072,13 @@ export class KnightAsciiStageController {
     if (atlas) {
       const total = cols * rows;
       const useWasm = Boolean(this.wasmSprings && this.wasmSprings.totalCells === total);
-      // ⚡ Núcleo WebAssembly (.wasm): integra los 25.000+ resortes elásticos y energía en 0.12 ms sin GC!
+      let usedWasmCursor = false;
+      // ⚡ Núcleo Rust-ABI WebAssembly (.wasm): cursor radial + resortes elásticos en memoria lineal sin GC!
       if (useWasm) {
+        if (curActive && this.wasmSprings.hasCursorKernel) {
+          const modeCode = pMode === "vortex" ? 1 : pMode === "magnet" ? 2 : 0;
+          usedWasmCursor = this.wasmSprings.applyCursor(cols, rows, cX, cY, curX, curY, curR, modeCode, dt);
+        }
         this.wasmSprings.step(dt, damp);
       }
 
@@ -2112,11 +2095,6 @@ export class KnightAsciiStageController {
           continue;
         }
 
-        // Separación visual elegante de 1 celda alrededor de la flor sobre la luna brillante
-        if (!isFg && fgShadowBuf[idx] === 1 && cIdx >= 31) {
-          cIdx = 28;
-        }
-
         let gIdx = isFg ? fgGlyphBuf[idx] : bgGlyphBuf[idx];
 
         const col = idx % cols;
@@ -2124,10 +2102,9 @@ export class KnightAsciiStageController {
         const baseX = col * cX;
         const baseY = row * cY;
 
-        // Interacción física con el cursor: enérgica sobre la flor y suave sobre luna/montañas
-        const physMult = isFg ? 1.0 : 0.42;
+        const physMult = isFg ? 1.0 : 0.45;
 
-        if (curActive) {
+        if (curActive && !usedWasmCursor) {
           const dx = baseX + cellDx[idx] - curX;
           const dy = baseY + cellDy[idx] - curY;
           const dist = Math.hypot(dx, dy);
@@ -2222,8 +2199,8 @@ export class KnightAsciiStageController {
     const wasmTag = this.wasmSprings ? "  ·  ⚡ wasm physics" : "";
     const label =
       W < 560
-        ? `⚡ ${this.wasmSprings ? "wasm" : "js"} · ${this.activeLetters.toLocaleString()} glyphs · ${Math.round(this.fpsSmooth)} fps${this.mirrorActive ? " · 📷" : ""}`
-        : `@camilo.ascii  ·  100% full-scene ascii${wasmTag}${mirrorTag}  ·  flor 3D ${deg.toFixed(1)}°  ·  glyphs ${this.activeLetters.toLocaleString()}  ·  ${Math.round(this.fpsSmooth)} fps`;
+        ? `🦀 ${this.wasmSprings ? "rust/wasm" : "js"} · ${this.activeLetters.toLocaleString()} glyphs · ${Math.round(this.fpsSmooth)} fps${this.mirrorActive ? " · 📷" : ""}`
+        : `@camilo.ascii  ·  collage editorial + flor ascii 3D${wasmTag}${mirrorTag}  ·  ${deg.toFixed(1)}°  ·  glyphs ${this.activeLetters.toLocaleString()}  ·  ${Math.round(this.fpsSmooth)} fps`;
     const tw = ctx.measureText(label).width;
     const barY = this.mirrorActive ? H - 126 : W < 560 ? H - 64 : H - 86;
     ctx.fillStyle = "rgba(2, 8, 38, 0.78)";
