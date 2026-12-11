@@ -219,6 +219,9 @@ export class KnightAsciiStageController {
     this.mirrorSampleW = 0;
     this.mirrorSampleH = 0;
     this.mirrorLastSampleAt = 0;
+    this.mirrorLcdPrevLum = null;
+    this.mirrorLcdGridW = 104;
+    this.mirrorLcdGridH = 62;
 
     this.init();
   }
@@ -986,11 +989,11 @@ export class KnightAsciiStageController {
       if (labelSpan) {
         labelSpan.textContent = this.mirrorActive
           ? isEn
-            ? "MIRROR: ON"
-            : "ESPEJO: ON"
+            ? "LCD MIRROR: ON"
+            : "ESPEJO LCD: ON"
           : isEn
-            ? "ASCII MIRROR"
-            : "ESPEJO ASCII";
+            ? "LCD MIRROR"
+            : "ESPEJO LCD";
       }
     }
     if (this.mirrorLayoutBtn) {
@@ -1020,24 +1023,24 @@ export class KnightAsciiStageController {
       const sc = snapCanvas.getContext("2d");
       sc.drawImage(this.canvas, 0, 0);
 
-      // Sello sutil viral para compartir en LinkedIn / TikTok
+      // Sello retro Nokia LCD para compartir en LinkedIn / TikTok / Instagram
       const dpr = this.dpr || 1;
       sc.save();
       sc.scale(dpr, dpr);
-      const stamp = "✦ ESPEJO ASCII EN VIVO · @camilo.ascii · CAMILO ÁLVAREZ 2026";
+      const stamp = "✦ NOKIA LCD 1-BIT MIRROR · @camilo.ascii · CAMILO ÁLVAREZ 2026";
       sc.font = '800 12px "JetBrains Mono", monospace';
       const tw = sc.measureText(stamp).width;
-      sc.fillStyle = "rgba(2, 8, 38, 0.86)";
+      sc.fillStyle = "rgba(4, 18, 4, 0.90)";
       sc.fillRect(16, 16, tw + 22, 26);
-      sc.strokeStyle = "#38bdf8";
-      sc.lineWidth = 1.5;
+      sc.strokeStyle = "#39ff14";
+      sc.lineWidth = 1.6;
       sc.strokeRect(16, 16, tw + 22, 26);
-      sc.fillStyle = "#bae6fd";
+      sc.fillStyle = "#86ff6b";
       sc.fillText(stamp, 27, 33);
       sc.restore();
 
       const link = document.createElement("a");
-      link.download = `camilo-espejo-ascii-${Date.now()}.png`;
+      link.download = `camilo-nokia-lcd-mirror-${Date.now()}.png`;
       link.href = snapCanvas.toDataURL("image/png");
       document.body.appendChild(link);
       link.click();
@@ -1055,165 +1058,422 @@ export class KnightAsciiStageController {
   }
 
   /**
-   * 9. ESPEJO ASCII EN VIVO (100% LOCAL EN CANVAS — PRIMER PLANO DE ALTO CONTRASTE)
-   * Convierte la cámara del PC en tiempo real a arte ASCII azul eléctrico / cian / blanco
-   * con auto-exposición adaptativa (se ve nítido incluso en habitaciones oscuras gamer).
+   * 9. ESPEJO RETRO NOKIA 3310 LCD VERDE NEÓN (1-BIT ORDERED BAYER 4x4 DITHERING)
+   * 100% local en navegador: convierte la webcam en tiempo real a pantalla LCD retroiluminada
+   * verde fósforo con trama Bayer 4x4 nítida, icono de antena, batería y tipografía pixel "Menu".
    */
-  rasterAsciiMirror(t, nowMs) {
+  renderNokiaLcdMirror(ctx, W, H, t, nowMs) {
     if (!this.mirrorActive) return;
 
-    const cols = this.cols;
-    const rows = this.rows;
     const isBlend = this.mirrorSceneMode === "blend";
-    const startCol = Math.floor(cols * (isBlend ? 0.05 : 0.11));
-    const endCol = Math.floor(cols * (isBlend ? 0.60 : 0.89));
-    const startRow = Math.floor(rows * 0.12);
-    const endRow = Math.floor(rows * 0.84);
-    const spanC = Math.max(1, endCol - startCol);
-    const spanR = Math.max(1, endRow - startRow);
+    const gridW = this.mirrorLcdGridW; // 104 dot-matrix columns
+    const gridH = this.mirrorLcdGridH; // 62 dot-matrix rows
 
-    // Marco wireframe ASCII alrededor del espejo activo
-    for (let c = startCol - 1; c <= endCol; c++) {
-      if (c < 1 || c >= cols - 1) continue;
-      if (startRow - 1 >= 1) {
-        const iTop = (startRow - 1) * cols + c;
-        this.fgColorBuf[iTop] = 33;
-        this.fgGlyphBuf[iTop] = c === startCol - 1 ? G.BOX_TL : c === endCol ? G.BOX_TR : G.BOX_H;
-      }
-      if (endRow < rows - 1) {
-        const iBot = endRow * cols + c;
-        this.fgColorBuf[iBot] = 32;
-        this.fgGlyphBuf[iBot] = c === startCol - 1 ? G.BOX_BL : c === endCol ? G.BOX_BR : G.BOX_H;
-      }
-    }
-    for (let r = startRow; r < endRow; r++) {
-      if (startCol - 1 >= 1) {
-        const iL = r * cols + (startCol - 1);
-        this.fgColorBuf[iL] = 32;
-        this.fgGlyphBuf[iL] = G.BOX_V;
-      }
-      if (endCol < cols - 1) {
-        const iR = r * cols + endCol;
-        this.fgColorBuf[iR] = 32;
-        this.fgGlyphBuf[iR] = G.BOX_V;
-      }
+    // 1. Fondo oscuro cinematográfico en modo pantalla completa para que el verde LCD brille al máximo
+    ctx.save();
+    if (!isBlend) {
+      ctx.fillStyle = "rgba(2, 6, 3, 0.88)";
+      ctx.fillRect(0, 0, W, H);
     }
 
-    // Fallback interactivo en primer plano si la pestaña no tiene permiso de cámara aún
-    if (
-      this.mirrorDemoFallback ||
-      !this.mirrorVideo ||
-      this.mirrorVideo.readyState < 2 ||
-      !this.mirrorVideo.videoWidth
-    ) {
-      const cx = startCol + spanC * (0.5 + this.cursor.nx * 0.08);
-      const cy = startRow + spanR * (0.42 + this.cursor.ny * 0.05);
-      const headR = Math.min(spanC * 0.13, spanR * 0.21);
+    // 2. Geometría del visor LCD curvo estilo Nokia 3310 (proporción 1.66:1, respetando topbar y HUD inferior)
+    const topSafe = W < 640 ? 116 : 138;
+    const botSafe = W < 640 ? 156 : 134;
+    const availH = Math.max(180, H - topSafe - botSafe);
+    const availW = isBlend ? Math.max(240, W * 0.56) : Math.max(260, W - (W < 640 ? 28 : 140));
 
-      for (let row = startRow; row < endRow; row++) {
-        for (let col = startCol; col < endCol; col++) {
-          const idx = row * cols + col;
-          const dx = (col - cx) / Math.max(1, headR);
-          const dy = (row - cy) / Math.max(1, headR);
-          const headDist = Math.hypot(dx * 1.05, dy * 0.84);
-          const shoulderDist = Math.hypot(dx * 0.52, (dy - 1.9) * 0.68);
-          const inHead = headDist < 1.0;
-          const inBody = shoulderDist < 1.08 && dy > 0.65;
-          if (!inHead && !inBody) {
-            // Sutil rejilla escáner de fondo dentro del espejo
-            if ((row + Math.floor(t * 8)) % 6 === 0 && col % 4 === 0) {
-              this.fgColorBuf[idx] = 28;
-              this.fgGlyphBuf[idx] = G.DOT;
-            }
-            continue;
+    let lcdW = Math.min(availW, availH * 1.66, isBlend ? 640 : 820);
+    let lcdH = lcdW / 1.66;
+    if (lcdH > availH) {
+      lcdH = availH;
+      lcdW = lcdH * 1.66;
+    }
+
+    const lcdX = isBlend ? Math.max(20, W * 0.34 - lcdW * 0.5) : (W - lcdW) * 0.5;
+    const lcdY = topSafe + (availH - lcdH) * 0.46;
+
+    // Trazo curvo clásico de pantalla Nokia LCD retroiluminada (arcos suaves en los 4 lados)
+    const traceCurvedLcd = (x, y, w, h, bowY = h * 0.022, bowX = w * 0.012, r = Math.min(w, h) * 0.03) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y + bowY);
+      ctx.quadraticCurveTo(x + w * 0.5, y - bowY * 0.55, x + w - r, y + bowY);
+      ctx.quadraticCurveTo(x + w, y + bowY, x + w - bowX * 0.25, y + r + bowY);
+      ctx.quadraticCurveTo(x + w + bowX, y + h * 0.5, x + w - bowX * 0.25, y + h - r - bowY);
+      ctx.quadraticCurveTo(x + w, y + h - bowY, x + w - r, y + h - bowY);
+      ctx.quadraticCurveTo(x + w * 0.5, y + h + bowY * 0.65, x + r, y + h - bowY);
+      ctx.quadraticCurveTo(x, y + h - bowY, x + bowX * 0.25, y + h - r - bowY);
+      ctx.quadraticCurveTo(x - bowX, y + h * 0.5, x + bowX * 0.25, y + r + bowY);
+      ctx.quadraticCurveTo(x, y + bowY, x + r, y + bowY);
+      ctx.closePath();
+    };
+
+    // 3. Halo verde fósforo exterior (resplandor de retroiluminación LCD contra carcasa oscura)
+    ctx.save();
+    traceCurvedLcd(lcdX, lcdY, lcdW, lcdH);
+    ctx.shadowColor = "rgba(57, 255, 20, 0.78)";
+    ctx.shadowBlur = W < 640 ? 28 : 48;
+    const bgGrad = ctx.createRadialGradient(
+      lcdX + lcdW * 0.5,
+      lcdY + lcdH * 0.46,
+      lcdW * 0.06,
+      lcdX + lcdW * 0.5,
+      lcdY + lcdH * 0.5,
+      lcdW * 0.72
+    );
+    bgGrad.addColorStop(0, "#49ff1c");
+    bgGrad.addColorStop(0.68, "#39eb14");
+    bgGrad.addColorStop(1, "#2ac90d");
+    ctx.fillStyle = bgGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // Clip al área interna curva del LCD
+    ctx.save();
+    traceCurvedLcd(lcdX, lcdY, lcdW, lcdH);
+    ctx.clip();
+
+    // 4. Obtener mapa de luminancia (0 = tinta oscura LCD, 1 = verde brillante de fondo) en rejilla 104x62
+    const totalCells = gridW * gridH;
+    if (!this.mirrorLcdPrevLum || this.mirrorLcdPrevLum.length !== totalCells) {
+      this.mirrorLcdPrevLum = new Float32Array(totalCells);
+      this.mirrorLcdPrevLum.fill(1.0);
+    }
+    const prevLum = this.mirrorLcdPrevLum;
+    const hasLiveCam =
+      !this.mirrorDemoFallback &&
+      this.mirrorVideo &&
+      this.mirrorVideo.readyState >= 2 &&
+      this.mirrorVideo.videoWidth > 0;
+
+    if (hasLiveCam) {
+      if (
+        !this.mirrorPixels ||
+        this.mirrorSampleW !== gridW ||
+        this.mirrorSampleH !== gridH ||
+        nowMs - this.mirrorLastSampleAt >= 33
+      ) {
+        this.mirrorSampleW = gridW;
+        this.mirrorSampleH = gridH;
+        this.mirrorSampleCanvas.width = gridW;
+        this.mirrorSampleCanvas.height = gridH;
+        const mctx = this.mirrorSampleCtx;
+        const vw = this.mirrorVideo.videoWidth;
+        const vh = this.mirrorVideo.videoHeight;
+        // Recorte cover centrado (preserva proporciones del rostro sin estirar)
+        const targetRatio = gridW / gridH;
+        const vidRatio = vw / Math.max(1, vh);
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (vidRatio > targetRatio) {
+          sw = vh * targetRatio;
+          sx = (vw - sw) * 0.5;
+        } else {
+          sh = vw / targetRatio;
+          sy = (vh - sh) * 0.42;
+        }
+        mctx.save();
+        mctx.translate(gridW, 0);
+        mctx.scale(-1, 1); // Efecto espejo natural
+        mctx.drawImage(this.mirrorVideo, sx, sy, sw, sh, 0, 0, gridW, gridH);
+        mctx.restore();
+        this.mirrorPixels = mctx.getImageData(0, 0, gridW, gridH).data;
+        this.mirrorLastSampleAt = nowMs;
+      }
+    }
+
+    // Matriz ordenada Bayer 4x4 (trama checkerboard 1-bit icónica de Nokia 3310 / Game Boy Camera)
+    const BAYER4 = [
+      0 / 16,  8 / 16,  2 / 16, 10 / 16,
+      12 / 16, 4 / 16, 14 / 16,  6 / 16,
+      3 / 16, 11 / 16,  1 / 16,  9 / 16,
+      15 / 16, 7 / 16, 13 / 16,  5 / 16,
+    ];
+
+    // Área de render de la matriz LCD dentro de la pantalla con márgenes internos auténticos
+    const padX = lcdW * 0.055;
+    const padY = lcdH * 0.068;
+    const innerW = lcdW - padX * 2;
+    const innerH = lcdH - padY * 2;
+    const pixW = innerW / gridW;
+    const pixH = innerH / gridH;
+    const dotW = Math.max(1.2, pixW * 0.88);
+    const dotH = Math.max(1.2, pixH * 0.88);
+
+    // 5. Calcular mapa binario 1-bit del retrato (Webcam real o Silueta Retro Demo con Bayer Dither)
+    const inkBits = new Uint8Array(totalCells);
+    const portraitBottomRow = gridH - 13; // Deja zona inferior limpia para "Menu" (idéntico a Nokia 3310!)
+
+    if (hasLiveCam && this.mirrorPixels) {
+      const px = this.mirrorPixels;
+      // Histograma rápido (64 bins) para percentiles p12..p88 -> contraste perfecto en cuartos oscuros o con luz!
+      const hist = new Uint32Array(64);
+      const lumRaw = new Float32Array(totalCells);
+      for (let i = 0; i < totalCells; i++) {
+        const o = i * 4;
+        const l = (px[o] * 0.299 + px[o + 1] * 0.587 + px[o + 2] * 0.114) / 255;
+        lumRaw[i] = l;
+        hist[Math.min(63, (l * 63) | 0)]++;
+      }
+      const loTarget = totalCells * 0.10;
+      const hiTarget = totalCells * 0.88;
+      let acc = 0, pLo = 0.08, pHi = 0.92;
+      for (let b = 0; b < 64; b++) {
+        acc += hist[b];
+        if (acc >= loTarget) { pLo = b / 63; break; }
+      }
+      acc = 0;
+      for (let b = 0; b < 64; b++) {
+        acc += hist[b];
+        if (acc >= hiTarget) { pHi = b / 63; break; }
+      }
+      const span = Math.max(0.20, pHi - pLo);
+
+      for (let y = 0; y < portraitBottomRow; y++) {
+        const ny = (y / portraitBottomRow) * 2 - 1;
+        for (let x = 0; x < gridW; x++) {
+          const i = y * gridW + x;
+          const nx = (x / gridW) * 2 - 1;
+
+          // Normalización + curva S nítida para retrato de alto contraste
+          let v = clamp((lumRaw[i] - pLo) / span, 0, 1);
+          v = Math.pow(v, 0.94);
+
+          // Realce sutil de bordes (ojos, gafas, sonrisa, cabello, sombrero) en tinta oscura LCD
+          if (x > 0 && x < gridW - 1 && y > 0 && y < portraitBottomRow - 1) {
+            const gx = Math.abs(lumRaw[i + 1] - lumRaw[i - 1]);
+            const gy = Math.abs(lumRaw[i + gridW] - lumRaw[i - gridW]);
+            const edge = Math.min(1, (gx + gy) * 2.2);
+            v = clamp(v - edge * 0.28, 0, 1);
           }
-          const edge = inHead ? Math.abs(1.0 - headDist) : Math.abs(1.08 - shoulderDist);
-          const wave = 0.5 + 0.5 * Math.sin(t * 3.8 + col * 0.22 - row * 0.18);
-          const lum = edge < 0.18 ? 0.96 : clamp(0.38 + wave * 0.44, 0.25, 0.92);
-          this.fgColorBuf[idx] = Math.min(15, Math.floor(lum * 15.99));
-          this.fgGlyphBuf[idx] = Math.min(14, Math.max(2, Math.floor(lum * 14.99)));
+
+          // Suave claridad periférica para despejar esquinas (como retrato Nokia sobre fondo verde limpio)
+          const radial = Math.hypot(nx * 0.86, (ny - 0.14) * 0.88);
+          if (radial > 0.78) {
+            v = clamp(v + (radial - 0.78) * 0.95, 0, 1);
+          }
+
+          // Persistencia pasiva STN LCD (efecto auténtico de cristal líquido)
+          const smooth = prevLum[i] * 0.18 + v * 0.82;
+          prevLum[i] = smooth;
+
+          const bayer = BAYER4[((y & 3) << 2) | (x & 3)];
+          if (smooth < bayer + 0.04) {
+            inkBits[i] = 1;
+          }
         }
       }
-      return;
-    }
+    } else {
+      // Fallback interactivo con retrato retro 1-bit Bayer Dither (gorra, gafas, sonrisa + sigue el cursor!)
+      const cx = gridW * (0.5 + this.cursor.nx * 0.06);
+      const cy = portraitBottomRow * (0.44 + Math.sin(t * 2.1) * 0.015 + this.cursor.ny * 0.04);
+      const headR = portraitBottomRow * 0.27;
 
-    // Muestreo de cámara a ~28 FPS en canvas local (0 datos a red)
-    const sampleW = Math.min(160, Math.max(80, spanC));
-    const sampleH = Math.min(96, Math.max(45, spanR));
-    if (
-      !this.mirrorPixels ||
-      this.mirrorSampleW !== sampleW ||
-      this.mirrorSampleH !== sampleH ||
-      nowMs - this.mirrorLastSampleAt >= 35
-    ) {
-      this.mirrorSampleW = sampleW;
-      this.mirrorSampleH = sampleH;
-      this.mirrorSampleCanvas.width = sampleW;
-      this.mirrorSampleCanvas.height = sampleH;
-      const mctx = this.mirrorSampleCtx;
-      mctx.save();
-      mctx.translate(sampleW, 0);
-      mctx.scale(-1, 1); // Efecto espejo natural
-      mctx.drawImage(this.mirrorVideo, 0, 0, sampleW, sampleH);
-      mctx.restore();
-      this.mirrorPixels = mctx.getImageData(0, 0, sampleW, sampleH).data;
-      this.mirrorLastSampleAt = nowMs;
-    }
+      for (let y = 0; y < portraitBottomRow; y++) {
+        for (let x = 0; x < gridW; x++) {
+          const i = y * gridW + x;
+          const dx = (x - cx) / headR;
+          const dy = (y - cy) / headR;
 
-    const px = this.mirrorPixels;
-    if (!px) return;
+          // Cabeza, cuello y hombros con iluminación lateral realista para dithering Bayer 4x4
+          const headDist = Math.hypot(dx * 1.04, dy * 0.88);
+          const capRim = Math.hypot(dx * 0.66, (dy + 0.76) * 2.45) < 1.0 && dy < -0.35;
+          const capDome = Math.hypot(dx * 0.94, (dy + 0.56) * 1.25) < 1.05 && dy < -0.22;
+          const neck = Math.abs(dx) < 0.42 && dy >= 0.75 && dy < 1.38;
+          const shoulders = Math.hypot(dx * 0.44, (dy - 1.98) * 0.72) < 1.05 && dy > 1.08;
 
-    // Auto-ganancia adaptativa (estira niveles oscuros/claros para que tu rostro destaque incluso con poca luz!)
-    let minL = 1.0;
-    let maxL = 0.0;
-    const stepCheck = 16;
-    for (let i = 0; i < px.length; i += stepCheck) {
-      const l = (px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114) / 255;
-      if (l < minL) minL = l;
-      if (l > maxL) maxL = l;
-    }
-    const rangeL = Math.max(0.18, maxL - minL);
+          let lum = 1.0; // Fondo verde LCD brillante limpio
+          if (capDome || capRim) {
+            // Gorra/sombrero oscuro con reflejo superior dithered
+            lum = clamp(0.14 + (dx + 0.8) * 0.18 + (capRim ? -0.08 : 0.06), 0.02, 0.52);
+          } else if (headDist < 1.0) {
+            // Rostro con sombreado 3D (luz desde derecha -> sombra Bayer izquierda)
+            const shade = 0.58 + dx * 0.34 - Math.abs(dy) * 0.14;
+            lum = clamp(shade, 0.18, 0.92);
+            // Gafas cuadradas oscuras + ojos
+            const inLeftGlass = Math.abs(dx + 0.36) < 0.28 && Math.abs(dy + 0.06) < 0.22;
+            const inRightGlass = Math.abs(dx - 0.36) < 0.28 && Math.abs(dy + 0.06) < 0.22;
+            const glassFrame =
+              ((Math.abs(Math.abs(dx + 0.36) - 0.25) < 0.06 || Math.abs(Math.abs(dy + 0.06) - 0.19) < 0.06) && inLeftGlass) ||
+              ((Math.abs(Math.abs(dx - 0.36) - 0.25) < 0.06 || Math.abs(Math.abs(dy + 0.06) - 0.19) < 0.06) && inRightGlass) ||
+              (Math.abs(dx) < 0.12 && Math.abs(dy + 0.09) < 0.05);
+            const inEyes =
+              Math.hypot(dx + 0.34 - this.cursor.nx * 0.08, dy + 0.06 - this.cursor.ny * 0.05) < 0.11 ||
+              Math.hypot(dx - 0.34 - this.cursor.nx * 0.08, dy + 0.06 - this.cursor.ny * 0.05) < 0.11;
+            const inSmile = Math.abs(dy - (0.36 + dx * dx * 0.35)) < 0.075 && Math.abs(dx) < 0.34;
+            const hairCurls = dy < -0.28 && Math.sin(dx * 11 + t * 0.8) > -0.2;
+            if (glassFrame || inEyes || inSmile || hairCurls) {
+              lum = 0.05;
+            }
+          } else if (shoulders || neck) {
+            const wave = 0.06 * Math.sin(x * 0.35 + y * 0.2);
+            lum = shoulders ? clamp(0.32 + dx * 0.22 + wave, 0.08, 0.68) : clamp(0.42 + dx * 0.25, 0.18, 0.72);
+          }
 
-    for (let row = startRow; row < endRow; row++) {
-      const v = (row - startRow) / spanR;
-      const sy = Math.min(sampleH - 2, Math.max(1, Math.floor(v * (sampleH - 1))));
-
-      for (let col = startCol; col < endCol; col++) {
-        const u = (col - startCol) / spanC;
-        const sx = Math.min(sampleW - 2, Math.max(1, Math.floor(u * (sampleW - 1))));
-
-        const pIdx = (sy * sampleW + sx) * 4;
-        const rawLum = (px[pIdx] * 0.299 + px[pIdx + 1] * 0.587 + px[pIdx + 2] * 0.114) / 255;
-        const normLum = clamp((rawLum - minL * 0.85) / rangeL, 0, 1);
-        const gammaLum = Math.pow(normLum, 0.82);
-
-        // Detección de contornos Sobel para resaltar gafas, rasgos faciales, manos y ropa en cian/blanco!
-        const pL = (sy * sampleW + (sx - 1)) * 4;
-        const pR = (sy * sampleW + (sx + 1)) * 4;
-        const pU = ((sy - 1) * sampleW + sx) * 4;
-        const pD = ((sy + 1) * sampleW + sx) * 4;
-        const lumL = (px[pL] * 0.299 + px[pL + 1] * 0.587 + px[pL + 2] * 0.114) / 255;
-        const lumR = (px[pR] * 0.299 + px[pR + 1] * 0.587 + px[pR + 2] * 0.114) / 255;
-        const lumU = (px[pU] * 0.299 + px[pU + 1] * 0.587 + px[pU + 2] * 0.114) / 255;
-        const lumD = (px[pD] * 0.299 + px[pD + 1] * 0.587 + px[pD + 2] * 0.114) / 255;
-        const edge = Math.min(1, (Math.abs(lumR - lumL) + Math.abs(lumD - lumU)) * 2.6);
-
-        const intensity = clamp(gammaLum * 0.78 + edge * 0.55, 0, 1);
-        const idx = row * cols + col;
-
-        if (intensity < 0.08) {
-          this.fgColorBuf[idx] = 28;
-          this.fgGlyphBuf[idx] = G.DOT;
-          continue;
+          const bayer = BAYER4[((y & 3) << 2) | (x & 3)];
+          if (lum < bayer + 0.03) {
+            inkBits[i] = 1;
+          }
         }
-
-        // Paleta 0..15 (Azul Cobalto -> Cian Eléctrico -> Blanco Puro) en primer plano!
-        const cIdx = edge > 0.36 ? Math.min(15, 11 + Math.floor(edge * 4.9)) : Math.min(15, Math.floor(intensity * 15.99));
-        const gIdx = Math.min(14, Math.max(0, Math.floor(intensity * 14.99)));
-        this.fgColorBuf[idx] = cIdx;
-        this.fgGlyphBuf[idx] = gIdx;
       }
     }
+
+    // 6. Estampar HUD 1-bit auténtico de Nokia 3310 en la MISMA rejilla dot-matrix (Antena + Batería + "Menu")!
+    const setDot = (gx, gy) => {
+      if (gx >= 0 && gx < gridW && gy >= 0 && gy < gridH) {
+        inkBits[gy * gridW + gx] = 1;
+      }
+    };
+    const drawBitmap = (ox, oy, rowsStr) => {
+      for (let r = 0; r < rowsStr.length; r++) {
+        const line = rowsStr[r];
+        for (let c = 0; c < line.length; c++) {
+          if (line[c] === "#") setDot(ox + c, oy + r);
+        }
+      }
+    };
+
+    // Despejar pequeño margen verde limpio detrás de los iconos de antena y batería (100% legibles incluso en cuartos oscuros!)
+    const clearRectDots = (x0, y0, w, h) => {
+      for (let yy = Math.max(0, y0); yy < Math.min(gridH, y0 + h); yy++) {
+        for (let xx = Math.max(0, x0); xx < Math.min(gridW, x0 + w); xx++) {
+          inkBits[yy * gridW + xx] = 0;
+        }
+      }
+    };
+    clearRectDots(2, gridH - 20, 9, 11);
+    clearRectDots(gridW - 11, gridH - 20, 9, 11);
+
+    // Icono de Antena Nokia (abajo izquierda)
+    drawBitmap(4, gridH - 18, [
+      "#.#.#",
+      "#####",
+      ".###.",
+      "..#..",
+      "..#..",
+      "..#..",
+      "..#..",
+    ]);
+
+    // Icono de Batería Nokia (abajo derecha)
+    const battPulse = Math.floor((t * 1.4) % 4);
+    drawBitmap(gridW - 9, gridH - 18, [
+      ".###.",
+      "#####",
+      battPulse >= 3 ? "#####" : "#...#",
+      battPulse >= 2 ? "#####" : "#...#",
+      battPulse >= 1 ? "#####" : "#...#",
+      "#####",
+      "#####",
+    ]);
+
+    // Tipografía pixelada gruesa Nokia "Menu" centrada abajo (idéntica a la referencia!)
+    const menuGlyphs = [
+      // M (7x8)
+      [
+        "##...##",
+        "###.###",
+        "#######",
+        "##.#.##",
+        "##...##",
+        "##...##",
+        "##...##",
+        "##...##",
+      ],
+      // e (6x8)
+      [
+        "......",
+        "......",
+        ".####.",
+        "##..##",
+        "######",
+        "##....",
+        "##..##",
+        ".####.",
+      ],
+      // n (6x8)
+      [
+        "......",
+        "......",
+        "#####.",
+        "##..##",
+        "##..##",
+        "##..##",
+        "##..##",
+        "##..##",
+      ],
+      // u (6x8)
+      [
+        "......",
+        "......",
+        "##..##",
+        "##..##",
+        "##..##",
+        "##..##",
+        "##..##",
+        ".#####",
+      ],
+    ];
+    const totalMenuW = 7 + 2 + 6 + 2 + 6 + 2 + 6; // 31 px
+    let mx = Math.floor((gridW - totalMenuW) * 0.5);
+    const my = gridH - 9;
+    for (const g of menuGlyphs) {
+      drawBitmap(mx, my, g);
+      mx += g[0].length + 2;
+    }
+
+    // 7. Dibujar la matriz LCD completa (sombra sutil STN + píxeles negros-oliva nítidos!)
+    // Sombra de profundidad física del cristal líquido (+1px desplazamiento suave)
+    ctx.fillStyle = "rgba(10, 42, 6, 0.22)";
+    for (let y = 0; y < gridH; y++) {
+      const py = padY + lcdY + y * pixH + 1.2;
+      for (let x = 0; x < gridW; x++) {
+        if (inkBits[y * gridW + x]) {
+          ctx.fillRect(padX + lcdX + x * pixW + 1.0, py, dotW, dotH);
+        }
+      }
+    }
+
+    // Píxeles LCD activos (tinta verde-negro Nokia 3310 ultra nítida)
+    ctx.fillStyle = "#0b2406";
+    for (let y = 0; y < gridH; y++) {
+      const py = padY + lcdY + y * pixH;
+      for (let x = 0; x < gridW; x++) {
+        if (inkBits[y * gridW + x]) {
+          ctx.fillRect(padX + lcdX + x * pixW, py, dotW, dotH);
+        }
+      }
+    }
+
+    // Rejilla sutil de píxeles apagados LCD + ligera viñeta interior del vidrio retroiluminado
+    ctx.fillStyle = "rgba(18, 72, 10, 0.055)";
+    for (let y = 0; y < gridH; y += 2) {
+      ctx.fillRect(lcdX, padY + lcdY + y * pixH, lcdW, 1);
+    }
+    const glassVig = ctx.createRadialGradient(
+      lcdX + lcdW * 0.5,
+      lcdY + lcdH * 0.5,
+      lcdW * 0.34,
+      lcdX + lcdW * 0.5,
+      lcdY + lcdH * 0.5,
+      lcdW * 0.72
+    );
+    glassVig.addColorStop(0, "rgba(0, 0, 0, 0)");
+    glassVig.addColorStop(1, "rgba(6, 28, 4, 0.26)");
+    ctx.fillStyle = glassVig;
+    ctx.fillRect(lcdX, lcdY, lcdW, lcdH);
+
+    ctx.restore(); // Fin del clip curvo LCD
+
+    // Borde interior sutil oscuro de carcasa Nokia alrededor del LCD encendido
+    traceCurvedLcd(lcdX, lcdY, lcdW, lcdH);
+    ctx.strokeStyle = "rgba(12, 48, 8, 0.55)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  rasterAsciiMirror(_t, _nowMs) {
+    // Reemplazado por renderNokiaLcdMirror() en la fase final de composición 2D para nitidez 1-bit real
   }
 
   syncButtonsUI() {
@@ -2190,26 +2450,32 @@ export class KnightAsciiStageController {
     }
     this.activeLetters = letters;
 
-    // 8. Telemetría minimalista ASCII con fondo translúcido cobalto
-    ctx.save();
-    ctx.font = W < 560 ? '700 9.5px "JetBrains Mono", monospace' : '700 11px "JetBrains Mono", monospace';
-    ctx.textAlign = "left";
-    const deg = (((this.yaw * 180) / Math.PI) % 360 + 360) % 360;
-    const mirrorTag = this.mirrorActive ? "  ·  📷 espejo local" : "";
-    const wasmTag = this.wasmSprings ? "  ·  ⚡ wasm physics" : "";
-    const label =
-      W < 560
-        ? `🦀 ${this.wasmSprings ? "rust/wasm" : "js"} · ${this.activeLetters.toLocaleString()} glyphs · ${Math.round(this.fpsSmooth)} fps${this.mirrorActive ? " · 📷" : ""}`
-        : `@camilo.ascii  ·  collage editorial + flor ascii 3D${wasmTag}${mirrorTag}  ·  ${deg.toFixed(1)}°  ·  glyphs ${this.activeLetters.toLocaleString()}  ·  ${Math.round(this.fpsSmooth)} fps`;
-    const tw = ctx.measureText(label).width;
-    const barY = this.mirrorActive ? H - 126 : W < 560 ? H - 64 : H - 86;
-    ctx.fillStyle = "rgba(2, 8, 38, 0.78)";
-    ctx.fillRect(12, barY, Math.min(W - 24, tw + 16), 20);
-    ctx.strokeStyle = "rgba(114, 214, 255, 0.32)";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(12, barY, Math.min(W - 24, tw + 16), 20);
-    ctx.fillStyle = "rgba(186, 242, 255, 0.94)";
-    ctx.fillText(label, 20, barY + 14);
-    ctx.restore();
+    // 7.5 ESPEJO RETRO NOKIA 3310 LCD VERDE NEÓN (1-bit Ordered Bayer Dithering)
+    if (this.mirrorActive) {
+      this.renderNokiaLcdMirror(ctx, W, H, t, nowMs);
+    }
+
+    // 8. Telemetría minimalista ASCII con fondo translúcido cobalto (oculta durante el espejo LCD para limpieza total)
+    if (!this.mirrorActive) {
+      ctx.save();
+      ctx.font = W < 560 ? '700 9.5px "JetBrains Mono", monospace' : '700 11px "JetBrains Mono", monospace';
+      ctx.textAlign = "left";
+      const deg = (((this.yaw * 180) / Math.PI) % 360 + 360) % 360;
+      const wasmTag = this.wasmSprings ? "  ·  ⚡ wasm physics" : "";
+      const label =
+        W < 560
+          ? `🦀 ${this.wasmSprings ? "rust/wasm" : "js"} · ${this.activeLetters.toLocaleString()} glyphs · ${Math.round(this.fpsSmooth)} fps`
+          : `@camilo.ascii  ·  collage editorial + flor ascii 3D${wasmTag}  ·  ${deg.toFixed(1)}°  ·  glyphs ${this.activeLetters.toLocaleString()}  ·  ${Math.round(this.fpsSmooth)} fps`;
+      const tw = ctx.measureText(label).width;
+      const barY = W < 560 ? H - 64 : H - 86;
+      ctx.fillStyle = "rgba(2, 8, 38, 0.78)";
+      ctx.fillRect(12, barY, Math.min(W - 24, tw + 16), 20);
+      ctx.strokeStyle = "rgba(114, 214, 255, 0.32)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(12, barY, Math.min(W - 24, tw + 16), 20);
+      ctx.fillStyle = "rgba(186, 242, 255, 0.94)";
+      ctx.fillText(label, 20, barY + 14);
+      ctx.restore();
+    }
   }
 }

@@ -620,7 +620,7 @@ export class PortfolioI18nController {
     setText("#btn-open-packaging-ar", "📱 VIEW PACKAGING ON YOUR DESK (AR)", target);
     setText("#btn-open-vibe-sandbox", "⚡ TRY LIVE VIBE CODING LAB ↗", target);
     setText("#btn-crt-showreel", "▶ 45S SHOWREEL · AUTOPLAY", target);
-    setText("#btn-knight-ascii-mirror span:last-child", "ASCII MIRROR", target);
+    setText("#btn-knight-ascii-mirror span:last-child", "LCD MIRROR", target);
     setText("#btn-knight-mirror-snap", "📸 SAVE PNG POSTCARD", target);
     setText("#btn-knight-mirror-stop", "✕ TURN CAMERA OFF", target);
 
