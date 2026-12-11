@@ -1,13 +1,28 @@
 import gsap from "gsap";
 
+export const APP_LOGO_MAP = {
+  photoshop: `<svg viewBox="0 0 48 48" fill="none" class="app-logo-svg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="9" fill="#001e36" stroke="#31a8ff" stroke-width="2.6"/><text x="24" y="31.5" text-anchor="middle" fill="#31a8ff" font-family="Chakra Petch, Segoe UI, sans-serif" font-weight="900" font-size="22" letter-spacing="-0.8">Ps</text></svg>`,
+  illustrator: `<svg viewBox="0 0 48 48" fill="none" class="app-logo-svg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="9" fill="#330000" stroke="#ff9a00" stroke-width="2.6"/><text x="24" y="31.5" text-anchor="middle" fill="#ff9a00" font-family="Chakra Petch, Segoe UI, sans-serif" font-weight="900" font-size="22" letter-spacing="-0.8">Ai</text></svg>`,
+  premiere: `<svg viewBox="0 0 48 48" fill="none" class="app-logo-svg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="9" fill="#00005b" stroke="#ea77ff" stroke-width="2.6"/><text x="24" y="31.5" text-anchor="middle" fill="#ea77ff" font-family="Chakra Petch, Segoe UI, sans-serif" font-weight="900" font-size="22" letter-spacing="-0.8">Pr</text></svg>`,
+  "after-effects": `<svg viewBox="0 0 48 48" fill="none" class="app-logo-svg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="9" fill="#00005b" stroke="#9999ff" stroke-width="2.6"/><text x="24" y="31.5" text-anchor="middle" fill="#9999ff" font-family="Chakra Petch, Segoe UI, sans-serif" font-weight="900" font-size="22" letter-spacing="-0.8">Ae</text></svg>`,
+  lightroom: `<svg viewBox="0 0 48 48" fill="none" class="app-logo-svg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="9" fill="#001e36" stroke="#31a8ff" stroke-width="2.6"/><text x="24" y="31.5" text-anchor="middle" fill="#31a8ff" font-family="Chakra Petch, Segoe UI, sans-serif" font-weight="900" font-size="22" letter-spacing="-0.8">Lr</text></svg>`,
+  davinci: `<svg viewBox="0 0 48 48" fill="none" class="app-logo-svg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="9" fill="#170f21" stroke="#f43f5e" stroke-width="2.2"/><circle cx="24" cy="15.5" r="6.8" fill="#38bdf8"/><circle cx="16.2" cy="29.5" r="6.8" fill="#4ade80"/><circle cx="31.8" cy="29.5" r="6.8" fill="#f43f5e"/><circle cx="24" cy="24.8" r="3.4" fill="#170f21"/></svg>`,
+  "d5-render": `<svg viewBox="0 0 48 48" fill="none" class="app-logo-svg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="9" fill="#071e2b" stroke="#22d3ee" stroke-width="2.4"/><polygon points="24,8 38,16 38,32 24,40 10,32 10,16" fill="rgba(34,211,238,0.14)" stroke="#facc15" stroke-width="2"/><text x="24" y="29" text-anchor="middle" fill="#ffffff" font-family="Chakra Petch, sans-serif" font-weight="900" font-size="14.5">D5</text></svg>`,
+  blender: `<svg viewBox="0 0 48 48" fill="none" class="app-logo-svg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="9" fill="#221208" stroke="#f97316" stroke-width="2.2"/><circle cx="28" cy="27" r="9.5" stroke="#f97316" stroke-width="4"/><circle cx="28" cy="27" r="4.2" fill="#38bdf8"/><path d="M9 24h11M14 15.5l10.5 5.5M13 34l7.5-4.5" stroke="#f97316" stroke-width="3.6" stroke-linecap="round"/></svg>`,
+  capcut: `<svg viewBox="0 0 48 48" fill="none" class="app-logo-svg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="9" fill="#091a20" stroke="#2dd4bf" stroke-width="2.2"/><path d="M12 16l22 14a3 3 0 01-2 5.4H14a3 3 0 01-3-3v-4M12 32l22-14a3 3 0 00-2-5.4H14a3 3 0 00-3 3v4" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35.5" cy="24" r="2.2" fill="#2dd4bf"/></svg>`,
+  antigravity: `<img src="/assets/brands/ai/gemini.svg" alt="" class="app-logo-img" loading="lazy" decoding="async" />`,
+  hermes: `<svg viewBox="0 0 48 48" fill="none" class="app-logo-svg" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="9" fill="#220e30" stroke="#e879f9" stroke-width="2.2"/><path d="M11 21c6-5 12-5 13 0 1-5 7-5 13 0-4 3-8 4-13 4s-9-1-13-4z" fill="rgba(232,121,249,0.22)" stroke="#e879f9" stroke-width="2.2" stroke-linejoin="round"/><path d="M26 11l-7 13h7l-4 13 11-16h-7l4-10z" fill="#38bdf8"/></svg>`,
+  chatgpt: `<img src="/assets/brands/ai/openai.svg" alt="" class="app-logo-img app-logo-img--invert" loading="lazy" decoding="async" />`,
+};
+
 export const SOFTWARE_ARSENAL_100 = [
   {
     id: "photoshop",
     code: "Ps",
     name: "Adobe Photoshop",
     category: "SUITE ADOBE // IMAGEN & COMPOSICIÓN",
-    percent: 100,
-    accent: "#38bdf8",
+    percent: 95,
+    accent: "#31a8ff",
     bgBadge: "#001e36",
     desc: "Retoque publicitario de alta precisión, fotomontaje avanzado, texturizado para modelos 3D y dirección de arte para piezas clave.",
     tags: ["Retoque Pro", "Key Visuals", "Texturas 3D"],
@@ -17,8 +32,8 @@ export const SOFTWARE_ARSENAL_100 = [
     code: "Ai",
     name: "Adobe Illustrator",
     category: "SUITE ADOBE // VECTOR & TROQUELES",
-    percent: 100,
-    accent: "#fb923c",
+    percent: 94,
+    accent: "#ff9a00",
     bgBadge: "#330000",
     desc: "Diseño de identidad de marca, logotipos, ilustración vectorial y planos técnicos de empaques troquelados listos para impresión.",
     tags: ["Branding", "Troqueles 2D/3D", "Vectores"],
@@ -28,8 +43,8 @@ export const SOFTWARE_ARSENAL_100 = [
     code: "Pr",
     name: "Adobe Premiere Pro",
     category: "SUITE ADOBE // EDICIÓN AUDIOVISUAL",
-    percent: 100,
-    accent: "#c084fc",
+    percent: 90,
+    accent: "#ea77ff",
     bgBadge: "#00005b",
     desc: "Montaje narrativo y rítmico de comerciales, videoclips musicales, contenido de alto impacto y diseño sonoro multipista.",
     tags: ["Comerciales", "Videoclips", "Storytelling"],
@@ -39,8 +54,8 @@ export const SOFTWARE_ARSENAL_100 = [
     code: "Ae",
     name: "Adobe After Effects",
     category: "SUITE ADOBE // MOTION GRAPHICS & VFX",
-    percent: 100,
-    accent: "#a855f7",
+    percent: 92,
+    accent: "#9999ff",
     bgBadge: "#00005b",
     desc: "Animación 2D/2.5D, motion graphics publicitario, VFX, composición por capas, expresiones y efectos ópticos estilo CRT/neón.",
     tags: ["Motion Design", "VFX", "Animación UI"],
@@ -61,9 +76,9 @@ export const SOFTWARE_ARSENAL_100 = [
     code: "Lr",
     name: "Adobe Lightroom",
     category: "SUITE ADOBE // FOTOGRAFÍA & COLOR",
-    percent: 100,
-    accent: "#38bdf8",
-    bgBadge: "#082032",
+    percent: 86,
+    accent: "#31a8ff",
+    bgBadge: "#001e36",
     desc: "Revelado digital RAW por lotes, calibración de color editorial, estética visual de producto y fotografía automotriz.",
     tags: ["Revelado RAW", "Presets Pro", "Dirección Foto"],
   },
@@ -144,7 +159,7 @@ export const PERSONA_COMMANDS = {
     accent: "#38bdf8",
     title: "ARSENAL DE PROGRAMAS & IA // 12 HERRAMIENTAS CLAVE",
     subtitle:
-      "Dominio integral de la Suite Adobe, motores 3D (Blender 95%, D5 Render 100%), postproducción (DaVinci 85%) e Inteligencia Artificial.",
+      "Dominio profesional de la Suite Adobe (86%–95%), motores 3D (Blender 95%, D5 Render 100%), DaVinci Resolve (85%) e Inteligencia Artificial.",
     items: SOFTWARE_ARSENAL_100,
   },
   item: {
@@ -710,6 +725,24 @@ export class PersonaHubController {
     this.renderCards(cmd, animateBars);
   }
 
+  openAppHighlight(appId) {
+    this.filterMode = "all";
+    const filterBtns = this.stageEl?.querySelectorAll("[data-p5-filter]");
+    filterBtns?.forEach((b) =>
+      b.classList.toggle("is-active", b.getAttribute("data-p5-filter") === "all")
+    );
+    this.openCommandModal("persona");
+    if (!appId || !this.gridContainerEl) return;
+    requestAnimationFrame(() => {
+      const card = this.gridContainerEl.querySelector(`[data-skill-id="${appId}"]`);
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.classList.add("is-highlighted-app");
+        setTimeout(() => card.classList.remove("is-highlighted-app"), 1800);
+      }
+    });
+  }
+
   renderCards(cmd, animateBars = true) {
     if (!this.gridContainerEl) return;
 
@@ -732,22 +765,25 @@ export class PersonaHubController {
     }
 
     this.gridContainerEl.innerHTML = items
-      .map(
-        (item, index) => `
+      .map((item, index) => {
+        const logoHtml = APP_LOGO_MAP[item.id];
+        const tierLabel = item.percent >= 100 ? "MAX" : item.percent >= 92 ? "EXPERT" : "PRO";
+        return `
         <article
           class="p5-skill-card"
+          data-skill-id="${item.id}"
           style="--skill-accent: ${item.accent}; --skill-badge-bg: ${item.bgBadge}; --card-idx: ${index}"
         >
           <div class="p5-skill-card-top">
-            <div class="p5-skill-icon-box" aria-hidden="true">
-              <span class="p5-skill-code">${item.code}</span>
+            <div class="p5-skill-icon-box${logoHtml ? " is-logo-icon" : ""}" aria-hidden="true">
+              ${logoHtml || `<span class="p5-skill-code">${item.code}</span>`}
             </div>
             <div class="p5-skill-title-wrap">
               <span class="p5-skill-cat">${item.category}</span>
               <h3 class="p5-skill-name">${item.name}</h3>
             </div>
             <div class="p5-skill-lvl-pill">
-              <span class="p5-lvl-max">${item.percent >= 100 ? "MAX" : "PRO"}</span>
+              <span class="p5-lvl-max">${tierLabel}</span>
               <span class="p5-lvl-num">${item.percent}%</span>
             </div>
           </div>
@@ -765,8 +801,8 @@ export class PersonaHubController {
             </div>
           </div>
         </article>
-      `
-      )
+      `;
+      })
       .join("");
 
     // Bind hover sound to each card

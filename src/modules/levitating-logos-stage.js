@@ -191,7 +191,7 @@ export const LEVITATING_LOGOS = [
   {
     id: "tool-ae",
     cat: "design",
-    catLabel: "MOTION & VFX · 100%",
+    catLabel: "MOTION & VFX · 92%",
     name: "AFTER EFFECTS",
     role: "Animación 2.5D (Night Moon), Mario × Metal Slug, Optical Glow & VFX",
     accent: "#9999ff",
@@ -202,7 +202,7 @@ export const LEVITATING_LOGOS = [
   {
     id: "tool-pr",
     cat: "design",
-    catLabel: "EDICIÓN · 100%",
+    catLabel: "EDICIÓN · 90%",
     name: "PREMIERE PRO",
     role: "Montaje Comercial, Ritmo de Reels, Color & Mastering Audiovisual",
     accent: "#c084fc",
@@ -213,7 +213,7 @@ export const LEVITATING_LOGOS = [
   {
     id: "tool-ps",
     cat: "design",
-    catLabel: "DIRECCIÓN ARTE · 100%",
+    catLabel: "DIRECCIÓN ARTE · 95%",
     name: "PHOTOSHOP",
     role: "Pósters Cinematográficos (Drift Kirby), Retoque & Capas 2.5D",
     accent: "#31a8ff",
@@ -224,7 +224,7 @@ export const LEVITATING_LOGOS = [
   {
     id: "tool-ai",
     cat: "design",
-    catLabel: "BRANDING · 100%",
+    catLabel: "BRANDING · 94%",
     name: "ILLUSTRATOR",
     role: "Identidades 360° (CRBRO IA, Chevo, IKAR), Vectores & Troqueles",
     accent: "#ff9a00",

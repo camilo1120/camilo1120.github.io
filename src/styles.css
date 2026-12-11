@@ -13537,9 +13537,139 @@ html.is-mobile-landscape .levitating-logos-field {
 
 /* 3. CLEAN CENTERED BOTTOM BARS FOR STAGE 02 & STAGE 08 AFTER DEDUPLICATION */
 #stage-03-persona-hub .game-bottombar--p5 {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
   justify-content: center !important;
-  padding-left: 24px !important;
-  padding-right: 24px !important;
+  gap: 10px 14px !important;
+  padding: 6px 20px 10px !important;
+}
+
+#stage-03-persona-hub .p5-scene-hint-pill {
+  display: none !important;
+}
+
+/* Interactive 12-App Logo Dock directly in Stage 02 */
+.p5-apps-logo-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(9, 6, 18, 0.9);
+  border: 2.5px solid #090612;
+  box-shadow: 4px 4px 0 #a855f7, 7px 7px 0 #090612;
+  backdrop-filter: blur(8px);
+}
+
+.p5-app-dock-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px 4px 2px;
+  background: rgba(20, 13, 38, 0.85);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1.4, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.p5-app-dock-chip:hover,
+.p5-app-dock-chip:focus-visible {
+  transform: translateY(-4px) scale(1.1);
+  border-color: var(--app-accent, #38bdf8);
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--app-accent, #38bdf8) 45%, transparent);
+  outline: none;
+}
+
+.p5-dock-svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.p5-dock-img-box {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1.8px solid #4ade80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.p5-dock-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.p5-dock-img--invert,
+.app-logo-img--invert {
+  filter: brightness(0) invert(1);
+}
+
+.p5-dock-pct {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: var(--app-accent, #f8fafc);
+  line-height: 1;
+}
+
+/* Modal Skill Card Real App Icons */
+.p5-skill-icon-box.is-logo-icon {
+  padding: 4px !important;
+  transform: rotate(-2deg);
+  overflow: hidden;
+}
+
+.p5-skill-icon-box .app-logo-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.p5-skill-icon-box .app-logo-img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  display: block;
+}
+
+.p5-skill-card.is-highlighted-app {
+  border-color: var(--skill-accent, #38bdf8) !important;
+  box-shadow: 0 0 0 3px var(--skill-accent, #38bdf8), 8px 8px 0 #090612 !important;
+  transform: translate(-3px, -4px) scale(1.02) !important;
+}
+
+@media (max-width: 780px) {
+  #stage-03-persona-hub .game-bottombar--p5 {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding: 6px 4px 10px !important;
+  }
+  .p5-apps-logo-strip {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    gap: 5px !important;
+    padding: 6px !important;
+  }
+  .p5-dock-svg,
+  .p5-dock-img-box {
+    width: 26px !important;
+    height: 26px !important;
+  }
 }
 
 #stage-02-lofi-room .game-bottombar--room {

@@ -563,7 +563,7 @@ document.getElementById("btn-open-crbro-brand")?.addEventListener("click", async
 });
 bindJumpBtn("btn-stage07-go-pokemon", stagePokemonEl, "Enter");
 
-// Stage 02: Open All 12 Programs Modal (loads PersonaHub on demand)
+// Stage 02: Open All 12 Programs Modal + Direct App Logo Dock Clicks (loads PersonaHub on demand)
 const openAllProgramsBtn = document.getElementById("btn-open-all-programs");
 openAllProgramsBtn?.addEventListener("mouseenter", () => sound.playHoverBlip());
 openAllProgramsBtn?.addEventListener("click", async () => {
@@ -571,6 +571,19 @@ openAllProgramsBtn?.addEventListener("click", async () => {
   const hub = await ensurePersonaHub();
   hub?.openCommandModal("persona");
 });
+
+const p5AppsStrip = document.getElementById("p5-apps-logo-strip");
+p5AppsStrip?.addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-p5-app]");
+  if (!btn) return;
+  sound.playKeyDown("Enter");
+  const appId = btn.getAttribute("data-p5-app");
+  const hub = await ensurePersonaHub();
+  hub?.openAppHighlight?.(appId);
+});
+p5AppsStrip?.addEventListener("pointerenter", (e) => {
+  if (e.target.closest("[data-p5-app]")) sound.playHoverBlip();
+}, true);
 
 // Stage 04: Vibe Coding Live Lab button (ensures modal is initialized if clicked early)
 const openVibeSandboxBtn = document.getElementById("btn-open-vibe-sandbox");

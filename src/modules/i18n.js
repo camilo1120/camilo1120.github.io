@@ -443,7 +443,7 @@ export class PortfolioI18nController {
     );
     setHtml(
       "#bio-tech-paragraph",
-      `<strong>2026 competitive edge:</strong> Official <strong>Google AI Professional Certificate (7 courses + Research)</strong>, 100% mastery of the <strong>Adobe Creative Suite</strong>, 60 FPS Web 3D (<strong>Three.js + Rust/WASM</strong>), custom multi-agent systems (<strong>Camilo's Arsenal</strong>), and my neural-voice assistant <span class="bio-highlight-moon">MOON</span>. Driven by discipline, Christian ethics, and measurable business impact.`,
+      `<strong>2026 competitive edge:</strong> Official <strong>Google AI Professional Certificate (7 courses + Research)</strong>, advanced mastery of the <strong>Adobe Creative Suite (86%–95%)</strong>, 60 FPS Web 3D (<strong>Three.js + Rust/WASM</strong>), custom multi-agent systems (<strong>Camilo's Arsenal</strong>), and my neural-voice assistant <span class="bio-highlight-moon">MOON</span>. Driven by discipline, Christian ethics, and measurable business impact.`,
       target
     );
 
