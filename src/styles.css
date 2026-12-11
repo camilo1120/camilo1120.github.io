@@ -10535,18 +10535,18 @@ html.is-mobile-device .mobile-landscape-btn .mlb-label {
   }
 }
 
-/* 3. DEDICATED RIGHT RAIL GUTTER STRICTLY FOR DESKTOP VIEWPORTS (html.is-desktop-device >= 901px)
-      Never triggers on wide phones in landscape (e.g. 915x412, 932x430)! */
+/* 3. FULL-BLEED EDGE-TO-EDGE BACKGROUNDS + SAFE INNER RIGHT GUTTER FOR FLOATING DOCK (01..15)
+      Eliminates the solid black vertical right strip while guaranteeing 0 button collisions! */
 @media (min-width: 901px) {
   html.is-desktop-device .portfolio-scroll-container {
-    padding-right: 72px !important;
+    padding-right: 0 !important;
     background: var(--bg-void);
   }
 
   html.is-desktop-device #recruiter-quick-nav.recruiter-quick-nav {
     display: flex !important;
     flex-direction: column !important;
-    right: 8px !important;
+    right: 10px !important;
     top: 50% !important;
     bottom: auto !important;
     left: auto !important;
@@ -10556,17 +10556,37 @@ html.is-mobile-device .mobile-landscape-btn .mlb-label {
     gap: 4px !important;
   }
 
-  /* Keep full-bleed stages comfortably padded inside the remaining desktop viewport width */
+  /* Keep every stage background 100% full-bleed while reserving safe inner right padding for the floating dock */
   html.is-desktop-device .petdex-stage-section,
   html.is-desktop-device .ai-arsenal-stage-section,
   html.is-desktop-device .packaging-lab-stage,
   html.is-desktop-device .crt-tv-stage,
   html.is-desktop-device .stage09-gallery-section,
   html.is-desktop-device .stage11-contact-section,
+  html.is-desktop-device .levitating-logos-stage,
   html.is-desktop-device #stage-boombox-deck,
   html.is-desktop-device #stage-pokemon-petdex {
-    padding-left: clamp(20px, 3.2vw, 56px) !important;
-    padding-right: clamp(20px, 3.2vw, 56px) !important;
+    padding-left: clamp(24px, 3.6vw, 60px) !important;
+    padding-right: clamp(84px, 6.2vw, 112px) !important;
+  }
+
+  /* Full-screen canvas stages keep 100% edge-to-edge canvas/backdrop and pad only their HUD bars away from the right dock */
+  html.is-desktop-device #stage-01-portada .game-topbar,
+  html.is-desktop-device #stage-03-persona-hub .game-topbar,
+  html.is-desktop-device #stage-02-lofi-room .game-topbar,
+  html.is-desktop-device #stage-04-exodo-hermes .exodo-topbar,
+  html.is-desktop-device #stage-05-knight-ascii .knight-ascii-topbar {
+    padding-right: 84px !important;
+  }
+
+  html.is-desktop-device #stage-03-persona-hub .p5-stage-center {
+    padding-right: 78px !important;
+  }
+
+  html.is-desktop-device #stage-06-moon-assistant .moon-workspace-shell,
+  html.is-desktop-device #stage-06-moon-assistant .moon-electron-titlebar,
+  html.is-desktop-device #stage-04-exodo-hermes .exodo-editorial-frame {
+    padding-right: 82px !important;
   }
 }
 
@@ -12873,14 +12893,36 @@ html.is-mobile-landscape .kc-card {
   box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.85);
 }
 
-/* Mobile responsiveness for Game Boy Reels */
-html.is-mobile-device .tv80s-console-unit.is-gameboy-mode {
-  width: min(312px, 90vw) !important;
-  margin: 0 auto;
+/* Mobile responsiveness for Game Boy Reels — full phone-screen proportions in portrait! */
+html.is-mobile-device:not(.is-mobile-landscape) #stage-09-crt-tv.crt-tv-stage {
+  padding: 58px 8px 56px !important;
 }
 
-html.is-mobile-device .tv80s-console-unit.is-gameboy-mode .crt-tv-screen-wrap {
-  max-height: 46svh;
+html.is-mobile-device:not(.is-mobile-landscape) .tv80s-console-unit.is-gameboy-mode {
+  width: min(96vw, 410px) !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+}
+
+html.is-mobile-device:not(.is-mobile-landscape) .tv80s-console-unit.is-gameboy-mode .tv80s-cabinet {
+  padding: 10px 10px 16px !important;
+  gap: 10px !important;
+  border-radius: 14px 14px 44px 14px !important;
+}
+
+html.is-mobile-device:not(.is-mobile-landscape) .tv80s-console-unit.is-gameboy-mode .tv80s-bezel-recess {
+  padding: 8px 9px !important;
+}
+
+html.is-mobile-device:not(.is-mobile-landscape) .tv80s-console-unit.is-gameboy-mode .gb-screen-stage-row {
+  grid-template-columns: 18px minmax(0, 1fr) !important;
+  gap: 5px !important;
+}
+
+html.is-mobile-device:not(.is-mobile-landscape) .tv80s-console-unit.is-gameboy-mode .crt-tv-screen-wrap {
+  width: 100% !important;
+  aspect-ratio: 9 / 15.8 !important;
+  max-height: 68svh !important;
 }
 
 html.is-mobile-landscape .tv80s-console-unit.is-gameboy-mode {
@@ -13475,24 +13517,78 @@ html.is-mobile-landscape .levitating-logos-field {
   padding: 7px 10px !important;
 }
 
-#stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode {
-  width: min(318px, 88vw);
-}
-
-#stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .crt-tv-screen-wrap {
-  max-height: min(360px, 46vh);
-}
-
-@media (max-height: 830px) and (min-width: 960px) {
+/* BIG, HEROIC GAME BOY ON PC DESKTOP (scales gracefully from 1366x768 laptops up to 1920x1080+ monitors!) */
+@media (min-width: 960px) {
   #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode {
-    width: min(296px, 84vw);
+    width: clamp(410px, 28vw, 510px) !important;
+  }
+
+  #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .crt-tv-screen-wrap {
+    width: 100% !important;
+    aspect-ratio: 9 / 15.2 !important;
+    max-height: min(560px, 60vh) !important;
+  }
+}
+
+@media (min-width: 1380px) and (min-height: 850px) {
+  #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .tv80s-cabinet {
+    padding: 18px 20px 24px;
+    gap: 16px;
+  }
+  #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .gb-dpad {
+    width: 114px;
+    height: 114px;
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(3, 38px);
+  }
+  #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .gb-round-btn {
+    width: 50px;
+    height: 50px;
+    font-size: 16px;
+  }
+  #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .gb-brand-wordmark {
+    font-size: 14px;
+  }
+}
+
+@media (max-height: 840px) and (min-width: 960px) {
+  #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode {
+    width: clamp(348px, 27vw, 405px) !important;
   }
   #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .tv80s-cabinet {
-    padding: 10px 13px 14px;
-    gap: 10px;
+    padding: 12px 14px 16px;
+    gap: 11px;
   }
   #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .crt-tv-screen-wrap {
-    max-height: min(325px, 43vh);
+    max-height: min(410px, 50vh) !important;
+  }
+}
+
+@media (max-width: 780px) {
+  #stage-09-crt-tv.crt-tv-stage {
+    padding: 58px 8px 56px !important;
+  }
+  #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode {
+    width: min(96vw, 410px) !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+  }
+  #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .tv80s-cabinet {
+    padding: 10px 10px 16px !important;
+    gap: 10px !important;
+    border-radius: 14px 14px 44px 14px !important;
+  }
+  #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .tv80s-bezel-recess {
+    padding: 8px 9px !important;
+  }
+  #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .gb-screen-stage-row {
+    grid-template-columns: 18px minmax(0, 1fr) !important;
+    gap: 5px !important;
+  }
+  #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .crt-tv-screen-wrap {
+    width: 100% !important;
+    aspect-ratio: 9 / 15.8 !important;
+    max-height: 68svh !important;
   }
 }
 
