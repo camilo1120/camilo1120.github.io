@@ -89,9 +89,9 @@
         rel="stylesheet"
       />
     </noscript>
-    <script type="module" crossorigin src="/assets/index-AGCqr9vd.js"></script>
+    <script type="module" crossorigin src="/assets/index-9ecxFD1i.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/gsap-DdEiTQuA.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-BVxoeei2.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-Cp0LMBoq.css">
   </head>
   <body>
     <!-- SCROLLABLE MULTI-STAGE PORTFOLIO CONTAINER -->
@@ -2368,44 +2368,119 @@
         <div class="tv80s-lamp-glow" aria-hidden="true"></div>
 
         <div class="crt-tv-shell">
-          <!-- LEFT: AUTHENTIC VINTAGE LIVING-ROOM CRT TELEVISION ON CARVED WALNUT CREDENZA -->
+          <!-- LEFT: DUAL CONSOLE — VINTAGE CRT TV (16:9 HORIZONTAL) ↔ RETRO GAME BOY (9:16 REELS) -->
           <div class="crt-tv-monitor-col">
-            <div class="tv80s-console-unit">
+            <div id="crt-monitor-console" class="tv80s-console-unit">
+              <!-- Game Boy Top Cartridge Slot Grooves (visible only in .is-gameboy-mode) -->
+              <div class="gb-top-ridge" aria-hidden="true">
+                <span class="gb-power-switch">◀ OFF · ON ▶</span>
+                <span id="gb-cartridge-label" class="gb-cartridge-pill">R 01 · CRBRO REELS</span>
+              </div>
+
               <!-- Sleek Top-Center Rectangular Vintage Tuner / Sensor Pod -->
               <div class="tv80s-top-pod" aria-hidden="true"></div>
 
-              <!-- Classic Double-Bevel Graphite & Brushed Champagne CRT Cabinet -->
+              <!-- Classic Double-Bevel Graphite & Brushed Champagne CRT Cabinet / Game Boy Upper Bezel -->
               <div class="tv80s-cabinet">
                 <div class="tv80s-bezel-chrome">
                   <div class="tv80s-bezel-recess">
-                    <div id="crt-tv-screen-wrap" class="crt-tv-screen-wrap">
-                      <video
-                        id="crt-tv-video"
-                        class="crt-tv-video"
-                        muted
-                        loop
-                        playsinline
-                        preload="none"
-                      ></video>
+                    <!-- Game Boy Dot-Matrix Screen Header (visible in Game Boy Reels mode) -->
+                    <div class="gb-lens-header" aria-hidden="true">
+                      <span class="gb-lens-line gb-lens-line--left"></span>
+                      <span class="gb-lens-tagline">DOT MATRIX WITH STEREO SOUND</span>
+                      <span class="gb-lens-line gb-lens-line--right"></span>
+                    </div>
 
-                      <!-- Static Tuning Noise Canvas -->
-                      <canvas id="crt-tv-static-canvas" width="220" height="140" class="crt-tv-static-canvas" aria-hidden="true"></canvas>
+                    <div class="gb-screen-stage-row">
+                      <!-- Game Boy Red Battery LED Indicator -->
+                      <div class="gb-battery-col" aria-hidden="true">
+                        <span class="gb-battery-led"></span>
+                        <span class="gb-battery-txt">BATTERY</span>
+                      </div>
 
-                      <!-- Authentic CRT Scanlines, Phosphor Mask & Deep Curved Tube Glass -->
-                      <div class="crt-tv-scanlines" aria-hidden="true"></div>
-                      <div class="crt-tv-curvature" aria-hidden="true"></div>
+                      <div id="crt-tv-screen-wrap" class="crt-tv-screen-wrap">
+                        <video
+                          id="crt-tv-video"
+                          class="crt-tv-video"
+                          muted
+                          loop
+                          playsinline
+                          preload="none"
+                        ></video>
 
-                      <!-- Corner OSD Telemetry -->
-                      <div class="crt-tv-osd" aria-hidden="true">
-                        <div class="crt-osd-row crt-osd-row--top">
-                          <span id="crt-osd-ch" class="crt-osd-chip">CH 01 · IKAR · REEL OBRA</span>
-                          <span id="crt-osd-mode" class="crt-osd-chip">SIGNAL: RGB COLOR CRT</span>
-                        </div>
-                        <div class="crt-osd-row crt-osd-row--bottom">
-                          <span id="crt-osd-time" class="crt-osd-chip">00:00 / 00:29</span>
-                          <span id="crt-osd-res" class="crt-osd-chip">VERTICAL 9:16 · 30 FPS</span>
+                        <!-- Static Tuning Noise Canvas -->
+                        <canvas id="crt-tv-static-canvas" width="220" height="140" class="crt-tv-static-canvas" aria-hidden="true"></canvas>
+
+                        <!-- Authentic CRT Scanlines, Phosphor Mask & Deep Curved Tube Glass -->
+                        <div class="crt-tv-scanlines" aria-hidden="true"></div>
+                        <div class="crt-tv-curvature" aria-hidden="true"></div>
+
+                        <!-- Corner OSD Telemetry -->
+                        <div class="crt-tv-osd" aria-hidden="true">
+                          <div class="crt-osd-row crt-osd-row--top">
+                            <span id="crt-osd-ch" class="crt-osd-chip">CH 01 · NIGHT MOON 2.5D</span>
+                            <span id="crt-osd-mode" class="crt-osd-chip">SIGNAL: RGB COLOR CRT</span>
+                          </div>
+                          <div class="crt-osd-row crt-osd-row--bottom">
+                            <span id="crt-osd-time" class="crt-osd-chip">00:00 / 00:08</span>
+                            <span id="crt-osd-res" class="crt-osd-chip">FULL HD 16:9 · 30 FPS</span>
+                          </div>
                         </div>
                       </div>
+                    </div>
+
+                    <!-- Game Boy Screen Footer Brand Mark + Reel Progress Bar -->
+                    <div class="gb-lens-footer" aria-hidden="true">
+                      <span class="gb-brand-wordmark">
+                        <span class="gb-wm-main">REEL BOY</span>
+                        <span class="gb-wm-c">C</span><span class="gb-wm-o1">O</span><span class="gb-wm-l">L</span><span class="gb-wm-o2">O</span><span class="gb-wm-r">R</span>
+                      </span>
+                      <div class="gb-mini-progress">
+                        <div id="gb-progress-fill" class="gb-mini-progress-fill"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- GAME BOY INTERACTIVE LOWER FACEPLATE (visible smoothly when switched to Reels!) -->
+                <div class="gameboy-deck-controls" aria-label="Controles físicos de la consola Game Boy Reels">
+                  <div class="gb-controls-main">
+                    <!-- Chunky Cross D-Pad (switches reels!) -->
+                    <div class="gb-dpad" role="group" aria-label="Cruceta direccional Game Boy para cambiar de Reel">
+                      <button type="button" id="gb-dpad-up" class="gb-dpad-btn gb-dpad-btn--up" title="Reel anterior (▲)" aria-label="Reel anterior">▲</button>
+                      <button type="button" id="gb-dpad-prev" class="gb-dpad-btn gb-dpad-btn--left" title="Reel anterior (◀)" aria-label="Reel anterior">◀</button>
+                      <span class="gb-dpad-center" aria-hidden="true"></span>
+                      <button type="button" id="gb-dpad-next" class="gb-dpad-btn gb-dpad-btn--right" title="Siguiente Reel (▶)" aria-label="Siguiente Reel">▶</button>
+                      <button type="button" id="gb-dpad-down" class="gb-dpad-btn gb-dpad-btn--down" title="Siguiente Reel (▼)" aria-label="Siguiente Reel">▼</button>
+                    </div>
+
+                    <!-- Iconic Tilted Magenta B / A Tactile Buttons -->
+                    <div class="gb-ab-cluster">
+                      <div class="gb-ab-wrap">
+                        <button type="button" id="gb-btn-b" class="gb-round-btn" title="Activar o silenciar sonido del Reel (Botón B)">B</button>
+                        <span class="gb-btn-caption">AUDIO</span>
+                      </div>
+                      <div class="gb-ab-wrap gb-ab-wrap--a">
+                        <button type="button" id="gb-btn-a" class="gb-round-btn" title="Reproducir o pausar Reel (Botón A)">A</button>
+                        <span class="gb-btn-caption">PLAY</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Rubber SELECT / START Pills + Milled Speaker Grille -->
+                  <div class="gb-bottom-row">
+                    <div class="gb-meta-pills">
+                      <button type="button" id="gb-btn-select" class="gb-pill-btn" title="Cambiar filtro visual (Color / Verde DMG / HD Limpio)">
+                        <span class="gb-pill-cap"></span>
+                        <span class="gb-pill-lbl">SELECT · FX</span>
+                      </button>
+                      <button type="button" id="gb-btn-start" class="gb-pill-btn" title="Autoplay continuo de Reels">
+                        <span class="gb-pill-cap"></span>
+                        <span class="gb-pill-lbl">START · AUTO</span>
+                      </button>
+                    </div>
+                    <div class="gb-speaker-grille" aria-hidden="true">
+                      <span></span><span></span><span></span><span></span><span></span><span></span>
                     </div>
                   </div>
                 </div>
@@ -2484,55 +2559,99 @@
           <div class="crt-tv-info-col">
             <div class="crt-eyebrow">
               <span class="crt-eyebrow-dash"></span>
-              <span>STAGE 05 // TV RETRO CRT · REELS, MOTION &amp; RENDERS 3D</span>
+              <span>STAGE 05 // TV CRT (16:9) &amp; GAME BOY REELS (9:16)</span>
             </div>
 
             <h2 class="crt-stage-headline">
               <span class="title-line-cream">ARCHIVO</span>
-              <span class="crt-green-inline">TV CRT</span>
+              <span class="crt-green-inline">TV &amp; REELS</span>
               <span class="title-line-cream">AUDIOVISUAL.</span>
             </h2>
 
+            <!-- DUAL FORMAT SWITCHER: TV HORIZONTAL 16:9 ↔ GAME BOY REELS 9:16 -->
+            <div class="crt-format-switcher" role="group" aria-label="Cambiar entre formato Horizontal TV CRT y Reels Verticales en Game Boy">
+              <button type="button" id="btn-crt-mode-tv" class="crt-format-btn is-active" aria-pressed="true">
+                <span>📺</span>
+                <span>HORIZONTAL · TV CRT (4)</span>
+              </button>
+              <button type="button" id="btn-crt-mode-reels" class="crt-format-btn crt-format-btn--gb" aria-pressed="false">
+                <span>🎮</span>
+                <span>REELS · GAME BOY (5)</span>
+              </button>
+              <button type="button" id="btn-open-crbro-brand" class="crt-format-btn crt-format-btn--brand" title="Ver Brandboard e Identidad Visual de CRBRO IA creada con Codex">
+                <span>💠</span>
+                <span>IDENTIDAD CRBRO IA</span>
+              </button>
+            </div>
+
             <div class="crt-channel-meta-box">
-              <span id="crt-info-cat" class="crt-info-cat">REEL VFX · PREMIERE &amp; AFTER EFFECTS</span>
-              <h3 id="crt-info-title" class="crt-info-title">IKAR CONSTRUCTORA — REEL TIMELAPSE OBRA</h3>
+              <span id="crt-info-cat" class="crt-info-cat">MOTION GRAPHICS · HORIZONTAL 16:9 · AFTER EFFECTS</span>
+              <h3 id="crt-info-title" class="crt-info-title">NIGHT MOON — ANIMACIÓN 2.5D AFTER EFFECTS</h3>
               <p id="crt-info-desc" class="crt-info-desc">
-                Pieza audiovisual comercial para redes mostrando la transformación del lote vacío en edificio de 5 pisos con composición VFX, ritmo dinámico y branding IKAR Constructora S.A.S.
+                Composición animada 2.5D con separación de capas, viento orgánico en la vegetación, partículas estelares y brillo atmosférico de luna llena realizada en Adobe After Effects.
               </p>
               <div id="crt-info-tags" class="crt-info-tags">
-                <span class="crt-spec-chip">✦ REEL COMERCIAL</span>
-                <span class="crt-spec-chip">✦ PREMIERE PRO 100%</span>
-                <span class="crt-spec-chip">✦ VFX TIMELAPSE</span>
+                <span class="crt-spec-chip">✦ AFTER EFFECTS 100%</span>
+                <span class="crt-spec-chip">✦ PARALLAX 2.5D</span>
+                <span class="crt-spec-chip">✦ OPTICAL GLOW</span>
               </div>
               <div id="crt-per-card" class="per-case-study-card per-case-study-card--tv">
-                <span class="per-badge">📈 CASO P-E-R // IKAR CONSTRUCTORA S.A.S.</span>
+                <span id="crt-per-badge" class="per-badge">📈 CASO P-E-R // NIGHT MOON 2.5D</span>
                 <p id="crt-per-text" class="per-text">
-                  <strong>Problema:</strong> Destacar avance de obra y preventa sobre planos en pauta digital · <strong>Ejecución:</strong> Composición VFX Timelapse + Recorrido D5 Render 100% · <strong>Resultado (KPI):</strong> <strong>+42% retención visual en Reels</strong> y mayor conversión en sala de ventas.
+                  <strong>Problema:</strong> Dar vida cinematográfica a una ilustración estática · <strong>Ejecución:</strong> Rig 2.5D parallax, partículas y optical glow en After Effects 100% · <strong>Resultado (KPI):</strong> Pieza seleccionada como <strong>Video #1 Showreel de Motion Design</strong>.
                 </p>
               </div>
             </div>
 
-            <!-- 4-Channel Cartoon Selector Deck -->
-            <div class="crt-channel-grid" role="tablist" aria-label="Canales de video de Camilo Álvarez">
+            <!-- Curated Selector Deck (4 Horizontal TV 16:9 + 5 Game Boy Reels 9:16) -->
+            <div class="crt-channel-grid" role="tablist" aria-label="Canales de video y reels de Camilo Álvarez">
+              <!-- TV HORIZONTAL 16:9 -->
               <button type="button" class="crt-channel-card is-active" role="tab" aria-selected="true" data-crt-channel="0">
-                <span class="ch-num">CH 01</span>
-                <strong>IKAR · REEL OBRA VFX</strong>
-                <span>Reel Vertical · 0:29</span>
+                <span class="ch-num">CH 01 · #1</span>
+                <strong>NIGHT MOON · MOTION 2.5D</strong>
+                <span>After Effects 16:9 · 0:08</span>
               </button>
               <button type="button" class="crt-channel-card" role="tab" aria-selected="false" data-crt-channel="1">
-                <span class="ch-num">CH 02</span>
+                <span class="ch-num">CH 02 · AE</span>
+                <strong>MARIO × METAL SLUG · AE</strong>
+                <span>Animación Capas · 0:30</span>
+              </button>
+              <button type="button" class="crt-channel-card" role="tab" aria-selected="false" data-crt-channel="2">
+                <span class="ch-num">CH 03 · 3D</span>
                 <strong>IKAR · RENDER 3D INTERIOR</strong>
                 <span>Recorrido D5 · 0:40</span>
               </button>
-              <button type="button" class="crt-channel-card" role="tab" aria-selected="false" data-crt-channel="2">
-                <span class="ch-num">CH 03</span>
-                <strong>NIGHT MOON · MOTION 2.5D</strong>
-                <span>After Effects · 0:08</span>
-              </button>
               <button type="button" class="crt-channel-card" role="tab" aria-selected="false" data-crt-channel="3">
-                <span class="ch-num">CH 04</span>
+                <span class="ch-num">CH 04 · 2D</span>
                 <strong>ENTRE MITOS · PORTADA</strong>
                 <span>Animación · 0:10</span>
+              </button>
+
+              <!-- GAME BOY REELS 9:16 (Curated Top 5: CRBRO IA + IKAR + SIP 9 Años) -->
+              <button type="button" class="crt-channel-card crt-channel-card--reel" role="tab" aria-selected="false" data-crt-channel="4" hidden>
+                <span class="ch-num">R 01 · CRBRO IA</span>
+                <strong>¿QUÉ IA USAR EN 2026?</strong>
+                <span>Motion IA 9:16 · 0:59</span>
+              </button>
+              <button type="button" class="crt-channel-card crt-channel-card--reel" role="tab" aria-selected="false" data-crt-channel="5" hidden>
+                <span class="ch-num">R 02 · CRBRO IA</span>
+                <strong>HABLEMOS DE SKILLS</strong>
+                <span>Motion IA + 3D · 0:53</span>
+              </button>
+              <button type="button" class="crt-channel-card crt-channel-card--reel" role="tab" aria-selected="false" data-crt-channel="6" hidden>
+                <span class="ch-num">R 03 · CRBRO IA</span>
+                <strong>RESTAURANTE + WEBAR</strong>
+                <span>Motion 3D AR · 0:35</span>
+              </button>
+              <button type="button" class="crt-channel-card crt-channel-card--reel" role="tab" aria-selected="false" data-crt-channel="7" hidden>
+                <span class="ch-num">R 04 · VFX</span>
+                <strong>IKAR · REEL OBRA VFX</strong>
+                <span>Timelapse VFX · 0:29</span>
+              </button>
+              <button type="button" class="crt-channel-card crt-channel-card--reel" role="tab" aria-selected="false" data-crt-channel="8" hidden>
+                <span class="ch-num">R 05 · SIP</span>
+                <strong>SIP · 9 AÑOS INMOBILIARIA</strong>
+                <span>Reel Aniversario · 0:59</span>
               </button>
             </div>
 
@@ -3119,7 +3238,7 @@
 
             <button type="button" id="btn-go-stage06" class="knight-action-btn knight-action-btn--rose">
               <span>↓</span>
-              <span>STAGE 14 // REDES</span>
+              <span>STAGE 14 // MARCAS &amp; IA</span>
             </button>
           </div>
         </header>
@@ -3147,13 +3266,71 @@
       </section>
 
       <!-- ==================================================================
-           STAGE 13: REDES SOCIALES & CONTACTO EN PEGATINAS HOLOGRÁFICAS
+           STAGE 14: ECOSISTEMA EN GRAVEDAD CERO — MARCAS, IA & DISEÑO LEVITANDO
+           ================================================================== -->
+      <section
+        id="stage-14-levitating-logos"
+        class="stage-section levitating-logos-stage"
+        aria-label="Stage 14: Logos levitando de marcas trabajadas, herramientas de IA y software de diseño y 3D"
+      >
+        <div class="lev-space-backdrop" aria-hidden="true">
+          <div class="lev-orbit-ring lev-orbit-ring--1"></div>
+          <div class="lev-orbit-ring lev-orbit-ring--2"></div>
+        </div>
+
+        <div class="lev-logos-shell">
+          <header class="lev-logos-header">
+            <div class="lev-logos-eyebrow">
+              <span class="lev-dot-pulse" aria-hidden="true"></span>
+              <span>STAGE 14 // GRAVEDAD CERO · MARCAS TRABAJADAS, IA &amp; STACK CREATIVO</span>
+              <span id="logos-active-count" class="lev-count-pill">28 LOGOS EN ÓRBITA</span>
+            </div>
+
+            <h2 class="lev-logos-headline">
+              <span class="title-line-cream">MARCAS &amp; STACK</span>
+              <span class="lev-accent-inline">EN ÓRBITA.</span>
+            </h2>
+
+            <p class="lev-logos-sub">
+              Empresas y clientes reales con los que he creado campañas, identidades y 3D, junto a las <strong>herramientas de Inteligencia Artificial</strong> y <strong>software de diseño, VFX y Web 3D</strong> que potencian cada entrega.
+            </p>
+
+            <div class="lev-filter-bar" role="group" aria-label="Filtrar logos levitando por categoría">
+              <button type="button" class="lev-filter-btn is-active" data-logo-filter="all" aria-pressed="true">✦ TODO EL ECOSISTEMA</button>
+              <button type="button" class="lev-filter-btn" data-logo-filter="brands" aria-pressed="false">🏢 MARCAS &amp; CLIENTES</button>
+              <button type="button" class="lev-filter-btn" data-logo-filter="ai" aria-pressed="false">🤖 HERRAMIENTAS IA</button>
+              <button type="button" class="lev-filter-btn" data-logo-filter="design" aria-pressed="false">🎨 DISEÑO, 3D &amp; VFX</button>
+              <button type="button" id="btn-logos-antigrav" class="lev-filter-btn lev-filter-btn--pulse">⚡ ONDA ANTI-GRAVEDAD</button>
+            </div>
+          </header>
+
+          <!-- Campo interactivo de medallones levitando en gravedad cero -->
+          <div id="levitating-logos-field" class="levitating-logos-field" role="list" aria-label="Logos levitando de marcas, IA y diseño"></div>
+
+          <!-- Inspector de telemetría en vivo + navegación -->
+          <footer class="lev-logos-footer">
+            <div class="lev-inspector-card" aria-live="polite">
+              <span id="logos-inspector-cat" class="lev-insp-cat">MARCA PROPIA · IA</span>
+              <strong id="logos-inspector-name" class="lev-insp-name">CRBRO IA</strong>
+              <span id="logos-inspector-role" class="lev-insp-role">Fundador · Identidad de Marca (Codex), Web Oficial, Academy &amp; Reels IA</span>
+            </div>
+
+            <div class="lev-nav-actions">
+              <button type="button" id="btn-logos-back-stage13" class="stage07-util-pill">↑ STAGE 13 · FLOR ASCII</button>
+              <button type="button" id="btn-logos-go-stage15" class="stage07-util-pill stage07-util-pill--accent">STAGE 15 // REDES &amp; CV ↓</button>
+            </div>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           STAGE 15: REDES SOCIALES & CONTACTO EN PEGATINAS HOLOGRÁFICAS
            WhatsApp · LinkedIn · GitHub · Instagram con esquina despegable y foil
            ================================================================== -->
       <section
         id="stage-11-contact"
         class="stage-section stage11-contact-section"
-        aria-label="Stage 13: Redes sociales y contacto en pegatinas holográficas"
+        aria-label="Stage 15: Redes sociales y contacto en pegatinas holográficas"
       >
         <div class="stage11-halftone-bg" aria-hidden="true"></div>
 
@@ -3161,7 +3338,7 @@
           <header class="stage11-header">
             <div class="stage11-eyebrow">
               <span class="stage11-dash"></span>
-              <span>STAGE 14 // CONEXIÓN DIRECTA · PEGATINAS HOLOGRÁFICAS</span>
+              <span>STAGE 15 // CONEXIÓN DIRECTA · PEGATINAS HOLOGRÁFICAS</span>
               <span class="stage11-dash"></span>
             </div>
 
@@ -3367,7 +3544,7 @@
 
           <footer class="stage11-footer-nav">
             <button type="button" id="btn-stage11-back" class="stage07-util-pill">
-              <span>↑ STAGE 13 · FLOR AZUL NEÓN ASCII</span>
+              <span>↑ STAGE 14 · MARCAS &amp; STACK IA</span>
             </button>
             <button type="button" id="btn-stage09-top" class="stage07-util-pill stage07-util-pill--accent">
               <span>⤒ VOLVER AL INICIO (STAGE 01)</span>
@@ -3378,7 +3555,7 @@
     </div>
 
     <!-- RIEL FLOTANTE DE SALTO RÁPIDO / MODO RECLUTADOR 30s + SWITCH BILINGÜE ES/EN -->
-    <nav id="recruiter-quick-nav" class="recruiter-quick-nav" aria-label="Navegación rápida Modo Reclutador (Stages 01 a 13)">
+    <nav id="recruiter-quick-nav" class="recruiter-quick-nav" aria-label="Navegación rápida Modo Reclutador (Stages 01 a 15)">
       <button
         type="button"
         id="btn-lang-toggle"
@@ -3402,20 +3579,21 @@
       <button type="button" class="rqn-item" data-jump-stage="stage-03-persona-hub" title="02 · Persona Hub & Stack 100%">02</button>
       <button type="button" class="rqn-item" data-jump-stage="stage-07-petdex" title="03 · Servicios & Social Proof">03</button>
       <button type="button" class="rqn-item" data-jump-stage="stage-ai-arsenal" title="04 · Ecosistema IA, Automatizaciones & El Arsenal de Camilo">04</button>
-      <button type="button" class="rqn-item" data-jump-stage="stage-09-crt-tv" title="05 · TV Reels IKAR & Renders">05</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-09-crt-tv" title="05 · TV CRT & Game Boy Reels">05</button>
       <button type="button" class="rqn-item" data-jump-stage="stage-08-packaging-lab" title="06 · Packaging 3D & Camisa">06</button>
-      <button type="button" class="rqn-item" data-jump-stage="stage-09-gallery" title="07 · Premios Gran Prix Plata 3D">07</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-09-gallery" title="07 · Premios, CRBRO IA Brand & Pósters 3D">07</button>
       <button type="button" class="rqn-item" data-jump-stage="stage-02-lofi-room" title="08 · Habitación Lo-Fi Gamer 3D">08</button>
       <button type="button" class="rqn-item" data-jump-stage="stage-06-moon-assistant" title="09 · MOON IA (Voz ElevenLabs)">09</button>
       <button type="button" class="rqn-item" data-jump-stage="stage-boombox-deck" title="10 · Grabadora de Casete Retro">10</button>
       <button type="button" class="rqn-item" data-jump-stage="stage-pokemon-petdex" title="11 · Cuarto Pixel Gamer">11</button>
       <button type="button" class="rqn-item" data-jump-stage="stage-04-exodo-hermes" title="12 · Éxodo 31 Caballero Cobalto">12</button>
-      <button type="button" class="rqn-item" data-jump-stage="stage-05-knight-ascii" title="13 · Flor Azul Neón 3D & Espejo ASCII">13</button>
-      <button type="button" class="rqn-item" data-jump-stage="stage-11-contact" title="14 · Contacto & Pegatinas">14</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-05-knight-ascii" title="13 · Flor Azul Neón 3D & Collage Editorial">13</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-14-levitating-logos" title="14 · Marcas, Herramientas IA & Diseño Levitando">14</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-11-contact" title="15 · Contacto & Pegatinas">15</button>
     </nav>
 
-    <!-- CONSOLA MÓVIL RETRO ARCADE HUD (SOLO MÓVIL: BARRA DE NIVELES 01..14 + SELECTOR + MODO JUEGO HORIZONTAL) -->
-    <nav id="mobile-game-hud" class="mobile-game-hud" aria-label="Consola móvil de niveles (Stages 01 a 14)">
+    <!-- CONSOLA MÓVIL RETRO ARCADE HUD (SOLO MÓVIL: BARRA DE NIVELES 01..15 + SELECTOR + MODO JUEGO HORIZONTAL) -->
+    <nav id="mobile-game-hud" class="mobile-game-hud" aria-label="Consola móvil de niveles (Stages 01 a 15)">
       <div class="mgh-nav-cluster">
         <button type="button" id="mgh-prev" class="mgh-btn mgh-btn--step" aria-label="Stage anterior">◀</button>
         <button
@@ -3424,9 +3602,9 @@
           class="mgh-stage-pill"
           aria-expanded="false"
           aria-controls="mobile-stage-drawer"
-          aria-label="Abrir mapa de 14 niveles"
+          aria-label="Abrir mapa de 15 niveles"
         >
-          <span id="mgh-stage-num" class="mgh-stg-badge">01/14</span>
+          <span id="mgh-stage-num" class="mgh-stg-badge">01/15</span>
           <span id="mgh-stage-name" class="mgh-stg-name">PORTADA</span>
           <span class="mgh-stg-caret" aria-hidden="true">▾</span>
         </button>
@@ -3457,17 +3635,17 @@
       </div>
 
       <div class="mgh-xp-track" aria-hidden="true">
-        <div id="mgh-xp-fill" class="mgh-xp-fill" style="width: 7.14%"></div>
+        <div id="mgh-xp-fill" class="mgh-xp-fill" style="width: 6.67%"></div>
       </div>
     </nav>
 
-    <!-- MAPA ARCADE DE 14 NIVELES PARA MÓVIL (VERTICAL Y HORIZONTAL) -->
-    <aside id="mobile-stage-drawer" class="mobile-stage-drawer" hidden aria-label="Selector de niveles Stages 01 a 14">
+    <!-- MAPA ARCADE DE 15 NIVELES PARA MÓVIL (VERTICAL Y HORIZONTAL) -->
+    <aside id="mobile-stage-drawer" class="mobile-stage-drawer" hidden aria-label="Selector de niveles Stages 01 a 15">
       <div class="msd-panel">
         <div class="msd-header">
           <div class="msd-title-wrap">
             <span class="msd-tag">🎮 MULTIVERSE CONSOLE</span>
-            <h2 id="msd-heading" class="msd-heading">SELECCIONAR NIVEL (01–14)</h2>
+            <h2 id="msd-heading" class="msd-heading">SELECCIONAR NIVEL (01–15)</h2>
           </div>
           <div class="msd-header-actions">
             <button type="button" id="msd-landscape-btn" class="msd-horiz-btn">⤢ MODO JUEGO HORIZONTAL</button>
@@ -3489,13 +3667,13 @@
             <span class="msd-num">04</span><span class="msd-ico">⚡</span><span class="msd-lbl">IA &amp; El Arsenal</span>
           </button>
           <button type="button" class="msd-card" data-mgh-jump="stage-09-crt-tv" data-stg-idx="4">
-            <span class="msd-num">05</span><span class="msd-ico">🎬</span><span class="msd-lbl">TV Reels CRT</span>
+            <span class="msd-num">05</span><span class="msd-ico">🎮</span><span class="msd-lbl">TV &amp; Game Boy</span>
           </button>
           <button type="button" class="msd-card" data-mgh-jump="stage-08-packaging-lab" data-stg-idx="5">
             <span class="msd-num">06</span><span class="msd-ico">📦</span><span class="msd-lbl">Packaging 3D</span>
           </button>
           <button type="button" class="msd-card" data-mgh-jump="stage-09-gallery" data-stg-idx="6">
-            <span class="msd-num">07</span><span class="msd-ico">🏆</span><span class="msd-lbl">Premios 3D</span>
+            <span class="msd-num">07</span><span class="msd-ico">🏆</span><span class="msd-lbl">Premios &amp; Marcas</span>
           </button>
           <button type="button" class="msd-card" data-mgh-jump="stage-02-lofi-room" data-stg-idx="7">
             <span class="msd-num">08</span><span class="msd-ico">🎧</span><span class="msd-lbl">Lo-Fi Room 3D</span>
@@ -3515,8 +3693,11 @@
           <button type="button" class="msd-card" data-mgh-jump="stage-05-knight-ascii" data-stg-idx="12">
             <span class="msd-num">13</span><span class="msd-ico">🌸</span><span class="msd-lbl">Flor ASCII 3D</span>
           </button>
-          <button type="button" class="msd-card" data-mgh-jump="stage-11-contact" data-stg-idx="13">
-            <span class="msd-num">14</span><span class="msd-ico">✉️</span><span class="msd-lbl">Contacto &amp; CV</span>
+          <button type="button" class="msd-card" data-mgh-jump="stage-14-levitating-logos" data-stg-idx="13">
+            <span class="msd-num">14</span><span class="msd-ico">🪐</span><span class="msd-lbl">Marcas &amp; IA</span>
+          </button>
+          <button type="button" class="msd-card" data-mgh-jump="stage-11-contact" data-stg-idx="14">
+            <span class="msd-num">15</span><span class="msd-ico">✉️</span><span class="msd-lbl">Contacto &amp; CV</span>
           </button>
         </div>
       </div>
