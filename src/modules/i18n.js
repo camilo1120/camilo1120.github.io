@@ -397,7 +397,7 @@ export class PortfolioI18nController {
     );
     setText(
       '[data-gallery-room="posters"]',
-      "🖼️ ROOM 02 · 3D BACKLIT POSTERS WALL (4)",
+      "🖼️ ROOM 02 · 3D POSTERS & BRANDS WALL (6)",
       target
     );
     setText(
@@ -428,11 +428,22 @@ export class PortfolioI18nController {
     // STAGE 08: LO-FI ROOM 3D & BIO DOSSIER
     // =========================================================================
     setText("#bio-btn-top-label", "WHO AM I? // INFO", target);
-    setText("#bio-btn-bottom-label", "WHO AM I? / INFO", target);
     setText("#zoom-room-label", "ZOOM TO 3D DESK +", target);
+    setText("#camilo-bio-overlay .bio-dossier-tag", "EXECUTIVE PROFILE // CREATIVE TECHNOLOGIST & ART DIRECTOR", target);
+    setText("#camilo-bio-overlay .bio-title-box", "WHO AM I?", target);
+    setHtml(
+      "#bio-lead-paragraph",
+      `I am <strong>Camilo Andrés Álvarez Morera</strong>, a Creative Technologist, 3D/VFX Art Director, and <strong>Marketing &amp; Advertising strategist (UDES)</strong>. Unlike siloed profiles, I unify <strong>business strategy, visual direction, and AI engineering in one end-to-end pipeline</strong>—taking a brief from commercial insight to BTL campaign, viral motion reel, 3D/WebAR packaging, or a conversion-ready web platform.`,
+      target
+    );
     setHtml(
       "#bio-awards-paragraph",
-      `With <em>Vibra Creativa</em> agency I won the <strong>Gran Prix Silver (Premios Élite 2024 · Ktronix)</strong> and <strong>Special World BTL Mention (Premios Élite 2025 · Alkosto &amp; Ktronix)</strong>, alongside my official <strong>Google AI Professional Certificate</strong> and practical focus on <strong>cybersecurity</strong>.`,
+      `<strong>Verified results &amp; real brands:</strong> Winner of the <strong>Gran Prix Silver (Premios Élite 2024 · Ktronix)</strong> and <strong>Special World BTL Mention (Premios Élite 2025 · Alkosto &amp; Ktronix)</strong> with <em>Vibra Creativa</em>. I have delivered brand identities, 3D architectural tours (Blender / D5 Render), and commercial motion for <strong>IKAR Constructora</strong>, <strong>SIP (9 Years)</strong>, <strong>Lechonas Chevo</strong>, and <strong>Entre Mitos</strong>, and founded <strong>CRBRO IA</strong> (Digital Studio, Academy &amp; AI Motion Graphics).`,
+      target
+    );
+    setHtml(
+      "#bio-tech-paragraph",
+      `<strong>2026 competitive edge:</strong> Official <strong>Google AI Professional Certificate (7 courses + Research)</strong>, 100% mastery of the <strong>Adobe Creative Suite</strong>, 60 FPS Web 3D (<strong>Three.js + Rust/WASM</strong>), custom multi-agent systems (<strong>Camilo's Arsenal</strong>), and my neural-voice assistant <span class="bio-highlight-moon">MOON</span>. Driven by discipline, Christian ethics, and measurable business impact.`,
       target
     );
 

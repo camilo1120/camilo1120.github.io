@@ -9940,8 +9940,8 @@ html.is-mobile-device .mobile-landscape-btn .mlb-label {
     max-width: 360px !important;
   }
 
-  #stage-03-persona-hub .game-top-controls .cartoon-game-btn:first-child {
-    grid-column: span 2;
+  #stage-03-persona-hub .game-top-controls .cartoon-game-btn {
+    width: 100%;
   }
 
   #stage-03-persona-hub .cartoon-game-btn {
@@ -13298,4 +13298,258 @@ html.is-mobile-device .lev-pod-cat {
 
 html.is-mobile-landscape .levitating-logos-field {
   grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+
+/* ============================================================================
+   LAYOUT & POLISH FIXES: BIO DOSSIER DEFORMATION, STAGE 05/07/14 CLIPPING,
+   STAGE 02 CLEAN FACE CLEARANCE & DEDUPLICATED BOTTOM BARS
+   ============================================================================ */
+
+/* 1. BIO DOSSIER ("¿QUIÉN SOY?"): Zero avatar stretching, zero text clipping, clean executive scale */
+.bio-dossier-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 950 !important;
+  padding: 20px 28px !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.bio-dossier-card {
+  width: min(960px, 94vw) !important;
+  max-height: min(88dvh, 710px) !important;
+  transform: translateY(16px) scale(0.97) !important;
+  overflow: hidden !important;
+}
+
+.bio-dossier-overlay.is-open .bio-dossier-card {
+  transform: translateY(0) scale(1) !important;
+}
+
+.bio-dossier-header {
+  padding: 13px 22px !important;
+  flex-shrink: 0;
+}
+
+.bio-dossier-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-columns: 212px minmax(0, 1fr) !important;
+  gap: 20px !important;
+  padding: 18px 22px 20px !important;
+  align-items: start !important;
+  overflow-y: auto !important;
+}
+
+.bio-avatar-frame {
+  height: 236px !important;
+  padding: 10px 10px 38px !important;
+}
+
+.bio-avatar-img {
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  aspect-ratio: auto !important;
+}
+
+.bio-content-col {
+  min-width: 0;
+  gap: 13px !important;
+}
+
+.bio-text-scroll {
+  gap: 11px !important;
+  padding: 15px 18px !important;
+}
+
+.bio-paragraph {
+  font-size: clamp(13.5px, 1.04vw, 15px) !important;
+  line-height: 1.54 !important;
+  letter-spacing: 0.01em !important;
+}
+
+.bio-highlight-moon {
+  padding: 1px 8px !important;
+  margin: 0 2px !important;
+  font-size: 0.88em !important;
+  line-height: 1.2 !important;
+  vertical-align: baseline !important;
+}
+
+.bio-skills-grid {
+  gap: 7px !important;
+}
+
+.bio-skill-chip {
+  padding: 5px 10px !important;
+  font-size: 10.5px !important;
+}
+
+.bio-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+@media (max-width: 780px) {
+  .bio-dossier-body {
+    grid-template-columns: 1fr !important;
+  }
+  .bio-avatar-frame {
+    height: 196px !important;
+    max-width: 210px;
+    margin: 0 auto;
+  }
+}
+
+/* 2. PREVENT VERTICAL CLIPPING ON STAGE 05, STAGE 07 & STAGE 14 ON 720p-900p LAPTOPS */
+#stage-09-crt-tv.crt-tv-stage,
+#stage-09-gallery.stage09-gallery-section,
+#stage-14-levitating-logos.levitating-logos-stage {
+  height: auto !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+}
+
+#stage-09-crt-tv.crt-tv-stage {
+  padding: 18px 84px 22px !important;
+}
+
+#stage-09-crt-tv .crt-tv-info-col {
+  gap: 8px !important;
+}
+
+#stage-09-crt-tv .crt-stage-headline {
+  font-size: clamp(22px, 2.35vw, 34px) !important;
+  line-height: 0.96 !important;
+  gap: 6px 9px !important;
+}
+
+#stage-09-crt-tv .crt-format-switcher {
+  margin-bottom: 0 !important;
+  gap: 7px !important;
+}
+
+#stage-09-crt-tv .crt-format-btn {
+  padding: 5px 10px !important;
+  font-size: 9.5px !important;
+}
+
+#stage-09-crt-tv .crt-channel-meta-box {
+  padding: 10px 13px !important;
+  gap: 5px !important;
+}
+
+#stage-09-crt-tv .crt-info-title {
+  font-size: 15.5px !important;
+}
+
+#stage-09-crt-tv .crt-info-desc {
+  font-size: 11.5px !important;
+  line-height: 1.38 !important;
+}
+
+#stage-09-crt-tv .per-case-study-card--tv {
+  padding: 7px 10px !important;
+  margin-top: 1px !important;
+}
+
+#stage-09-crt-tv .crt-channel-grid {
+  gap: 8px !important;
+}
+
+@media (min-width: 1024px) {
+  #stage-09-crt-tv .crt-channel-grid:has(.crt-channel-card:nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+#stage-09-crt-tv .crt-channel-card {
+  padding: 7px 10px !important;
+}
+
+#stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode {
+  width: min(318px, 88vw);
+}
+
+#stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .crt-tv-screen-wrap {
+  max-height: min(360px, 46vh);
+}
+
+@media (max-height: 830px) and (min-width: 960px) {
+  #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode {
+    width: min(296px, 84vw);
+  }
+  #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .tv80s-cabinet {
+    padding: 10px 13px 14px;
+    gap: 10px;
+  }
+  #stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .crt-tv-screen-wrap {
+    max-height: min(325px, 43vh);
+  }
+}
+
+/* Keep Game Boy screen crisp & clean without chunky OSD boxes covering Reel captions */
+#stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .crt-tv-osd {
+  padding: 4px 5px;
+  opacity: 0.78;
+  transition: opacity 0.2s ease;
+}
+
+#stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .crt-tv-screen-wrap.is-hd-master-clean .crt-tv-osd {
+  opacity: 0;
+}
+
+#stage-09-crt-tv .tv80s-console-unit.is-gameboy-mode .crt-osd-chip {
+  font-size: 7px;
+  padding: 1.5px 4px;
+  background: rgba(6, 8, 14, 0.68);
+}
+
+/* Stage 07 Gallery balanced padding & compact 768p fit — zero top clip! */
+#stage-09-gallery.stage09-gallery-section {
+  padding: 28px 84px 26px !important;
+}
+
+#stage-09-gallery .stage09-shell {
+  gap: 10px !important;
+}
+
+#stage-09-gallery .stage09-header {
+  padding-bottom: 8px !important;
+}
+
+#stage-09-gallery .stage09-3d-host {
+  height: clamp(275px, 38vh, 420px) !important;
+}
+
+#stage-09-gallery .stage09-case-banner {
+  padding: 11px 16px !important;
+  gap: 7px !important;
+}
+
+/* 3. CLEAN CENTERED BOTTOM BARS FOR STAGE 02 & STAGE 08 AFTER DEDUPLICATION */
+#stage-03-persona-hub .game-bottombar--p5 {
+  justify-content: center !important;
+  padding-left: 24px !important;
+  padding-right: 24px !important;
+}
+
+#stage-02-lofi-room .game-bottombar--room {
+  justify-content: center !important;
+  gap: 18px !important;
+  padding-left: 28px !important;
+  padding-right: 28px !important;
+}
+
+/* Keep Stage 02 subject slightly centered & framed crisply between cleared Persona shards */
+#stage-03-persona-hub .p5-layer-subject img {
+  object-position: center 40%;
 }
