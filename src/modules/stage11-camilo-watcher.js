@@ -1,8 +1,11 @@
 // ============================================================================
-// STAGE 11: CAMILO SENTADO ANIMADO — SILBANDO, MOVIENDO LA CABEZA Y VIENDO LINKS
-// Mesh-warp 2D en tiempo real sobre HTML5 Canvas + Notas musicales de silbido +
-// Síntesis Web Audio de silbido humano con vibrato + Seguimiento de mirada a
-// las 4 pegatinas holográficas (WhatsApp, LinkedIn, GitHub, Instagram).
+// STAGE 15: CAMILO SENTADO — RIG 2.5D POR CAPAS RECORTADAS (PUPPET ENGINE)
+// Duplica y anima las 4 capas limpias recortadas de la ilustración original:
+//   1) Zapatilla trasera (contra-pulso al ritmo)
+//   2) Hoodie + Pantalón (respiración squash & stretch suave)
+//   3) Zapatilla frontal (zapateo rítmico con pivote en el talón)
+//   4) Cabeza + Gafas + Mano en mentón (pivote anatómico en cuello/muñeca)
+//   5) Parpadeo natural + destellos en lentes + notas musicales + silbido WebAudio
 // ============================================================================
 
 const LINK_TARGETS = {
@@ -10,9 +13,9 @@ const LINK_TARGETS = {
     id: 'wa',
     label: 'WHATSAPP ↗',
     accent: '#4ade80',
-    targetTilt: -0.075,
-    targetLeanX: 3,
-    targetBobY: -4,
+    targetTilt: -0.068,
+    targetLeanX: 3.5,
+    targetBobY: -3.5,
     rayAngle: -0.28,
     quote:
       '♪ ♫ «¡Escríbeme directo al WhatsApp <strong>313 802 0261</strong> para cotizar o arrancar tu proyecto!»',
@@ -21,9 +24,9 @@ const LINK_TARGETS = {
     id: 'li',
     label: 'LINKEDIN ↗',
     accent: '#38bdf8',
-    targetTilt: -0.105,
-    targetLeanX: 8,
-    targetBobY: -6,
+    targetTilt: -0.098,
+    targetLeanX: 7.5,
+    targetBobY: -5.5,
     rayAngle: -0.18,
     quote:
       '♫ ♬ «¿Eres reclutador, director creativo o agencia? Conecta conmigo en <strong>LinkedIn</strong>.»',
@@ -32,9 +35,9 @@ const LINK_TARGETS = {
     id: 'gh',
     label: 'GITHUB ↗',
     accent: '#a855f7',
-    targetTilt: 0.035,
-    targetLeanX: 4,
-    targetBobY: 2,
+    targetTilt: 0.042,
+    targetLeanX: 4.0,
+    targetBobY: 2.0,
     rayAngle: 0.14,
     quote:
       '♪ ♩ «Mira mis repositorios de Web 3D, Shaders, Blender e IA en <strong>github.com/camilo1120</strong>.»',
@@ -43,9 +46,9 @@ const LINK_TARGETS = {
     id: 'ig',
     label: 'INSTAGRAM ↗',
     accent: '#ff4d6d',
-    targetTilt: 0.055,
-    targetLeanX: 9,
-    targetBobY: 3,
+    targetTilt: 0.064,
+    targetLeanX: 8.5,
+    targetBobY: 3.0,
     rayAngle: 0.24,
     quote:
       '♬ ♪ «Explora mis reels, motion design, renders 3D y dirección de arte en <strong>@camilo1120_</strong>.»',
@@ -55,6 +58,13 @@ const LINK_TARGETS = {
 const LINK_ORDER = ['wa', 'li', 'gh', 'ig'];
 const NOTE_GLYPHS = ['♪', '♫', '♬', '♩'];
 const NOTE_COLORS = ['#38bdf8', '#4ade80', '#facc15', '#ff4d6d', '#c084fc'];
+
+const LAYER_URLS = {
+  backShoe: '/assets/stage11-layers/layer-back-sneaker.png',
+  body: '/assets/stage11-layers/layer-body-hoodie.png',
+  frontShoe: '/assets/stage11-layers/layer-front-sneaker.png',
+  head: '/assets/stage11-layers/layer-head-hand.png',
+};
 
 export function initStage11CamiloWatcher({ soundEngine } = {}) {
   const section = document.getElementById('stage-11-contact');
@@ -74,14 +84,20 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     section.querySelectorAll('.holo-contact-sticker[data-sticker-id]')
   );
 
-  // Estado de animación y mirada
+  // Estado de animación, mirada y parpadeo natural
   let currentLinkIdx = 0;
   let activeKey = 'wa';
   let isHoverLocked = false;
   let lastAutoSwitch = performance.now();
   let whistleBoostUntil = 0;
+  let clickBounceUntil = 0;
 
-  // Interpolación suave de cabeza y mirada
+  // Parpadeo orgánico
+  let blinkPhase = 0; // 0 = abierto, 1 = cerrado
+  let blinkStartAt = 0;
+  let nextBlinkAt = performance.now() + 2400;
+
+  // Interpolación suave (resortes) de cabeza y mirada
   let curTilt = LINK_TARGETS.wa.targetTilt;
   let curLeanX = LINK_TARGETS.wa.targetLeanX;
   let curBobY = LINK_TARGETS.wa.targetBobY;
@@ -92,16 +108,29 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
   const airRings = [];
   let lastNoteSpawn = 0;
 
-  // Cargar sprite limpio sin ticks estáticos
-  const sprite = new Image();
-  let spriteLoaded = false;
-  sprite.onload = () => {
-    spriteLoaded = true;
-    if (fallbackImg) {
-      fallbackImg.classList.add('is-canvas-ready');
-    }
-  };
-  sprite.src = '/assets/stage11-camilo-sitting-noticks.png';
+  // Cargar las 4 capas recortadas del personaje + fallback completo
+  const layers = {};
+  let loadedCount = 0;
+  let layersReady = false;
+  const layerKeys = Object.keys(LAYER_URLS);
+
+  layerKeys.forEach((k) => {
+    const img = new Image();
+    img.onload = () => {
+      loadedCount += 1;
+      if (loadedCount === layerKeys.length) {
+        layersReady = true;
+        if (fallbackImg) fallbackImg.classList.add('is-canvas-ready');
+      }
+    };
+    img.src = LAYER_URLS[k];
+    layers[k] = img;
+  });
+
+  function triggerBlink(now = performance.now()) {
+    blinkStartAt = now;
+    nextBlinkAt = now + 2600 + Math.random() * 2400;
+  }
 
   function setGazeTarget(key, { fromHover = false, burstNotes = false } = {}) {
     const target = LINK_TARGETS[key];
@@ -129,6 +158,7 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
 
     if (burstNotes) {
       spawnWhistleBurst(4, target.accent);
+      triggerBlink();
     }
     if (!fromHover) {
       lastAutoSwitch = performance.now();
@@ -142,8 +172,8 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     const target = LINK_TARGETS[activeKey] || LINK_TARGETS.wa;
 
     whistleNotes.push({
-      x: 205 + (Math.random() * 14 - 7),
-      y: 138 + (Math.random() * 10 - 5),
+      x: 206 + (Math.random() * 14 - 7),
+      y: 136 + (Math.random() * 10 - 5),
       vx: (fast ? 1.55 : 0.95) + Math.random() * 0.75,
       vy: -(fast ? 1.25 : 0.78) - Math.random() * 0.55 + target.rayAngle * 0.7,
       glyph,
@@ -156,7 +186,7 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
 
     airRings.push({
       x: 198,
-      y: 141,
+      y: 139,
       vx: 0.9 + Math.random() * 0.35,
       vy: -0.35 + target.rayAngle * 0.45,
       r: 3,
@@ -177,7 +207,10 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
 
   // Síntesis Web Audio de un silbido humano alegre con vibrato LFO
   function playWhistleMelody() {
-    whistleBoostUntil = performance.now() + 2600;
+    const nowMs = performance.now();
+    whistleBoostUntil = nowMs + 2600;
+    clickBounceUntil = nowMs + 520;
+    triggerBlink(nowMs);
     const target = LINK_TARGETS[activeKey] || LINK_TARGETS.wa;
     spawnWhistleBurst(7, target.accent);
 
@@ -190,13 +223,12 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
       }
 
       const now = actx.currentTime;
-      // Melodía pentatónica alegre de silbido lo-fi (5 notas con glissando)
       const notes = [
-        { freq: 1046.5, start: 0.0, dur: 0.16 }, // C6
-        { freq: 1174.66, start: 0.17, dur: 0.15 }, // D6
-        { freq: 1318.51, start: 0.34, dur: 0.22 }, // E6
-        { freq: 1567.98, start: 0.58, dur: 0.18 }, // G6
-        { freq: 1318.51, start: 0.78, dur: 0.28 }, // E6
+        { freq: 1046.5, start: 0.0, dur: 0.16 },
+        { freq: 1174.66, start: 0.17, dur: 0.15 },
+        { freq: 1318.51, start: 0.34, dur: 0.22 },
+        { freq: 1567.98, start: 0.58, dur: 0.18 },
+        { freq: 1318.51, start: 0.78, dur: 0.28 },
       ];
 
       const osc = actx.createOscillator();
@@ -206,7 +238,7 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
 
       osc.type = 'sine';
       lfo.type = 'sine';
-      lfo.frequency.setValueAtTime(5.8, now); // Vibrato natural de silbido
+      lfo.frequency.setValueAtTime(5.8, now);
       lfoGain.gain.setValueAtTime(14, now);
 
       lfo.connect(lfoGain);
@@ -237,7 +269,6 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     }
   }
 
-  // Eventos de hover sobre las 4 pegatinas holográficas
   stickers.forEach((sticker) => {
     const id = sticker.getAttribute('data-sticker-id');
     if (!id) return;
@@ -260,9 +291,7 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
   });
 
   if (btnWhistle) {
-    btnWhistle.addEventListener('click', () => {
-      playWhistleMelody();
-    });
+    btnWhistle.addEventListener('click', () => playWhistleMelody());
   }
 
   if (btnNextLink) {
@@ -287,7 +316,6 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     });
   }
 
-  // Semilla inicial de notas musicales para que siempre se vea vivo desde el frame 1
   for (let i = 0; i < 3; i++) {
     spawnWhistleNote(NOTE_COLORS[i], false);
     whistleNotes[i].life = i * 28;
@@ -295,7 +323,7 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     whistleNotes[i].y -= i * 18;
   }
 
-  // Observador de visibilidad para ahorrar 100% GPU cuando Stage 14 está fuera de pantalla (cancela RAF real)
+  // Observador de visibilidad para ahorrar 100% GPU cuando está fuera de pantalla
   let isStageVisible = false;
   let watcherRafId = 0;
   const contactSection = document.getElementById('stage-11-contact') || canvas;
@@ -330,7 +358,7 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     }
   });
 
-  // Render Loop 60fps (Mesh-Warp 2D + Ticks Cómic + Notas de Silbido)
+  // Render Loop 60fps — Rig Jerárquico 2.5D por Capas + Parpadeo + Zapateo + Notas
   function renderFrame(now) {
     if (!isStageVisible || document.visibilityState !== 'visible') {
       watcherRafId = 0;
@@ -338,15 +366,23 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     }
     watcherRafId = requestAnimationFrame(renderFrame);
 
-    // Rotación automática de mirada cada 3.6s cuando el usuario no hace hover
     if (!isHoverLocked && now - lastAutoSwitch > 3600) {
       const nextIdx = (currentLinkIdx + 1) % LINK_ORDER.length;
       setGazeTarget(LINK_ORDER[nextIdx], { fromHover: false, burstNotes: false });
     }
 
-    // Spawn periódico de notas de silbido
+    if (now >= nextBlinkAt) {
+      triggerBlink(now);
+    }
+    const blinkElapsed = now - blinkStartAt;
+    if (blinkElapsed >= 0 && blinkElapsed < 175) {
+      blinkPhase = Math.sin((blinkElapsed / 175) * Math.PI);
+    } else {
+      blinkPhase = 0;
+    }
+
     const isBoosted = now < whistleBoostUntil;
-    const spawnInterval = isBoosted ? 260 : 620;
+    const spawnInterval = isBoosted ? 240 : 600;
     if (now - lastNoteSpawn > spawnInterval) {
       lastNoteSpawn = now;
       const target = LINK_TARGETS[activeKey] || LINK_TARGETS.wa;
@@ -356,116 +392,190 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     const t = now * 0.001;
     const target = LINK_TARGETS[activeKey] || LINK_TARGETS.wa;
 
-    // Suavizado exponencial hacia el link que Camilo está mirando
-    curTilt += (target.targetTilt - curTilt) * 0.09;
-    curLeanX += (target.targetLeanX - curLeanX) * 0.09;
-    curBobY += (target.targetBobY - curBobY) * 0.09;
-    curRayAngle += (target.rayAngle - curRayAngle) * 0.09;
+    curTilt += (target.targetTilt - curTilt) * 0.095;
+    curLeanX += (target.targetLeanX - curLeanX) * 0.095;
+    curBobY += (target.targetBobY - curBobY) * 0.095;
+    curRayAngle += (target.rayAngle - curRayAngle) * 0.095;
 
     const W = canvas.width;
     const H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
-    // Sombra de piso cartoon debajo de las zapatillas de Camilo
+    // Ritmo lo-fi para cabeza, respiración y zapateo de zapatillas
+    const speedMult = isBoosted ? 7.4 : 4.2;
+    const ampMult = isBoosted ? 1.48 : 1.0;
+    const beatSin = Math.sin(t * speedMult);
+    const beatCos = Math.cos(t * speedMult * 0.5);
+    const breathSin = Math.sin(t * 2.4);
+
+    // Rebote elástico al hacer clic
+    let popScaleX = 1;
+    let popScaleY = 1;
+    if (now < clickBounceUntil) {
+      const p = 1 - (clickBounceUntil - now) / 520;
+      const spring = Math.sin(p * Math.PI * 3) * Math.exp(-p * 4.5) * 0.065;
+      popScaleX = 1 + spring;
+      popScaleY = 1 - spring;
+    }
+
+    const headAngle = curTilt + beatSin * 0.072 * ampMult;
+    const headShiftX = curLeanX * 0.72 + beatCos * 2.8 * ampMult;
+    const headShiftY = curBobY * 0.65 + Math.abs(beatSin) * 3.8 * ampMult + breathSin * 1.4;
+    const bodyScaleX = (1 + breathSin * 0.015) * popScaleX;
+    const bodyScaleY = (1 - breathSin * 0.018) * popScaleY;
+    const frontShoeRot = -Math.max(0, beatSin) * 0.135 * ampMult;
+    const frontShoeLift = -Math.max(0, beatSin) * 4.2 * ampMult;
+    const backShoeRot = -Math.max(0, -beatSin) * 0.075 * ampMult;
+
+    // 0. Sombra de piso reactiva al pulso con halo neón del link activo
     ctx.save();
+    const ringPulse = 1 + Math.max(0, beatSin) * 0.04;
     ctx.beginPath();
-    ctx.ellipse(175, 336, 118, 13, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(6, 4, 12, 0.72)';
+    ctx.ellipse(174, 337, 120 * ringPulse, 13.5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(6, 4, 14, 0.78)';
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = target.accent + '66';
     ctx.stroke();
     ctx.restore();
 
-    // Ritmo de movimiento de cabeza (head-bob lo-fi + silbido)
-    const speedMult = isBoosted ? 7.2 : 4.1;
-    const ampMult = isBoosted ? 1.55 : 1.0;
-    const beatSin = Math.sin(t * speedMult);
-    const beatCos = Math.cos(t * speedMult * 0.5);
-
-    const headNodAngle = curTilt + beatSin * 0.068 * ampMult;
-    const headShiftX = curLeanX + beatCos * 4.2 * ampMult;
-    const headShiftY = curBobY + Math.abs(beatSin) * 5.2 * ampMult;
-    const breathY = Math.sin(t * 2.3) * 2.1;
-    const shoeTapY = Math.max(0, beatSin) * -3.2 * ampMult;
-
-    // Dibujar el personaje con Mesh-Warping horizontal de 56 franjas para que
-    // la cabeza y la mano en el mentón se muevan de verdad sin cortes
-    if (spriteLoaded) {
-      const sw = sprite.width;
-      const sh = sprite.height;
+    // Dibujar Rig Jerárquico de 4 Capas Recortadas (331x332 mapeado a 306x307 en (24, 30))
+    if (layersReady) {
       const drawW = 306;
       const drawH = 307;
       const baseX = 24;
       const baseY = 30;
-      const slices = 56;
-      const sliceSrcH = sh / slices;
-      const sliceDstH = drawH / slices;
+      const sx = drawW / 331;
+      const sy = drawH / 332;
 
-      // Pivote del cuello / mentón apoyado en la mano
-      const pivotX = baseX + drawW * 0.52;
-      const pivotY = baseY + drawH * 0.49;
+      // CAPA 1: ZAPATILLA TRASERA (contra-pulso en el talón trasero)
+      const backPivotX = baseX + 258 * sx;
+      const backPivotY = baseY + 306 * sy;
+      ctx.save();
+      ctx.translate(backPivotX, backPivotY);
+      ctx.rotate(backShoeRot);
+      ctx.drawImage(
+        layers.backShoe,
+        baseX - backPivotX,
+        baseY - backPivotY,
+        drawW,
+        drawH
+      );
+      ctx.restore();
 
-      for (let i = 0; i < slices; i++) {
-        const yNorm = i / slices; // 0 = cabello arriba, 1 = suela zapatillas
+      // CAPA 2: HOODIE + BRAZOS + PANTALÓN (respiración suave desde cadera)
+      const hipPivotX = baseX + 148 * sx;
+      const hipPivotY = baseY + 305 * sy;
+      ctx.save();
+      ctx.translate(hipPivotX, hipPivotY);
+      ctx.scale(bodyScaleX, bodyScaleY);
+      ctx.rotate(breathSin * 0.012);
+      ctx.drawImage(
+        layers.body,
+        baseX - hipPivotX,
+        baseY - hipPivotY,
+        drawW,
+        drawH
+      );
+      ctx.restore();
 
-        // Peso de influencia de la cabeza (1.0 en la cabeza, transición coseno suave en cuello 0.44..0.58, 0 en cuerpo)
-        let headWeight = 0;
-        if (yNorm < 0.44) {
-          headWeight = 1.0;
-        } else if (yNorm < 0.58) {
-          const u = (yNorm - 0.44) / (0.58 - 0.44);
-          headWeight = 0.5 * (1 + Math.cos(Math.PI * u));
-        }
+      // CAPA 3: ZAPATILLA FRONTAL ADIDAS (zapateo limpio pivoteando en talón)
+      const shoePivotX = baseX + 150 * sx;
+      const shoePivotY = baseY + 308 * sy;
+      ctx.save();
+      ctx.translate(shoePivotX, shoePivotY + frontShoeLift);
+      ctx.rotate(frontShoeRot);
+      ctx.drawImage(
+        layers.frontShoe,
+        baseX - shoePivotX,
+        baseY - shoePivotY,
+        drawW,
+        drawH
+      );
+      ctx.restore();
 
-        // Peso de respiración en torso (0.50..0.85)
-        const torsoWeight =
-          yNorm >= 0.46 && yNorm <= 0.88
-            ? Math.sin(((yNorm - 0.46) / 0.42) * Math.PI)
-            : 0;
+      // CAPA 4: CABEZA + GAFAS + MANO EN MENTÓN (pivote en cuello/muñeca)
+      const neckPivotX = baseX + 152 * sx;
+      const neckPivotY = baseY + 162 * sy;
+      ctx.save();
+      ctx.translate(neckPivotX + headShiftX, neckPivotY + headShiftY);
+      ctx.rotate(headAngle);
+      ctx.scale(popScaleX, popScaleY);
+      ctx.drawImage(
+        layers.head,
+        baseX - neckPivotX,
+        baseY - neckPivotY,
+        drawW,
+        drawH
+      );
 
-        // Peso de zapateo al ritmo en las zapatillas azules (0.84..1.0)
-        const shoeWeight = yNorm > 0.84 ? (yNorm - 0.84) / 0.16 : 0;
+      // CAPA 5A: DESTELLO DE LENTES SUTIL + PÁRPADOS ANIMADOS AL PARPADEAR
+      // Coordenadas locales exactas de ojos en sprite 331x332:
+      // Ojo izq: (117, 111) r=(17, 20), Ojo der: (164, 96) r=(14, 18), inclinación gafas -14deg
+      const leftEyeX = baseX - neckPivotX + 117 * sx;
+      const leftEyeY = baseY - neckPivotY + 111 * sy;
+      const rightEyeX = baseX - neckPivotX + 164 * sx;
+      const rightEyeY = baseY - neckPivotY + 96 * sy;
 
-        const sliceY = baseY + i * sliceDstH;
-        const dyFromPivot = sliceY - pivotY;
+      // Brillo ocular vivo (sigue ligeramente el ritmo)
+      if (blinkPhase < 0.5) {
+        const glintPulse = 0.65 + 0.35 * Math.sin(t * 5.2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${glintPulse.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(leftEyeX + 3.5, leftEyeY - 5.5, 2.3, 0, Math.PI * 2);
+        ctx.arc(rightEyeX + 2.8, rightEyeY - 4.8, 2.0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-        // Desplazamiento horizontal y vertical por rotación de cabeza alrededor del mentón
-        const rotOffsetX = -dyFromPivot * Math.sin(headNodAngle) * headWeight;
-        const rotOffsetY =
-          dyFromPivot * (Math.cos(headNodAngle) - 1) * headWeight;
+      // Párpado cartoon cerrándose limpiamente dentro del marco de las gafas
+      if (blinkPhase > 0.03) {
+        const drawEyelid = (ex, ey, rx, ry) => {
+          ctx.save();
+          ctx.translate(ex, ey);
+          ctx.rotate(-0.24);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.clip();
 
-        const dx =
-          rotOffsetX +
-          headShiftX * headWeight +
-          torsoWeight * 1.4 * Math.sin(t * 2.3);
-        const dy =
-          rotOffsetY +
-          headShiftY * headWeight +
-          breathY * torsoWeight +
-          shoeTapY * shoeWeight;
+          // Párpado tono piel cálida descendiendo desde arriba
+          const lidH = ry * 2.15 * blinkPhase;
+          ctx.fillStyle = '#f2b88c';
+          ctx.fillRect(-rx - 2, -ry - 2, rx * 2 + 4, lidH);
 
+          // Línea de pestaña cartoon en el borde inferior del párpado
+          ctx.beginPath();
+          ctx.moveTo(-rx - 1, -ry + lidH - 1);
+          ctx.quadraticCurveTo(0, -ry + lidH + 3.2, rx + 1, -ry + lidH - 1);
+          ctx.lineWidth = 2.6;
+          ctx.strokeStyle = '#1b110d';
+          ctx.stroke();
+          ctx.restore();
+        };
+        drawEyelid(leftEyeX, leftEyeY, 15.5, 18.5);
+        drawEyelid(rightEyeX, rightEyeY, 13.0, 16.5);
+      }
+
+      // Reflejo diagonal neón sutil en el cristal al silbar
+      if (isBoosted) {
         ctx.save();
-        ctx.translate(pivotX + dx, sliceY + dy);
-        ctx.rotate(headNodAngle * headWeight * 0.38);
-        ctx.drawImage(
-          sprite,
-          0,
-          i * sliceSrcH,
-          sw,
-          sliceSrcH + 0.9,
-          baseX - pivotX,
-          0,
-          drawW,
-          sliceDstH + 0.9
-        );
+        ctx.globalAlpha = 0.24;
+        ctx.strokeStyle = target.accent;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(leftEyeX - 11, leftEyeY - 9);
+        ctx.lineTo(leftEyeX - 3, leftEyeY - 15);
+        ctx.moveTo(rightEyeX - 9, rightEyeY - 8);
+        ctx.lineTo(rightEyeX - 2, rightEyeY - 13);
+        ctx.stroke();
         ctx.restore();
       }
+
+      ctx.restore();
     }
 
-    // Dibujar las 3 líneas de acción cómic (≡) animadas apuntando hacia el link activo
-    const tickOriginX = 252 + headShiftX * 0.85;
-    const tickOriginY = 115 + headShiftY * 0.85;
+    // Líneas de acción cómic (≡) animadas apuntando hacia el link activo
+    const tickOriginX = 252 + headShiftX * 0.9;
+    const tickOriginY = 114 + headShiftY * 0.9;
     const tickSpread = [-0.36, -0.04, 0.28];
 
     tickSpread.forEach((relAngle, idx) => {
@@ -481,7 +591,6 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
 
       ctx.save();
       ctx.lineCap = 'round';
-      // Contorno negro grueso cartoon
       ctx.beginPath();
       ctx.moveTo(x0, y0);
       ctx.lineTo(x1, y1);
@@ -489,7 +598,6 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
       ctx.strokeStyle = '#090612';
       ctx.stroke();
 
-      // Relleno neón del color de la red social que está mirando
       ctx.beginPath();
       ctx.moveTo(x0, y0);
       ctx.lineTo(x1, y1);
@@ -499,7 +607,7 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
       ctx.restore();
     });
 
-    // Dibujar anillos de aire de silbido saliendo de la boca
+    // Anillos de aire de silbido saliendo de la boca
     for (let i = airRings.length - 1; i >= 0; i--) {
       const ring = airRings[i];
       ring.life += 1;
@@ -516,20 +624,14 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.beginPath();
-      ctx.arc(
-        ring.x + headShiftX * 0.6,
-        ring.y + headShiftY * 0.6,
-        radius,
-        -0.7,
-        0.9
-      );
+      ctx.arc(ring.x + headShiftX * 0.6, ring.y + headShiftY * 0.6, radius, -0.7, 0.9);
       ctx.lineWidth = 2.4;
       ctx.strokeStyle = ring.color;
       ctx.stroke();
       ctx.restore();
     }
 
-    // Dibujar notas musicales flotantes del silbido (♪ ♫ ♬ ♩)
+    // Notas musicales flotantes del silbido (♪ ♫ ♬ ♩)
     for (let i = whistleNotes.length - 1; i >= 0; i--) {
       const n = whistleNotes[i];
       n.life += 1;
@@ -555,7 +657,6 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      // Sombra y borde negro cartoon
       ctx.lineWidth = 5;
       ctx.strokeStyle = '#090612';
       ctx.strokeText(n.glyph, 0, 0);

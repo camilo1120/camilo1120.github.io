@@ -28,24 +28,26 @@ const stage09TvEl = document.getElementById("stage-09-crt-tv");
 const stage10GalleryEl = document.getElementById("stage-09-gallery");
 const stageBoomboxEl = document.getElementById("stage-boombox-deck");
 const stagePokemonEl = document.getElementById("stage-pokemon-petdex");
+const stage14LogosEl = document.getElementById("stage-14-levitating-logos");
 const stage11ContactEl = document.getElementById("stage-11-contact");
 
-// 2026 Recruiter-Optimized Order of all 14 Stages
+// 2026 Recruiter-Optimized Order of all 15 Stages
 const ORDERED_STAGES = [
   stage01El,        // Stage 01: Portada Interactiva + Rol Híbrido + CTAs
   stage03El,        // Stage 02: Persona Command Hub & Stack 100%
   stage07El,        // Stage 03: Servicios Creativos & Social Proof Strip
   stageAiArsenalEl, // Stage 04: Ecosistema IA, Automatizaciones, Mentoría 1:1 & El Arsenal de Camilo
-  stage09TvEl,      // Stage 05: TV Retro 90s (Reels IKAR, VFX & D5 Render + Master HD)
+  stage09TvEl,      // Stage 05: TV Retro CRT (16:9) ↔ Game Boy Reels (9:16) — Night Moon, Mario AE, CRBRO IA
   stage08El,        // Stage 06: Packaging 3D & Camisa Oversized + WebAR
-  stage10GalleryEl, // Stage 07: Salón 3D de Premios, Gran Prix Plata & Pósters
+  stage10GalleryEl, // Stage 07: Salón 3D de Premios, Gran Prix Plata, CRBRO IA Brand & Pósters
   stage02El,        // Stage 08: Habitación Lo-Fi Gamer Room 3D
   stage06El,        // Stage 09: MOON IA (Asistente Conversacional)
   stageBoomboxEl,   // Stage 10: Grabadora de Casete Retro
   stagePokemonEl,   // Stage 11: Cuarto Pixel Gamer Interactivo
   stage04El,        // Stage 12: Éxodo 31:3-5 Caballero Cobalto Halftone
-  stage05El,        // Stage 13: Flor Azul Neón 3D + Espejo ASCII + WASM Physics
-  stage11ContactEl, // Stage 14: Contacto Pegatinas Holográficas + Camilo Silbando + CV PDF
+  stage05El,        // Stage 13: Flor Azul Neón 3D + Espejo ASCII + Collage Editorial
+  stage14LogosEl,   // Stage 14: Ecosistema en Gravedad Cero — Marcas, Herramientas IA & Diseño Levitando
+  stage11ContactEl, // Stage 15: Contacto Pegatinas Holográficas + Camilo 2.5D por Capas + CV PDF
 ].filter(Boolean);
 
 if (scrollContainer) {
@@ -83,6 +85,7 @@ const loadedControllers = {
   petdexStage: null,
   hermesStage: null,
   knightAsciiStage: null,
+  levitatingLogosStage: null,
   stage11WatcherReady: false,
   auditUpgrades: null,
 };
@@ -393,6 +396,16 @@ const ensureKnightAsciiStage = () =>
     return loadedControllers.knightAsciiStage;
   });
 
+const ensureLevitatingLogosStage = () =>
+  loadOnce("levitatingLogosStage", async () => {
+    const { LevitatingLogosStageController } = await import("./modules/levitating-logos-stage.js");
+    loadedControllers.levitatingLogosStage = new LevitatingLogosStageController({
+      stageEl: stage14LogosEl,
+      soundEngine: sound,
+    });
+    return loadedControllers.levitatingLogosStage;
+  });
+
 const ensureStage11Watcher = () =>
   loadOnce("stage11Watcher", async () => {
     const { initStage11CamiloWatcher } = await import("./modules/stage11-camilo-watcher.js");
@@ -413,12 +426,14 @@ const STAGE_LOADERS = new Map([
   [stagePokemonEl, ensurePetdexStage],
   [stage04El, ensureHermesStage],
   [stage05El, ensureKnightAsciiStage],
+  [stage14LogosEl, ensureLevitatingLogosStage],
   [stage11ContactEl, ensureStage11Watcher],
 ]);
 
   loadedControllers.cassettePlayer = cassettePlayer;
 
 // Stream each heavy stage automatically ~450px before it enters the viewport!
+// Using root: null works seamlessly across BOTH desktop scroll container AND mobile window scrolling!
 if ("IntersectionObserver" in window) {
   const streamObserver = new IntersectionObserver(
     (entries) => {
@@ -431,13 +446,20 @@ if ("IntersectionObserver" in window) {
         }
       });
     },
-    { root: scrollContainer || null, rootMargin: "450px 0px 450px 0px", threshold: 0.01 }
+    { root: null, rootMargin: "450px 0px 450px 0px", threshold: 0.01 }
   );
   STAGE_LOADERS.forEach((_fn, el) => {
     if (el) streamObserver.observe(el);
   });
 } else {
   STAGE_LOADERS.forEach((fn) => fn());
+}
+
+// Warm up ultra-lightweight Stage 14 Levitating Logos (5 kB gzip, paused off-screen) on idle so mobile never waits
+if (typeof requestIdleCallback === "function") {
+  requestIdleCallback(() => ensureLevitatingLogosStage(), { timeout: 2200 });
+} else {
+  setTimeout(() => ensureLevitatingLogosStage(), 1200);
 }
 
 // Deep-link support (?for=Empresa or ?ar=piece) loads only what's needed
@@ -524,10 +546,21 @@ bindJumpBtn("btn-go-stage07", stageBoomboxEl, "Enter");
 bindJumpBtn("btn-back-stage03", stagePokemonEl, "Escape");
 bindJumpBtn("btn-go-stage05", stage05El, "Enter");
 bindJumpBtn("btn-back-stage04", stage04El, "Escape");
-bindJumpBtn("btn-go-stage06", stage11ContactEl, "Enter");
-bindJumpBtn("btn-stage11-back", stage05El, "Escape");
+bindJumpBtn("btn-go-stage06", stage14LogosEl || stage11ContactEl, "Enter");
+bindJumpBtn("btn-logos-back-stage13", stage05El, "Escape");
+bindJumpBtn("btn-logos-go-stage15", stage11ContactEl, "Enter");
+bindJumpBtn("btn-stage11-back", stage14LogosEl || stage05El, "Escape");
 bindJumpBtn("btn-stage09-top", stage01El, "Escape");
 bindJumpBtn("btn-hero-fast-cases", stage09TvEl, "Enter");
+
+// CRBRO IA Brand Identity (Codex) quick-view CTA inside Stage 05 -> opens Stage 07 Posters Lightbox!
+document.getElementById("btn-open-crbro-brand")?.addEventListener("click", async () => {
+  sound.playKeyDown("Enter");
+  jumpToStage(stage10GalleryEl);
+  const gallery = await ensureStage09Gallery();
+  gallery?.setRoom?.("posters");
+  setTimeout(() => gallery?.openLightbox?.("poster-crbro"), 280);
+});
 bindJumpBtn("btn-stage07-go-pokemon", stagePokemonEl, "Enter");
 
 // Stage 02: Open All 12 Programs Modal (loads PersonaHub on demand)
@@ -831,6 +864,7 @@ const STAGE_META = [
   { id: "stage-pokemon-petdex", es: "CUARTO PIXEL", en: "PIXEL ROOM" },
   { id: "stage-04-exodo-hermes", es: "ÉXODO 31", en: "EXODUS 31" },
   { id: "stage-05-knight-ascii", es: "FLOR ASCII", en: "ASCII FLOWER" },
+  { id: "stage-14-levitating-logos", es: "MARCAS & IA", en: "BRANDS & AI" },
   { id: "stage-11-contact", es: "CONTACTO", en: "CONTACT" },
 ];
 
@@ -860,7 +894,7 @@ function syncMobileGameHudStage(idx) {
   const isEn = document.documentElement.lang === "en";
   const num = String(safeIdx + 1).padStart(2, "0");
 
-  if (mghStageNumEl) mghStageNumEl.textContent = `${num}/14`;
+  if (mghStageNumEl) mghStageNumEl.textContent = `${num}/${STAGE_META.length}`;
   if (mghStageNameEl) mghStageNameEl.textContent = isEn ? meta.en : meta.es;
   if (mghXpFillEl) {
     mghXpFillEl.style.width = `${(((safeIdx + 1) / STAGE_META.length) * 100).toFixed(2)}%`;
@@ -1075,7 +1109,7 @@ const i18n = new PortfolioI18nController({
       mghCvLink.setAttribute("download", cvFile);
     }
     if (msdHeadingEl) {
-      msdHeadingEl.textContent = lang === "en" ? "SELECT LEVEL (01–14)" : "SELECCIONAR NIVEL (01–14)";
+      msdHeadingEl.textContent = lang === "en" ? "SELECT LEVEL (01–15)" : "SELECCIONAR NIVEL (01–15)";
     }
     msdCards.forEach((card, idx) => {
       const lbl = card.querySelector(".msd-lbl");

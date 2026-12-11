@@ -140,6 +140,30 @@ export const STAGE09_ITEMS = {
     verifyUrl: null,
     verifyLabel: "",
   },
+  "poster-crbro": {
+    room: "posters",
+    shortLabel: "05 · CRBRO IA Brand",
+    category: "IDENTIDAD DE MARCA & SISTEMA VISUAL · CODEX + ILLUSTRATOR",
+    title: "CRBRO IA — IDENTIDAD DE MARCA & BRANDBOARD (CODEX)",
+    image: "/assets/stage09/poster-crbro-brandboard.jpg",
+    description:
+      "Sistema integral de marca creado con Codex e Illustrator para CRBRO IA (Estudio Digital & Academy): monograma geométrico C+R en Azul Cobalto (#3245FF), Obsidian (#09090B), tipografía Space Grotesk + Inter, guía de identidad, web oficial en producción y reels motion graphics con IA.",
+    tags: ["CRBRO IA", "BRANDBOARD CODEX", "IDENTIDAD 360°", "MOTION IA"],
+    verifyUrl: "https://crbroia.dpdns.org/",
+    verifyLabel: "VISITAR CRBRO IA EN VIVO ↗",
+  },
+  "poster-sip": {
+    room: "posters",
+    shortLabel: "06 · SIP 9 Años",
+    category: "CAMPAÑA & DISEÑO CORPORATIVO · CLIENTE REAL",
+    title: "SERVICIOS INMOBILIARIOS PROFESIONALES — 9 AÑOS",
+    image: "/assets/stage09/poster-sip-inmobiliaria.jpg",
+    description:
+      "Pieza gráfica de conversión e identidad de campaña para Servicios Inmobiliarios Profesionales (9 años de experiencia): flujo visual de 5 pasos, firma digital, pasarela PSE y reel conmemorativo.",
+    tags: ["CLIENTE REAL · SIP", "DISEÑO EDITORIAL", "CAMPAÑA DIGITAL"],
+    verifyUrl: null,
+    verifyLabel: "",
+  },
 };
 
 const AWARDS_ORDER = [
@@ -155,6 +179,8 @@ const POSTERS_ORDER = [
   "poster-chevo",
   "poster-ikar",
   "poster-templo",
+  "poster-crbro",
+  "poster-sip",
 ];
 
 /** Creates a dark architectural concrete plaster wall texture matching the PDF gallery */
@@ -665,16 +691,18 @@ export class Stage09GalleryController {
     });
   }
 
-  /** SALA 02: MURO 3D DE PÓSTERS RETROILUMINADOS (Exact 3D recreation of PDF slide & uploaded wall!) */
+  /** SALA 02: MURO 3D DE PÓSTERS E IDENTIDADES RETROILUMINADAS (6 cuadros 3D) */
   buildPostersWall3D() {
-    const xCoords = [-3.78, -1.26, 1.26, 3.78];
+    const xCoords = [-4.68, -2.81, -0.94, 0.94, 2.81, 4.68];
     this.buildTrackLights(this.postersGroup, xCoords, 2.55);
 
     const posterConfigs = [
-      { id: "poster-kirby", mode: "cover", bg: "#100c14", pad: 8 },
-      { id: "poster-chevo", mode: "cover", bg: "#120c14", pad: 8 },
-      { id: "poster-ikar", mode: "contain", bg: "#17110e", pad: 14 }, // Full uncropped metallic 3D logo!
-      { id: "poster-templo", mode: "cover", bg: "#0f0d14", pad: 8 },
+      { id: "poster-kirby", mode: "cover", bg: "#100c14", pad: 8, accent: 0xa855f7 },
+      { id: "poster-chevo", mode: "cover", bg: "#120c14", pad: 8, accent: 0xf97316 },
+      { id: "poster-ikar", mode: "contain", bg: "#17110e", pad: 14, accent: 0xfacc15 },
+      { id: "poster-templo", mode: "cover", bg: "#0f0d14", pad: 8, accent: 0x38bdf8 },
+      { id: "poster-crbro", mode: "contain", bg: "#09090b", pad: 12, accent: 0x3245ff },
+      { id: "poster-sip", mode: "cover", bg: "#140b0d", pad: 8, accent: 0xef4444 },
     ];
 
     posterConfigs.forEach((cfg, idx) => {
@@ -684,14 +712,14 @@ export class Stage09GalleryController {
         x: xCoords[idx],
         y: -0.04,
         z: -0.24,
-        width: 1.98,
-        height: 2.66,
+        width: 1.58,
+        height: 2.34,
         depth: 0.14,
-        border: 0.085,
+        border: 0.075,
         tiltX: 0,
         frameColor: 0x0c0a10,
-        accentColor: 0xa855f7,
-        haloScale: 1.56,
+        accentColor: cfg.accent,
+        haloScale: 1.54,
         haloOpacity: 0.94,
         artOptions: {
           targetW: 768,
@@ -744,7 +772,7 @@ export class Stage09GalleryController {
         this.hoverCaptionTitle.textContent =
           this.activeRoom === "awards"
             ? "REPISA 3D · 5 PREMIOS, DIPLOMAS UDES & CERTIFICADOS GOOGLE"
-            : "MURO 3D · 4 PÓSTERS, BRANDING & RENDERS RETROILUMINADOS";
+            : "MURO 3D · 6 PÓSTERS, IDENTIDADES (CRBRO IA, CHEVO, IKAR, SIP) & RENDERS";
       }
       if (this.hoverCaptionSub) {
         this.hoverCaptionSub.textContent =
