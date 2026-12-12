@@ -429,11 +429,11 @@ export class PortfolioI18nController {
     // =========================================================================
     setText("#bio-btn-top-label", "WHO AM I? // INFO", target);
     setText("#zoom-room-label", "ZOOM TO 3D DESK +", target);
-    setText("#camilo-bio-overlay .bio-dossier-tag", "EXECUTIVE PROFILE // CREATIVE TECHNOLOGIST & ART DIRECTOR", target);
+    setText("#camilo-bio-overlay .bio-dossier-tag", "EXECUTIVE PROFILE // CREATIVE TECHNOLOGIST · MARKETING, MOTION & AI", target);
     setText("#camilo-bio-overlay .bio-title-box", "WHO AM I?", target);
     setHtml(
       "#bio-lead-paragraph",
-      `I am <strong>Camilo Andrés Álvarez Morera</strong>, a Creative Technologist, 3D/VFX Art Director, and <strong>Marketing &amp; Advertising strategist (UDES)</strong>. Unlike siloed profiles, I unify <strong>business strategy, visual direction, and AI engineering in one end-to-end pipeline</strong>—taking a brief from commercial insight to BTL campaign, viral motion reel, 3D/WebAR packaging, or a conversion-ready web platform.`,
+      `I am <strong>Camilo Andrés Álvarez Morera</strong>, a Creative Technologist, Advertising Creative, and <strong>Marketing &amp; Advertising strategist (UDES)</strong>. Unlike siloed profiles, I unify <strong>business strategy, visual/motion production, and AI development in one end-to-end pipeline</strong>—taking a brief from commercial insight to BTL campaign, viral motion reel, applied 3D/WebAR packaging, or a conversion-ready web platform.`,
       target
     );
     setHtml(
