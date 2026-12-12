@@ -288,7 +288,7 @@ export class PortfolioI18nController {
       {
         sel: '[data-service-card="04"]',
         num: "04 / 3D & PACKAGING",
-        tag: "BLENDER 95% · D5 RENDER 100%",
+        tag: "BLENDER 88% · D5 RENDER 92%",
         title: "3D PACKAGING & RENDERS",
         desc: "End-to-end digital design, product theory, folding 3D structural dielines, photorealistic architecture, e-commerce, and WebAR.",
         chips: [
@@ -443,7 +443,7 @@ export class PortfolioI18nController {
     );
     setHtml(
       "#bio-tech-paragraph",
-      `<strong>2026 competitive edge:</strong> Official <strong>Google AI Professional Certificate (7 courses + Research)</strong>, advanced mastery of the <strong>Adobe Creative Suite (86%–95%)</strong>, 60 FPS Web 3D (<strong>Three.js + Rust/WASM</strong>), custom multi-agent systems (<strong>Camilo's Arsenal</strong>), and my neural-voice assistant <span class="bio-highlight-moon">MOON</span>. Driven by discipline, Christian ethics, and measurable business impact.`,
+      `<strong>2026 competitive edge:</strong> Official <strong>Google AI Professional Certificate (7 courses + Research)</strong>, advanced mastery of the <strong>Adobe Creative Suite (86%–94%)</strong>, 60 FPS Web 3D (<strong>Three.js + Rust/WASM</strong>), custom multi-agent systems (<strong>Camilo's Arsenal</strong>), and my neural-voice assistant <span class="bio-highlight-moon">MOON</span>. Driven by discipline, Christian ethics, and measurable business impact.`,
       target
     );
 

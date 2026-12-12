@@ -191,7 +191,7 @@ export const LEVITATING_LOGOS = [
   {
     id: "tool-ae",
     cat: "design",
-    catLabel: "MOTION & VFX · 92%",
+    catLabel: "MOTION & VFX · 91%",
     name: "AFTER EFFECTS",
     role: "Animación 2.5D (Night Moon), Mario × Metal Slug, Optical Glow & VFX",
     accent: "#9999ff",
@@ -202,7 +202,7 @@ export const LEVITATING_LOGOS = [
   {
     id: "tool-pr",
     cat: "design",
-    catLabel: "EDICIÓN · 90%",
+    catLabel: "EDICIÓN · 89%",
     name: "PREMIERE PRO",
     role: "Montaje Comercial, Ritmo de Reels, Color & Mastering Audiovisual",
     accent: "#c084fc",
@@ -213,7 +213,7 @@ export const LEVITATING_LOGOS = [
   {
     id: "tool-ps",
     cat: "design",
-    catLabel: "DIRECCIÓN ARTE · 95%",
+    catLabel: "DIRECCIÓN ARTE · 94%",
     name: "PHOTOSHOP",
     role: "Pósters Cinematográficos (Drift Kirby), Retoque & Capas 2.5D",
     accent: "#31a8ff",
@@ -224,7 +224,7 @@ export const LEVITATING_LOGOS = [
   {
     id: "tool-ai",
     cat: "design",
-    catLabel: "BRANDING · 94%",
+    catLabel: "BRANDING · 93%",
     name: "ILLUSTRATOR",
     role: "Identidades 360° (CRBRO IA, Chevo, IKAR), Vectores & Troqueles",
     accent: "#ff9a00",
@@ -235,7 +235,7 @@ export const LEVITATING_LOGOS = [
   {
     id: "tool-blender",
     cat: "design",
-    catLabel: "3D & MODELADO · 95%",
+    catLabel: "3D & MODELADO · 88%",
     name: "BLENDER 3D",
     role: "Packaging 3D, Escenarios Lo-Fi, Arquitectura & Exportación GLB",
     accent: "#f97316",
@@ -244,7 +244,7 @@ export const LEVITATING_LOGOS = [
   {
     id: "tool-d5",
     cat: "design",
-    catLabel: "RAYTRACING · 100%",
+    catLabel: "RAYTRACING · 92%",
     name: "D5 RENDER",
     role: "Recorridos Arquitectónicos Fotorrealistas (IKAR & Templo IPUC)",
     accent: "#22d3ee",
