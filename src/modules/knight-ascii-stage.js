@@ -1,13 +1,6 @@
 /**
- * STAGE 12: ESCENA COMPLETA 100% ARTE ASCII VIVO
- * FLOR / ROSA-LIRIO AZUL NEÓN 3D + LUNA LLENA ASCII CON CRÁTERES & GLOW
- * + NUBES ASCII + 3 CORDILLERAS DE MONTAÑAS ASCII + VENTANAS WIREFRAME ASCII
- * + COLINA & HIERBA ASCII + ESTRELLAS, PÉTALOS Y FUEGOS ARTIFICIALES EN ASCII
- *
- * Inspiración directa:
- *  - Composición poética ciber-cobalto de `media_1795301789499_d19c99e9.jpg`
- *  - Motor 3D paramétrico de flores y fuegos artificiales (`bouquet.js` / `atmosphere.js` de Codex)
- *  - Física elástica interactiva de cursor sobre caracteres ASCII vivos (como el primer caballero)
+ * STAGE 13 · Lirio azul neón en ASCII 3D sobre el collage del portafolio.
+ * Física elástica por celda, fuegos artificiales y espejo LCD local.
  */
 
 import { loadWasmSpringEngine, allocateWasmSpringBuffers } from "./wasm-physics.js";
@@ -66,10 +59,10 @@ const PALETTE_COLORS = (() => {
 
   // 0..15: Flor Pétalos Azul Neón
   const p0 = [0x08, 0x28, 0x9c];
-  const p1 = [0x0e, 0x66, 0xff];
-  const p2 = [0x22, 0xa8, 0xff];
-  const p3 = [0x64, 0xe8, 0xff];
-  const p4 = [0xc2, 0xf6, 0xff];
+  const p1 = [0x21, 0x45, 0xfd];
+  const p2 = [0x36, 0x7c, 0xff];
+  const p3 = [0x79, 0xb6, 0xff];
+  const p4 = [0xcc, 0xed, 0xff];
   const p5 = [0xff, 0xff, 0xff];
   for (let i = 0; i < 16; i++) {
     const t = i / 15;
@@ -85,7 +78,7 @@ const PALETTE_COLORS = (() => {
   // 16..23: Tallo & Hojas 3D
   const s0 = [0x06, 0x20, 0x7e];
   const s1 = [0x12, 0x5c, 0xf0];
-  const s2 = [0x46, 0xbe, 0xff];
+  const s2 = [0x43, 0x98, 0xff];
   const s3 = [0xb4, 0xf4, 0xff];
   for (let i = 0; i < 8; i++) {
     const t = i / 7;
@@ -97,7 +90,7 @@ const PALETTE_COLORS = (() => {
   }
 
   // 24..27: Estambres / Anteras / Fuegos Artificiales Brillantes
-  const a0 = [0x68, 0xe8, 0xff];
+  const a0 = [0x73, 0xba, 0xff];
   const a1 = [0xff, 0xff, 0xff];
   for (let i = 0; i < 4; i++) {
     const rgb = lerpRGB(a0, a1, i / 3);
@@ -132,11 +125,12 @@ export class KnightAsciiStageController {
     this.sound = soundEngine;
 
     this.points = [];
-    this.bloomCenter3D = { x: 0, y: 54, z: 12 };
+    this.bloomCenter3D = null;
 
     // Rotación 360° continua suave (~18s por vuelta) + arrastre manual 360°
     this.autoOmega = TAU / 18.0;
-    this.yaw = -0.24;
+    this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    this.yaw = -0.08;
     this.pitch = 0.08;
     this.targetPitch = 0.08;
     this.dragVelYaw = 0;
@@ -172,7 +166,8 @@ export class KnightAsciiStageController {
     this.bgGlyphBuf = new Uint8Array(1);
     this.fgColorBuf = new Int16Array(1);
     this.fgGlyphBuf = new Uint8Array(1);
-    this.fgShadowBuf = new Uint8Array(1);
+    this.sampleBuf = new Uint32Array(1);
+    this.visibleCells = new Uint32Array(1);
     this.depthBuf = new Float32Array(1);
 
     this.cellDx = new Float32Array(1);
@@ -247,6 +242,7 @@ export class KnightAsciiStageController {
     this.initAsciiWorldData();
     this.bindEvents();
     this.handleResize();
+    if (document.fonts?.status === "loading") document.fonts.ready.then(this.resizeHandler);
     this.observeVisibility();
     this.syncButtonsUI();
     this.startLoop();
@@ -271,223 +267,149 @@ export class KnightAsciiStageController {
     this.cellEnergy = allocated.energy;
   }
 
-  addPoint(x, y, z, nx, ny, nz, kind = 0, toneBias = 0, seed = 0) {
+  // Materiales: 0 pétalo, 1 tallo u hoja, 2 filamento, 3 antera.
+  addPoint(x, y, z, nx, ny, nz, kind, toneBias) {
     const len = Math.hypot(nx, ny, nz) || 1;
-    this.points.push({
-      x,
-      y,
-      z,
-      nx: nx / len,
-      ny: ny / len,
-      nz: nz / len,
-      kind, // 0 = pétalo flor, 1 = tallo/hoja/cáliz, 2 = estambre/antera luminosa
-      toneBias,
-      seed,
-    });
+    this.points.push({ x, y, z, nx: nx / len, ny: ny / len, nz: nz / len, kind, toneBias });
   }
 
-  /**
-   * Escultura 3D Paramétrica de la Flor / Rosa-Lirio Azul Neón (`bouquet.js` + `media_1795301789499_d19c99e9.jpg`)
-   */
+  // Las dos tangentes de la superficie dan la normal real de cada pliegue.
+  // Se calculan una sola vez, antes de proyectar la nube en la rejilla ASCII.
+  addBlade(steps, halfWidth, kind, sample) {
+    const first = this.points.length;
+    const stride = halfWidth * 2 + 1;
+    for (let i = 0; i <= steps; i++) {
+      for (let j = -halfWidth; j <= halfWidth; j++) {
+        const { x, y, z, tone } = sample(i / steps, j / halfWidth);
+        this.points.push({ x, y, z, nx: 0, ny: 0, nz: 0, kind, toneBias: tone });
+      }
+    }
+    for (let i = 0; i <= steps; i++) {
+      for (let j = 0; j < stride; j++) {
+        const k = first + i * stride + j;
+        const a = this.points[i === 0 ? k : k - stride];
+        const b = this.points[i === steps ? k : k + stride];
+        const c = this.points[j === 0 ? k : k - 1];
+        const d = this.points[j === stride - 1 ? k : k + 1];
+        const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+        const ux = d.x - c.x, uy = d.y - c.y, uz = d.z - c.z;
+        const nx = dy * uz - dz * uy;
+        const ny = dz * ux - dx * uz;
+        const nz = dx * uy - dy * ux;
+        const len = Math.hypot(nx, ny, nz) || 1;
+        const p = this.points[k];
+        p.nx = nx / len;
+        p.ny = ny / len;
+        p.nz = nz / len;
+      }
+    }
+  }
+
   buildNeonBlueFlower3DCloud() {
-    this.points = [];
+    this.points.length = 0;
+    const stemX = (t) => -14 + 6 * Math.sin(t * TAU) + 7 * t * t;
+    const stemZ = (t) => 7 * Math.sin(t * Math.PI);
+    const stemY = (t) => -174 * (1 - t);
 
-    // 1. Tallo curvo 3D desde la cima de la colina (y = -184) hasta el cáliz (y = +26)
-    const stemX = (t) => -9 * Math.sin(t * Math.PI * 1.05) + 4.5 * t;
-    const stemZ = (t) => 6 * Math.sin(t * Math.PI);
-
-    for (let j = 0; j <= 115; j++) {
-      const t = j / 115;
-      const y = lerp(-184, 26, t);
-      const sx = stemX(t);
-      const sz = stemZ(t);
-      const rad = lerp(6.2, 4.8, t) + (t > 0.86 ? (t - 0.86) * 34 : 0);
+    // Tallo en S. El extremo superior se abre para formar el cáliz.
+    for (let j = 0; j <= 112; j++) {
+      const t = j / 112;
+      const r = (5.4 - 1.9 * t + 7 * t ** 12) * Math.min(1, 0.20 + 12 * t);
       for (let k = 0; k < 18; k++) {
         const a = (k / 18) * TAU;
-        const ca = Math.cos(a), sa = Math.sin(a);
-        this.addPoint(
-          sx + ca * rad,
-          y,
-          sz + sa * rad,
-          ca,
-          0.12,
-          sa,
-          1,
-          t > 0.86 ? 0.32 : 0.14,
-          (j + k) * 0.37
-        );
+        const x = Math.cos(a), z = Math.sin(a);
+        this.addPoint(stemX(t) + r * x, stemY(t), stemZ(t) + r * z,
+          x, -0.45 * t ** 11, z, 1, 0.04 - 0.42 * (1 - t) ** 18);
       }
     }
 
-    // 2. Hojas grandes arqueadas con nervadura luminosa (silueta fiel a la referencia)
-    const leafConfigs = [
-      { tAttach: 0.48, side: -1, len: 112, maxW: 26, rise: 44, arch: 28, yaw: 0.24 },
-      { tAttach: 0.36, side: 1, len: 116, maxW: 28, rise: 54, arch: 30, yaw: -0.20 },
-      { tAttach: 0.25, side: -1, len: 88, maxW: 22, rise: 36, arch: 24, yaw: 2.38 },
+    // Dos hojas lanceoladas en planos distintos, plegadas por la nervadura.
+    const leaves = [
+      { node: 0.36, angle: 3.32, length: 126, rise: 74, twist: 0.80 },
+      { node: 0.13, angle: -0.65, length: 127, rise: 72, twist: -0.71 },
     ];
+    for (const { node, angle, length, rise, twist } of leaves) {
+      const ca = Math.cos(angle), sa = Math.sin(angle);
+      this.addBlade(86, 15, 1, (t, u) => {
+        const f = Math.sin(Math.PI * t);
+        const width = 0.3 + 19 * f ** 0.89;
+        const roll = twist * (0.5 + t);
+        const fold = 0.34 * Math.abs(u) * width;
+        const r = length * t * (0.51 + t * 0.49);
+        const h = rise * (2.49 * t - 1.49 * t * t) + width * u * Math.sin(roll) + fold;
+        const w = 10 * f + width * u * Math.cos(roll);
+        const vein = Math.exp(-120 * u * u);
+        return {
+          x: stemX(node) + r * ca - w * sa,
+          y: stemY(node) + h,
+          z: stemZ(node) + r * sa + w * ca,
+          tone: -0.08 + 0.59 * vein + 0.26 * u ** 10 + 0.10 * t + 0.10 * u,
+        };
+      });
+    }
 
-    leafConfigs.forEach((lf, li) => {
-      const ay = lerp(-184, 26, lf.tAttach);
-      const ax = stemX(lf.tAttach);
-      const az = stemZ(lf.tAttach);
-      const cy = Math.cos(lf.yaw);
-      const sy = Math.sin(lf.yaw);
-
-      for (let j = 0; j <= 44; j++) {
-        const t = j / 44;
-        const width = lf.maxW * Math.pow(Math.sin(Math.pow(t, 0.78) * Math.PI), 0.82);
-        for (let k = -11; k <= 11; k++) {
-          const u = k / 11;
-          const absU = Math.abs(u);
-          const lx = lf.side * lf.len * t;
-          const ly = lf.rise * Math.sin(t * Math.PI * 0.72) - Math.pow(t, 2.4) * 18 + u * width * 0.45;
-          const lz = lf.arch * Math.sin(t * Math.PI) - absU * width * 0.28;
-
-          const rx = lx * cy + lz * sy;
-          const rz = lz * cy - lx * sy;
-
-          const isVein = absU < 0.16;
-          const isEdge = absU > 0.82 || t > 0.90;
-          const bias = isEdge ? 0.62 : isVein ? 0.48 : 0.04;
-
-          this.addPoint(
-            ax + rx,
-            ay + ly,
-            az + rz,
-            lf.side * 0.25,
-            0.84,
-            0.45,
-            1,
-            bias,
-            j * 0.2 + k * 0.4 + li
-          );
-        }
-      }
-    });
-
-    // 3. Corola 3D de la Flor / Rosa-Lirio Azul Neón
-    const bloomX = stemX(1.0);
-    const bloomY = 26;
-    const bloomZ = stemZ(1.0);
-    const tiltX = 0.42;
-    const cT = Math.cos(tiltX);
-    const sT = Math.sin(tiltX);
-
-    const addBloomPoint = (lx, ly, lz, nx, ny, nz, kind, bias, seed) => {
-      const y1 = ly * cT - lz * sT;
-      const z1 = ly * sT + lz * cT;
-      const ny1 = ny * cT - nz * sT;
-      const nz1 = ny * sT + nz * cT;
-      this.addPoint(bloomX + lx, bloomY + y1, bloomZ + z1, nx, ny1, nz1, kind, bias, seed);
+    // Inclinación hacia el espectador y leve giro lateral de toda la corola.
+    const ct = Math.cos(0.33), st = Math.sin(0.33);
+    const cr = Math.cos(0.29), sr = Math.sin(0.29);
+    const bloom = (x, y, z) => {
+      const h = y * ct - z * st;
+      return { x: stemX(1) + x * cr + h * sr, y: h * cr - x * sr, z: z * ct + y * st };
     };
+    this.bloomCenter3D = bloom(0, 79, 0);
 
-    this.bloomCenter3D = { x: bloomX, y: bloomY + 38, z: bloomZ + 12 };
-
-    // A. Verticilo Exterior: 6 Pétalos Amplios Recurvados con sombreado volumétrico profundo
-    for (let p = 0; p < 6; p++) {
-      const a = (p / 6) * TAU + (p % 2 ? 0.05 : 0);
-      const ca = Math.cos(a);
-      const sa = Math.sin(a);
-      const len = p % 2 === 0 ? 128 : 114;
-      const maxW = p % 2 === 0 ? 34 : 30;
-
-      for (let ti = 0; ti <= 52; ti++) {
-        const t = ti / 52;
-        const width = maxW * Math.pow(Math.sin(Math.pow(t, 0.74) * Math.PI * 0.97), 0.80);
-        const radial = 7 + len * Math.pow(t, 0.93);
-        const rise = 72 * Math.sin(t * Math.PI * 0.66) - Math.pow(Math.max(0, t - 0.44), 2.1) * 106;
-
-        for (let wi = -13; wi <= 13; wi++) {
-          const u = wi / 13;
-          const absU = Math.abs(u);
-          const ruffle = Math.sin(t * 15 + p * 2.1) * 4.2 * absU * t;
-          const cup = (1 - u * u) * Math.sin(t * Math.PI) * 14;
-          const rCur = radial - cup * 0.35;
-
-          const lx = ca * rCur - sa * u * width;
-          const lz = sa * rCur + ca * u * width;
-          const ly = rise + cup * 0.58 + ruffle;
-
-          // Sombreado dramático 3D: garganta azul cobalto oscuro, lámina azul eléctrico y nervadura/borde cian-blanco
-          const isMargin = absU > 0.82 || t > 0.90;
-          const isMidVein = absU < 0.11 && t > 0.14 && t < 0.86;
-          const veinGroove = Math.sin(absU * 11 + t * 4) * 0.06;
-          let bias = isMargin
-            ? 0.44
-            : isMidVein
-              ? 0.26
-              : absU > 0.60
-                ? 0.10
-                : t < 0.36
-                  ? -0.34
-                  : -0.08 + veinGroove;
-
-          const nx = ca * 0.50 - sa * u * 0.42;
-          const ny = t > 0.66 ? 0.32 : 0.82;
-          const nz = sa * 0.50 + ca * u * 0.42;
-
-          addBloomPoint(lx, ly, lz, nx, ny, nz, 0, bias, ti * 0.19 + wi * 0.31 + p);
-        }
-      }
+    // Lirio con dos verticilos alternos de tres tépalos. La curva cúbica
+    // pasa de una garganta estrecha a un arco abierto con la punta vuelta.
+    const petals = [
+      // azimut, radio, altura, semiancho, torsión
+      [-0.15, 126, 108, 43,  0.39],
+      [ 0.84, 118,  95, 39, -0.43],
+      [ 1.94,  93, 107, 44,  0.30],
+      [ 3.12, 130,  80, 38, -0.29],
+      [ 4.03, 112, 121, 42, -0.27],
+      [ 5.27,  99,  80, 31,  0.26],
+    ];
+    for (const [angle, radius, height, width, twist] of petals) {
+      const ca = Math.cos(angle), sa = Math.sin(angle);
+      this.addBlade(102, 22, 0, (t, u) => {
+        const s = 1 - t;
+        const arc = Math.sin(Math.PI * t);
+        const f = Math.sin(Math.PI * t ** 1.4);
+        const w = 1.2 + width * f ** 0.58;
+        const ridge = Math.exp(-95 * u * u);
+        const margin = u ** 8;
+        const fold = (u * u * (0.49 - t * 0.74) + twist * u * t + 0.06 * ridge) * w;
+        const wave = Math.sin(20 * t + angle * 3 + u * 2) * margin * 2.4 * arc;
+        const r = 3 + radius * (0.25 * s * s * t + 3.73 * s * t * t + 0.96 * t ** 3)
+          - fold * s - wave;
+        const h = height * (2.64 * s * s * t + 4.05 * s * t * t + 0.68 * t ** 3)
+          + fold * t + wave;
+        const across = w * u + twist * 32 * t * arc;
+        const p = bloom(ca * r - sa * across, h, sa * r + ca * across);
+        const ribs = Math.cos(u * 17 + 1.1 * t) * 0.075 * arc;
+        p.tone = -0.23 * s + 0.08 * t + ribs + 0.41 * ridge * arc + 0.30 * margin;
+        return p;
+      });
     }
 
-    // B. Verticilo Interior (Copa de Rosa Neón): 6 Pétalos Internos Envolventes
-    for (let p = 0; p < 6; p++) {
-      const a = (p / 6) * TAU + Math.PI / 6;
-      const ca = Math.cos(a);
-      const sa = Math.sin(a);
-      const len = 72;
-      const maxW = 24;
-
-      for (let ti = 0; ti <= 32; ti++) {
-        const t = ti / 32;
-        const width = maxW * Math.pow(Math.sin(Math.pow(t, 0.70) * Math.PI * 0.94), 0.78);
-        const radial = 5 + len * Math.pow(t, 0.95) * 0.70 + Math.pow(t, 3) * 16;
-        const rise = 6 + 76 * Math.sin(t * Math.PI * 0.62) - Math.pow(Math.max(0, t - 0.62), 2) * 30;
-
-        for (let wi = -9; wi <= 9; wi++) {
-          const u = wi / 9;
-          const absU = Math.abs(u);
-          const cup = (1 - u * u) * Math.sin(t * Math.PI) * 10;
-          const lx = ca * (radial - cup * 0.4) - sa * u * width;
-          const lz = sa * (radial - cup * 0.4) + ca * u * width;
-          const ly = rise + cup * 0.4;
-
-          const isRim = t > 0.82 || absU > 0.84;
-          const bias = isRim ? 0.46 : t < 0.40 ? -0.32 : -0.02;
-          addBloomPoint(lx, ly, lz, ca * 0.55, 0.75, sa * 0.55, 0, bias, ti * 0.23 + wi * 0.4 + p * 2);
-        }
+    // Seis filamentos curvos con anteras elipsoidales y un pistilo central.
+    for (let i = 0; i < 7; i++) {
+      const angle = i * TAU / 6 + 0.33;
+      const ca = Math.cos(angle), sa = Math.sin(angle);
+      const reach = i === 6 ? 6 : 41 + (i % 2) * 14;
+      const top = i === 6 ? 155 : 124 + (i % 3) * 10;
+      for (let j = 0; j <= 92; j++) {
+        const t = j / 92;
+        const r = 3 + (reach - 3) * t ** 1.85;
+        const p = bloom(ca * r, 14 + t * (top - 14), sa * r);
+        this.addPoint(p.x, p.y, p.z, 0, 1, 0, 2, t);
       }
-    }
-
-    // C. 7 Estambres Altos Curvos con Anteras de Luz Pura (silueta icónica sobre la luna)
-    for (let s = 0; s < 7; s++) {
-      const a = (s / 7) * TAU + 0.35;
-      const ca = Math.cos(a);
-      const sa = Math.sin(a);
-      const reach = s === 0 ? 14 : 42 + (s % 2) * 14;
-      const topH = s === 0 ? 102 : 86 + (s % 3) * 10;
-
-      for (let j = 0; j <= 34; j++) {
-        const t = j / 34;
-        const r = reach * Math.pow(t, 1.32);
-        const y = 14 + topH * t - Math.pow(t, 3) * 14;
-        addBloomPoint(ca * r, y, sa * r, ca, 0.8, sa, 2, 0.25 + t * 0.5, j + s);
-
-        if (j >= 30) {
-          for (let ak = -3; ak <= 3; ak++) {
-            addBloomPoint(
-              ca * r - sa * ak * 1.7,
-              y + (3 - Math.abs(ak)) * 0.75,
-              sa * r + ca * ak * 1.7,
-              ca,
-              1,
-              sa,
-              2,
-              1.0,
-              ak + s
-            );
-          }
+      for (let j = -4; j <= 4; j++) {
+        const r = 2.5 * Math.sqrt(1 - (j / 4) ** 2);
+        for (let k = 0; k < 12; k++) {
+          const a = k * TAU / 12;
+          const along = reach + r * Math.cos(a);
+          const p = bloom(ca * along - sa * j, top + r * Math.sin(a) + j * 0.46, sa * along + ca * j);
+          this.addPoint(p.x, p.y, p.z, 0, 1, 0, 3, 0);
         }
       }
     }
@@ -629,8 +551,8 @@ export class KnightAsciiStageController {
   rebuildCharacterAtlas() {
     const dpr = this.dpr;
     const atlas = document.createElement("canvas");
-    atlas.width = Math.ceil(ATLAS_GLYPHS.length * this.cellX * dpr);
-    atlas.height = Math.ceil(PALETTE_COLORS.length * this.cellY * dpr);
+    atlas.width = ATLAS_GLYPHS.length * Math.round(this.cellX * dpr);
+    atlas.height = PALETTE_COLORS.length * Math.round(this.cellY * dpr);
     const ac = atlas.getContext("2d");
     ac.scale(dpr, dpr);
     ac.font = `700 ${(this.cellY + 0.85).toFixed(1)}px "JetBrains Mono", monospace`;
@@ -647,10 +569,35 @@ export class KnightAsciiStageController {
     this.atlas = atlas;
   }
 
+  // En reposo las celdas coinciden con los píxeles del atlas. Agruparlas
+  // en una sola capa evita miles de drawImage por fotograma. Los símbolos
+  // que mueve el cursor se siguen dibujando con precisión subpíxel.
+  prepareFlowerLayer() {
+    const size = Math.ceil(392 * this.scale * this.dpr);
+    this.flowerLayer = null;
+    if (size > 1600) return; // Acotar el búfer adicional a unos 10 MB.
+    const layer = document.createElement("canvas");
+    layer.width = layer.height = size;
+    const ctx = layer.getContext("2d");
+    const frame = ctx.createImageData(size, size);
+    const { width, height } = this.atlas;
+    const source = this.atlas.getContext("2d").getImageData(0, 0, width, height);
+    this.flowerLayer = {
+      layer, ctx, frame, size,
+      dest: new Uint32Array(frame.data.buffer),
+      src: new Uint32Array(source.data.buffer),
+    };
+  }
+
   bindEvents() {
     this.resizeHandler = () => this.handleResize();
     window.addEventListener("resize", this.resizeHandler, { passive: true });
 
+    this.canvas.style.touchAction = "pan-y pinch-zoom";
+    this.canvas.addEventListener("pointercancel", () => {
+      this.isDragging = false;
+      this.cursor.active = false;
+    });
     this.canvas.addEventListener("pointerdown", (e) => {
       const rect = this.canvas.getBoundingClientRect();
       this.isDragging = true;
@@ -1549,20 +1496,25 @@ export class KnightAsciiStageController {
     const rect = this.stageEl.getBoundingClientRect();
     this.W = Math.max(320, rect.width || window.innerWidth);
     this.H = Math.max(320, rect.height || window.innerHeight);
-    const isMobile = this.W < 780;
+    const isMobile = this.W < 900;
     this.dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
 
     this.canvas.width = Math.round(this.W * this.dpr);
     this.canvas.height = Math.round(this.H * this.dpr);
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
-    // Escala calculada para que la base del tallo (-184) nazca en la cima de la colina (0.815 H)
-    // y la corola (+118) resplandezca justo frente a la Luna ASCII
-    this.scale = Math.min(this.W / 530, (this.H * 0.485) / 302);
+    // Dejar aire sobre la flor incluso si los controles ocupan varias filas.
+    const header = this.stageEl.querySelector(".knight-ascii-topbar");
+    const top = header ? header.getBoundingClientRect().bottom - rect.top : 0;
+    const bottom = this.H - (this.W < 560 ? 72 : 94);
+    const room = Math.max(64, bottom - top);
+    this.scale = Math.min(this.W / 350, this.H / 552, room / 372);
+    this.flowerCenterY = clamp(this.H * 0.51, top + 182 * this.scale, bottom - 184 * this.scale);
 
-    // Tamaño de celda optimizado: en móvil reduce celdas para mantener 60 FPS fluidos
-    this.cellX = isMobile ? 6.2 : 5.4;
-    this.cellY = isMobile ? 8.4 : 7.3;
+    // Rejilla acotada, con celdas de píxeles enteros en el atlas.
+    const cell = Math.max(3, this.scale * 2.35, Math.sqrt(this.W * this.H / 110000));
+    this.cellX = Math.round(cell * this.dpr) / this.dpr;
+    this.cellY = Math.round(cell * 1.45 * this.dpr) / this.dpr;
     this.cols = Math.ceil(this.W / this.cellX);
     this.rows = Math.ceil(this.H / this.cellY);
 
@@ -1571,12 +1523,12 @@ export class KnightAsciiStageController {
     this.bgGlyphBuf = new Uint8Array(total);
     this.fgColorBuf = new Int16Array(total);
     this.fgGlyphBuf = new Uint8Array(total);
-    this.fgShadowBuf = new Uint8Array(total);
+    this.sampleBuf = new Uint32Array(total);
+    this.visibleCells = new Uint32Array(total);
     this.depthBuf = new Float32Array(total);
 
-    if (this.wasmEngine) {
-      this.bindWasmSpringBuffers(total);
-    } else {
+    if (this.wasmEngine) this.bindWasmSpringBuffers(total);
+    if (this.wasmSprings?.totalCells !== total) {
       this.cellDx = new Float32Array(total);
       this.cellDy = new Float32Array(total);
       this.cellVx = new Float32Array(total);
@@ -1584,7 +1536,13 @@ export class KnightAsciiStageController {
       this.cellEnergy = new Float32Array(total);
     }
 
+    this.glowMap = document.createElement("canvas");
+    this.glowMap.width = this.cols;
+    this.glowMap.height = this.rows;
+    this.glowCtx = this.glowMap.getContext("2d");
+    this.glowPixels = this.glowCtx.createImageData(this.cols, this.rows);
     this.rebuildCharacterAtlas();
+    this.prepareFlowerLayer();
   }
 
   startLoop() {
@@ -2129,7 +2087,8 @@ export class KnightAsciiStageController {
       const sinceDrag = (nowMs - this.lastInteractionAt) * 0.001;
       const blend = clamp(sinceDrag / 1.4, 0, 1);
       this.dragVelYaw *= Math.pow(0.12, dt);
-      const omega = this.dragVelYaw * (1 - blend) + this.autoOmega * blend;
+      const auto = this.reducedMotion.matches ? 0 : this.autoOmega * clamp((t - 1.1) / 1.6, 0, 1);
+      const omega = this.dragVelYaw * (1 - blend) + auto * blend;
       this.yaw = (this.yaw + omega * dt) % TAU;
       this.targetPitch = this.targetPitch * Math.pow(0.35, dt) + 0.08 * (1 - Math.pow(0.35, dt));
     }
@@ -2155,20 +2114,20 @@ export class KnightAsciiStageController {
       ctx.fillRect(0, 0, W, H);
     }
 
-    // Resplandor neón limpio detrás de la Flor 3D ASCII (sin montañas ni luna saturada!)
-    const centerX = isMirrorBlend ? W * 0.76 : W * 0.5;
-    const centerY = H * 0.805 - 184 * this.scale;
+    // Resplandor centrado en la corola, incluso al inclinar la flor.
+    const centerX = isMirrorBlend ? W * 0.81 : W * 0.5;
+    const centerY = this.flowerCenterY;
     const cy = Math.cos(this.yaw);
     const sy = Math.sin(this.yaw);
     const cp = Math.cos(this.pitch);
     const sp = Math.sin(this.pitch);
-    const sc = isMirrorBlend ? this.scale * 0.86 : this.scale * 1.06;
+    const sc = isMirrorBlend ? Math.min(this.scale * 0.84, W / 890) : this.scale;
 
     if (this.flowerGlowSprite && !isMirrorFull) {
       const bc = this.bloomCenter3D;
       const bx = centerX + (bc.x * cy + bc.z * sy) * sc;
-      const by = centerY - bc.y * sc;
-      const fGlowR = (178 + this.bloomPulse * 48) * sc;
+      const by = centerY - (bc.y * cp - (bc.z * cy - bc.x * sy) * sp) * sc;
+      const fGlowR = (195 + this.bloomPulse * 48) * sc;
       ctx.save();
       ctx.globalCompositeOperation = "screen";
       ctx.globalAlpha = clamp(0.68 * glowBoost, 0.34, 0.96);
@@ -2179,8 +2138,7 @@ export class KnightAsciiStageController {
     // 3. Limpiar búferes de la rejilla ASCII (solo Flor 3D + Pétalos + Fuegos Artificiales + Espejo opcional -> 6x más rápido!)
     this.bgColorBuf.fill(-1);
     this.fgColorBuf.fill(-1);
-    this.fgShadowBuf.fill(0);
-    this.depthBuf.fill(-1e8);
+    this.depthBuf.fill(-Infinity);
 
     // 4. Fuegos artificiales sutiles e interactivos en ASCII (sin montañas, nubes ni ventanas saturadas)
     const fwRad = Math.min(W * 0.16, 132);
@@ -2199,85 +2157,98 @@ export class KnightAsciiStageController {
       }
     }
 
-    // 5. Proyección 3D + Iluminación Lunar + Z-Buffer de la Flor (solo si no está en Espejo Pantalla Completa)
+    // 5. Proyección a la rejilla. Solo se ilumina la muestra visible de
+    // cada celda, aunque coincidan varios pliegues o pétalos en ella.
     const invCellX = 1 / this.cellX;
     const invCellY = 1 / this.cellY;
     const cols = this.cols;
     const rows = this.rows;
-
-    const L1x = 0.45, L1y = 0.68, L1z = 0.58;
-    const L2x = -0.62, L2y = 0.35, L2z = 0.70;
-    const hybridBoost = isNeonExtra ? 0.14 : 0;
-    const pulseBoost = this.bloomPulse * 0.24;
-    const windSway = Math.sin(t * 1.15) * 4.5;
-
-    const pts = this.points;
-    const nPts = isMirrorFull ? 0 : pts.length;
-    const depthBuf = this.depthBuf;
     const fgColorBuf = this.fgColorBuf;
     const fgGlyphBuf = this.fgGlyphBuf;
-    const fgShadowBuf = this.fgShadowBuf;
-
-    for (let i = 0; i < nPts; i++) {
-      const p = pts[i];
-      const heightRatio = clamp((p.y + 184) / 300, 0, 1);
-      const px0 = p.x + windSway * heightRatio * heightRatio;
-
-      const x1 = px0 * cy + p.z * sy;
-      const z1 = p.z * cy - px0 * sy;
-      const y2 = p.y * cp - z1 * sp;
-      const z2 = p.y * sp + z1 * cp;
-
-      const persp = 900 / (900 - z2);
-      const sx = centerX + x1 * sc * persp;
-      const syScreen = centerY - y2 * sc * persp;
-
-      const ix = Math.floor(sx * invCellX);
-      const iy = Math.floor(syScreen * invCellY);
-      if (ix < 0 || ix >= cols || iy < 0 || iy >= rows) continue;
-
-      const idx = iy * cols + ix;
-      if (z2 <= depthBuf[idx]) continue;
-
-      depthBuf[idx] = z2;
-
-      const nx1 = p.nx * cy + p.nz * sy;
-      const nz1 = p.nz * cy - p.nx * sy;
-      const ny2 = p.ny * cp - nz1 * sp;
-      const nz2 = p.ny * sp + nz1 * cp;
-
-      const flip = nz2 < 0 ? -1 : 1;
-      const vx = nx1 * flip, vy = ny2 * flip, vz = nz2 * flip;
-
-      const d1 = Math.max(0, vx * L1x + vy * L1y + vz * L1z);
-      const d2 = Math.max(0, vx * L2x + vy * L2y + vz * L2z);
-      const rim = Math.pow(1 - Math.max(0, vz), 1.85);
-      const livingShimmer = Math.sin(t * 2.9 + p.seed + p.y * 0.04) * 0.09;
-
-      if (p.kind === 0) {
-        // Sombreado 3D calibrado: cobalto profundo en garganta -> azul eléctrico en cuerpo -> cian/blanco brillante en nervadura y filos!
-        const lum = clamp(
-          0.16 + d1 * 0.34 + d2 * 0.14 + rim * 0.24 + p.toneBias + livingShimmer + hybridBoost * 0.7 + pulseBoost * 0.75,
-          0.08,
-          1.0
-        );
-        fgColorBuf[idx] = Math.min(15, Math.floor(lum * 15.99));
-        fgGlyphBuf[idx] = Math.min(14, Math.max(2, Math.floor(lum * 14.99)));
-      } else if (p.kind === 1) {
-        const lum = clamp(0.18 + d1 * 0.38 + rim * 0.24 + p.toneBias + livingShimmer * 0.65, 0.10, 1.0);
-        fgColorBuf[idx] = 16 + Math.min(7, Math.floor(lum * 7.99));
-        fgGlyphBuf[idx] = Math.min(13, Math.max(2, Math.floor(lum * 13.99)));
-      } else {
-        const lum = clamp(0.75 + p.toneBias * 0.30 + livingShimmer, 0.66, 1.0);
-        fgColorBuf[idx] = 24 + Math.min(3, Math.floor(lum * 3.99));
-        fgGlyphBuf[idx] = Math.min(14, Math.max(9, Math.floor(lum * 14.99)));
+    if (!isMirrorFull) {
+      const wind = this.reducedMotion.matches ? 0 : Math.sin(t * 1.15) * 3.4;
+      const boost = (isNeonExtra ? 0.065 : 0) + this.bloomPulse * 0.14;
+      const { points, depthBuf, sampleBuf, visibleCells } = this;
+      let count = 0;
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const x = p.x + wind * ((p.y + 174) / 320) ** 2;
+        const z1 = p.z * cy - x * sy;
+        const y = p.y * cp - z1 * sp;
+        const z = p.y * sp + z1 * cp;
+        const k = sc * 980 / (980 - z);
+        const col = Math.floor((centerX + (x * cy + p.z * sy) * k) * invCellX);
+        const row = Math.floor((centerY - y * k) * invCellY);
+        if (col < 0 || col >= cols || row < 0 || row >= rows) continue;
+        const idx = row * cols + col;
+        if (z <= depthBuf[idx]) continue;
+        if (depthBuf[idx] === -Infinity) visibleCells[count++] = idx;
+        depthBuf[idx] = z;
+        sampleBuf[idx] = i;
       }
 
-      // Halo sutil de 1 celda de separación para que la flor ASCII destaque con nitidez sobre la Luna ASCII
-      if (ix > 0) fgShadowBuf[idx - 1] = 1;
-      if (ix < cols - 1) fgShadowBuf[idx + 1] = 1;
-      if (iy > 0) fgShadowBuf[idx - cols] = 1;
-      if (iy < rows - 1) fgShadowBuf[idx + cols] = 1;
+      for (let i = 0; i < count; i++) {
+        const idx = visibleCells[i];
+        const p = points[sampleBuf[idx]];
+        if (p.kind >= 2) {
+          const tip = p.kind === 3;
+          fgColorBuf[idx] = tip ? 27 : 24 + Math.round(2 * p.toneBias);
+          fgGlyphBuf[idx] = tip ? G.AT : G.X;
+          continue;
+        }
+        const nx = p.nx * cy + p.nz * sy;
+        const nz1 = p.nz * cy - p.nx * sy;
+        const ny = p.ny * cp - nz1 * sp;
+        const nz = p.ny * sp + nz1 * cp;
+
+        // Luz fría superior, transmisión por el reverso y filo a contraluz.
+        const key = (nx * 0.52 + ny * 0.79 + nz * 0.32) * Math.sign(nz);
+        const rim = (1 - Math.abs(nz)) ** 2;
+        const diffuse = 0.27 * Math.max(key, 0) + 0.19 * Math.abs(key);
+        const specular = Math.abs(nx * 0.32 + ny * 0.49 + nz * 0.81) ** 18;
+        // Separar los bordes próximos de los pétalos ocultos por detrás.
+        const z = depthBuf[idx];
+        const above = depthBuf[idx - cols] ?? -Infinity;
+        const below = depthBuf[idx + cols] ?? -Infinity;
+        const left = depthBuf[idx - 1] ?? -Infinity;
+        const right = depthBuf[idx + 1] ?? -Infinity;
+        const litEdge = z - Math.min(above, right) > 16;
+        const darkEdge = Math.max(above, left, right, below) - z > 20;
+        const outline = litEdge ? 0.43 : z - Math.min(below, left) > 19 ? 0.20 : 0;
+        const light = 0.21 + diffuse + 0.23 * rim + 0.19 * specular + p.toneBias + boost;
+        const depthLight = p.kind === 0 ? clamp(z * 0.0013, -0.10, 0.10) : 0;
+        const lum = clamp(light + depthLight + outline - (darkEdge ? 0.32 : 0), 0.16, 1);
+        fgColorBuf[idx] = p.kind === 0 ? Math.round(lum * 15) : 16 + Math.round(lum * 7);
+        const grain = ((idx * 157 + (idx % cols) * 79) % 97) / 97;
+        fgGlyphBuf[idx] = Math.floor(3 + lum * 10 + grain * 1.95);
+      }
+
+      // Halo difuso calculado a resolución ASCII. Un píxel por glifo.
+      const pixels = this.glowPixels.data;
+      pixels.fill(0);
+      for (let j = 0; j < count; j++) {
+        const i = visibleCells[j];
+        const c = fgColorBuf[i];
+        const v = c < 16 ? c / 15 : c < 24 ? (c - 16) / 7 : 1;
+        pixels[i * 4] = 24 + 52 * v;
+        pixels[i * 4 + 1] = 56 + 82 * v;
+        pixels[i * 4 + 2] = 255;
+        pixels[i * 4 + 3] = 22 + 186 * v * v;
+      }
+      this.glowCtx.putImageData(this.glowPixels, 0, 0);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = isNeonExtra ? 0.74 : 0.47;
+      ctx.drawImage(this.glowMap, 0, 0, cols * this.cellX, rows * this.cellY);
+      if (isNeonExtra) {
+        // Difusión amplia en el modo neón, siempre a baja resolución.
+        this.glowCtx.filter = "blur(2px)";
+        this.glowCtx.drawImage(this.glowMap, 0, 0);
+        this.glowCtx.filter = "none";
+        ctx.globalAlpha = 0.34;
+        ctx.drawImage(this.glowMap, 0, 0, cols * this.cellX, rows * this.cellY);
+      }
+      ctx.restore();
     }
 
     // Pétalos azules cayendo en primer plano + Espejo ASCII en primer plano absoluto (jamás tapado por montañas o luna!)
@@ -2306,10 +2277,10 @@ export class KnightAsciiStageController {
       }
     }
 
-    // 7. COMPOSICIÓN UNIFICADA 100% ASCII + FÍSICA ELÁSTICA DE CURSOR (EN TODA LA ESCENA!)
+    // 7. Composición ASCII y física elástica del cursor.
     const atlas = this.atlas;
-    const sw = this.cellX * this.dpr;
-    const sh = this.cellY * this.dpr;
+    const sw = Math.round(this.cellX * this.dpr);
+    const sh = Math.round(this.cellY * this.dpr);
     const cX = this.cellX;
     const cY = this.cellY;
     const curActive = this.cursor.active;
@@ -2328,6 +2299,10 @@ export class KnightAsciiStageController {
     const cellVy = this.cellVy;
     const cellEnergy = this.cellEnergy;
 
+    const batch = !isMirrorFull && this.flowerLayer;
+    const originX = batch ? Math.round(centerX * this.dpr - batch.size / 2) : 0;
+    const originY = batch ? Math.round(centerY * this.dpr - batch.size / 2) : 0;
+    if (batch) batch.dest.fill(0);
     let letters = 0;
     if (atlas) {
       const total = cols * rows;
@@ -2434,18 +2409,28 @@ export class KnightAsciiStageController {
           }
         }
 
-        ctx.drawImage(
-          atlas,
-          gIdx * sw,
-          cIdx * sh,
-          sw,
-          sh,
-          baseX + cellDx[idx],
-          baseY + cellDy[idx],
-          cX,
-          cY
-        );
+        const px = col * sw - originX;
+        const py = row * sh - originY;
+        if (batch && isFg && px >= 0 && px + sw <= batch.size && py >= 0 && py + sh <= batch.size
+          && Math.abs(cellDx[idx]) < 0.1 && Math.abs(cellDy[idx]) < 0.1) {
+          const { src, dest, size } = batch;
+          let source = cIdx * sh * atlas.width + gIdx * sw;
+          let target = py * size + px;
+          for (let y = 0; y < sh; y++) {
+            for (let x = 0; x < sw; x++) dest[target + x] = src[source + x];
+            source += atlas.width;
+            target += size;
+          }
+        } else {
+          ctx.drawImage(atlas, gIdx * sw, cIdx * sh, sw, sh,
+            baseX + cellDx[idx], baseY + cellDy[idx], cX, cY);
+        }
         letters++;
+      }
+      if (batch) {
+        batch.ctx.putImageData(batch.frame, 0, 0);
+        ctx.drawImage(batch.layer, originX / this.dpr, originY / this.dpr,
+          batch.size / this.dpr, batch.size / this.dpr);
       }
     }
     this.activeLetters = letters;
