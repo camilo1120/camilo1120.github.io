@@ -92,9 +92,9 @@
         rel="stylesheet"
       />
     </noscript>
-    <script type="module" crossorigin src="/assets/index-BaeCM7g8.js"></script>
+    <script type="module" crossorigin src="/assets/index-CD9z_kVi.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/gsap-DdEiTQuA.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-DayCI4kb.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-WZa_TyBQ.css">
   </head>
   <body>
     <!-- SCROLLABLE MULTI-STAGE PORTFOLIO CONTAINER -->
@@ -3236,59 +3236,73 @@
       </section>
 
       <!-- ==================================================================
-           STAGE 14: ECOSISTEMA EN GRAVEDAD CERO — MARCAS, IA & DISEÑO LEVITANDO
+           STAGE 14: ARCHIVO CRT — MARCAS, IA Y DISEÑO
            ================================================================== -->
       <section
         id="stage-14-levitating-logos"
         class="stage-section levitating-logos-stage"
-        aria-label="Stage 14: Logos levitando de marcas trabajadas, herramientas de IA y software de diseño y 3D"
+        aria-labelledby="lev-title"
       >
-        <div class="lev-space-backdrop" aria-hidden="true">
-          <div class="lev-orbit-ring lev-orbit-ring--1"></div>
-          <div class="lev-orbit-ring lev-orbit-ring--2"></div>
-        </div>
-
-        <div class="lev-logos-shell">
-          <header class="lev-logos-header">
-            <div class="lev-logos-eyebrow">
-              <span class="lev-dot-pulse" aria-hidden="true"></span>
-              <span>STAGE 14 // GRAVEDAD CERO · MARCAS TRABAJADAS, IA &amp; STACK CREATIVO</span>
-              <span id="logos-active-count" class="lev-count-pill">28 LOGOS EN ÓRBITA</span>
+        <div class="lev-shell">
+          <header class="lev-header">
+            <div>
+              <div class="lev-eyebrow"><i aria-hidden="true"></i> STAGE 14 <span>/</span> <span data-en="CRT ARCHIVE">ARCHIVO CRT</span></div>
+              <h2 id="lev-title"><span data-en="BRANDS">MARCAS</span> <em>&amp;</em> STACK</h2>
             </div>
-
-            <h2 class="lev-logos-headline">
-              <span class="title-line-cream">MARCAS &amp; STACK</span>
-              <span class="lev-accent-inline">EN ÓRBITA.</span>
-            </h2>
-
-            <p class="lev-logos-sub">
-              Empresas y clientes reales con los que he creado campañas, identidades y 3D, junto a las <strong>herramientas de Inteligencia Artificial</strong> y <strong>software de diseño, VFX y Web 3D</strong> que potencian cada entrega.
-            </p>
-
-            <div class="lev-filter-bar" role="group" aria-label="Filtrar logos levitando por categoría">
-              <button type="button" class="lev-filter-btn is-active" data-logo-filter="all" aria-pressed="true">✦ TODO EL ECOSISTEMA</button>
-              <button type="button" class="lev-filter-btn" data-logo-filter="brands" aria-pressed="false">🏢 MARCAS &amp; CLIENTES</button>
-              <button type="button" class="lev-filter-btn" data-logo-filter="ai" aria-pressed="false">🤖 HERRAMIENTAS IA</button>
-              <button type="button" class="lev-filter-btn" data-logo-filter="design" aria-pressed="false">🎨 DISEÑO, 3D &amp; VFX</button>
-              <button type="button" id="btn-logos-antigrav" class="lev-filter-btn lev-filter-btn--pulse">⚡ ONDA ANTI-GRAVEDAD</button>
+            <div class="lev-filters" role="group" aria-label="Categorías" data-label-en="Categories">
+              <button type="button" data-logo-filter="all" aria-pressed="true"><span data-en="All">Todo</span><sup>28</sup></button>
+              <button type="button" data-logo-filter="brands" aria-pressed="false"><span data-en="Brands">Marcas</span><sup>09</sup></button>
+              <button type="button" data-logo-filter="ai" aria-pressed="false"><span data-en="AI">IA</span><sup>10</sup></button>
+              <button type="button" data-logo-filter="design" aria-pressed="false"><span data-en="Design &amp; 3D">Diseño y 3D</span><sup>09</sup></button>
             </div>
           </header>
 
-          <!-- Campo interactivo de medallones levitando en gravedad cero -->
-          <div id="levitating-logos-field" class="levitating-logos-field" role="list" aria-label="Logos levitando de marcas, IA y diseño"></div>
-
-          <!-- Inspector de telemetría en vivo + navegación -->
-          <footer class="lev-logos-footer">
-            <div class="lev-inspector-card" aria-live="polite">
-              <span id="logos-inspector-cat" class="lev-insp-cat">MARCA PROPIA · IA</span>
-              <strong id="logos-inspector-name" class="lev-insp-name">CRBRO IA</strong>
-              <span id="logos-inspector-role" class="lev-insp-role">Fundador · Identidad de Marca (Codex), Web Oficial, Academy &amp; Reels IA</span>
+          <div class="lev-content">
+            <div class="lev-inspector">
+              <div class="lev-monitor">
+                <canvas class="lev-detail" aria-hidden="true"></canvas>
+                <span class="lev-index" aria-hidden="true"><b id="lev-channel">03</b> / <span id="logos-active-count">28</span></span>
+                <div class="lev-stepper">
+                  <button type="button" data-step="-1" aria-label="Logo anterior" data-label-en="Previous logo">
+                    <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+                  </button>
+                  <button type="button" data-step="1" aria-label="Logo siguiente" data-label-en="Next logo">
+                    <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="lev-copy" aria-live="polite" aria-atomic="true">
+                <span id="logos-inspector-cat"></span>
+                <strong id="logos-inspector-name">CRBRO IA</strong>
+                <p id="logos-inspector-role"></p>
+              </div>
             </div>
+            <div id="levitating-logos-field" class="levitating-logos-field" role="group" aria-label="Logos" data-label-en="Logos"></div>
+          </div>
 
-            <div class="lev-nav-actions">
-              <button type="button" id="btn-logos-back-stage13" class="stage07-util-pill">↑ STAGE 13 · FLOR ASCII</button>
-              <button type="button" id="btn-logos-go-stage15" class="stage07-util-pill stage07-util-pill--accent">STAGE 15 // REDES &amp; CV ↓</button>
+          <footer class="lev-footer">
+            <button type="button" id="btn-logos-back-stage13" class="lev-nav">
+              <svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+              <span>13</span> <b data-en="ASCII flower">Flor ASCII</b>
+            </button>
+            <div class="lev-controls">
+              <button type="button" id="btn-logos-antigrav">
+                <svg viewBox="0 0 24 24"><path d="M1 12h5l3-9 5 18 3-9h6"/></svg>
+                <span data-en="Pulse">Pulso</span>
+              </button>
+              <button type="button" id="btn-logos-pause" aria-pressed="false">
+                <svg viewBox="0 0 24 24"><path class="lev-stop" d="M8 4v16M16 4v16"/><path class="lev-play" d="M6 4l13 8-13 8Z"/></svg>
+                <span>Pausa</span>
+              </button>
+              <button type="button" id="btn-logos-color" aria-pressed="false">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18A9 9 0 0 0 12 3Z" fill="currentColor"/></svg>
+                <span data-en="CRT red">Rojo CRT</span>
+              </button>
             </div>
+            <button type="button" id="btn-logos-go-stage15" class="lev-nav">
+              <b data-en="Contact &amp; CV">Contacto y CV</b> <span>15</span>
+              <svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
+            </button>
           </footer>
         </div>
       </section>
@@ -3558,7 +3572,7 @@
       <button type="button" class="rqn-item" data-jump-stage="stage-pokemon-petdex" title="11 · Cuarto Pixel Gamer">11</button>
       <button type="button" class="rqn-item" data-jump-stage="stage-04-exodo-hermes" title="12 · Éxodo 31 Caballero Cobalto">12</button>
       <button type="button" class="rqn-item" data-jump-stage="stage-05-knight-ascii" title="13 · Flor Azul Neón 3D & Collage Editorial">13</button>
-      <button type="button" class="rqn-item" data-jump-stage="stage-14-levitating-logos" title="14 · Marcas, Herramientas IA & Diseño Levitando">14</button>
+      <button type="button" class="rqn-item" data-jump-stage="stage-14-levitating-logos" title="14 · Archivo CRT de marcas, IA y diseño">14</button>
       <button type="button" class="rqn-item" data-jump-stage="stage-11-contact" title="15 · Contacto & Pegatinas">15</button>
     </nav>
 
