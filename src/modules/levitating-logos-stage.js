@@ -1,11 +1,4 @@
-/**
- * STAGE 14 (#stage-14-levitating-logos): ECOSISTEMA EN GRAVEDAD CERO
- * Logos reales levitando con físicas suaves GPU (Marcas & Clientes trabajados +
- * Herramientas de IA + Software de Diseño, 3D, VFX y Código Web 3D).
- * - Pausado automático por IntersectionObserver cuando está fuera de pantalla (0% CPU idle).
- * - Filtro instantáneo por categoría + Inspector interactivo + Onda Anti-Gravedad.
- */
-
+// Stage 14 · Archivo CRT de marcas y herramientas.
 export const LEVITATING_LOGOS = [
   // ================= MARCAS & CLIENTES =================
   {
@@ -281,227 +274,471 @@ export const LEVITATING_LOGOS = [
   },
 ];
 
+const english = {
+  "brand-alkosto": ["Brand · Client", "360° BTL campaign · Special worldwide mention at Premios Élite 2025."],
+  "brand-ktronix": ["Brand · Client", "Retail campaign · Gran Prix Plata at Premios Élite 2024."],
+  "brand-crbro": ["Own brand · AI", "Founder. Brand identity, website, Academy and AI reels."],
+  "brand-ikar": ["Client", "Metallic 3D identity, architectural walkthroughs and VFX time-lapse reels."],
+  "brand-chevo": ["Client", "Brand guidelines, merchandise and die-cut packaging in 3D."],
+  "brand-sip": ["Client", "Ninth anniversary reel and digital advertising for Servicios Inmobiliarios Profesionales."],
+  "brand-mitos": ["Audiovisual project", "Editorial art direction, sonic identity and animated podcast intro."],
+  "brand-vibra": ["Agency · UDES", "Art direction and integrated campaigns for Premios Élite 2024–2025."],
+  "brand-udes": ["Academia · UDES", "Marketing and advertising for the 2024 and 2025 Creativa conferences."],
+  "ai-openai": ["AI · Codex & GPT", "CRBRO IA branding, agent automation and creative coding."],
+  "ai-claude": ["AI · Anthropic", "Creative planning, audio scripts and code reviews."],
+  "ai-gemini": ["AI · Google", "Google AI Professional Certificate, Antigravity and multimodal work."],
+  "ai-elevenlabs": ["AI · Voice", "MOON’s voice and voice-overs for CRBRO IA reels."],
+  "ai-midjourney": ["AI · Visual art", "Art direction, concept art and visual references for 3D."],
+  "ai-kling": ["AI · Video", "Cinematic shots for reels and commercials."],
+  "ai-flux": ["AI · Images", "Photorealistic images, packaging mockups and PBR textures."],
+  "ai-deepseek": ["AI · Reasoning", "Technical analysis, script optimization and local workflows."],
+  "ai-grok": ["AI · Real time", "Social trends and campaign research."],
+  "ai-github": ["Dev · Pipelines", "Open source, GitHub Pages and automated deployments."],
+  "tool-ae": ["Motion & VFX · 91%", "2.5D animation for Night Moon, optical glow and visual effects."],
+  "tool-pr": ["Editing · 89%", "Commercial edits, pacing, color and mastering for reels."],
+  "tool-ps": ["Art direction · 94%", "Cinematic posters, retouching and 2.5D layers."],
+  "tool-ai": ["Branding · 93%", "Brand identities, vector artwork and packaging dielines."],
+  "tool-blender": ["3D modeling · 88%", "Packaging, lo-fi environments, architecture and GLB exports."],
+  "tool-d5": ["Ray tracing · 92%", "Photorealistic architectural walkthroughs for IKAR and IPUC."],
+  "tool-three": ["3D web & AR", "Interactive 3D scenes, GLSL shaders and WebAR."],
+  "tool-rust": ["Performance", "Spring physics compiled to WebAssembly."],
+  "tool-hf": ["Motion design", "HTML, GSAP and Three.js animations for CRBRO IA reels."],
+};
+
+const shortNames = {
+  "brand-ikar": "IKAR", "brand-chevo": "CHEVO", "brand-sip": "SIP",
+  "brand-vibra": "VIBRA", "brand-udes": "UDES", "ai-openai": "OPENAI",
+  "ai-claude": "CLAUDE", "ai-gemini": "GEMINI", "ai-elevenlabs": "ELEVENLABS",
+  "ai-github": "GITHUB", "tool-three": "THREE.JS", "tool-rust": "RUST",
+};
+
+// Las siluetas provienen de los mismos SVG e iniciales del portafolio.
+// Solo se muestrean al cargar el logo o cambiar el del monitor grande.
+const pad = 2;
+const levels = 16;
+
+function surface(width, height = width) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return canvas.getContext("2d");
+}
+
+async function maskFor(item) {
+  const ctx = surface(288);
+  if (item.img || item.svg) {
+    const img = new Image();
+    img.src = item.img || "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+      item.svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" color="#fff" ')
+    );
+    try {
+      await img.decode();
+      const ratio = img.naturalWidth / img.naturalHeight;
+      const width = 288 * Math.min(1, ratio);
+      const height = 288 * Math.min(1, 1 / ratio);
+      ctx.drawImage(img, (288 - width) / 2, (288 - height) / 2, width, height);
+      const pixels = ctx.getImageData(0, 0, 288, 288).data;
+      let x0 = 288, x1 = 0, y0 = 288, y1 = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] < 40) continue;
+        const x = (i / 4) % 288, y = Math.floor(i / 1152);
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+      if (x1 > x0 && y1 > y0) return { image: ctx.canvas, x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+    } catch {
+      // Si una imagen falla, las iniciales y la ficha siguen disponibles.
+      ctx.clearRect(0, 0, 288, 288);
+    }
+  }
+
+  const letters = item.badgeText || item.name.slice(0, 2);
+  ctx.lineWidth = 13;
+  ctx.strokeStyle = "#ea4748";
+  ctx.beginPath();
+  ctx.roundRect(14, 14, 260, 260, 44);
+  ctx.stroke();
+  ctx.fillStyle = "white";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "bold 160px Arial, sans-serif";
+  ctx.fillText(letters, 144, 153, 220);
+  return { image: ctx.canvas, x0: 0, y0: 0, w: 288, h: 288, fallback: !item.badgeText };
+}
+
+// Cada fila del atlas es un nivel de encendido. Las columnas recorren
+// el color del fósforo hasta el blanco cálido del frente de barrido.
+const atlases = new Map();
+function atlasFor(color, cell) {
+  const key = color + "/" + cell;
+  if (atlases.has(key)) return atlases.get(key);
+  const ctx = surface(cell * levels);
+  const rgb = color.match(/[\da-f]{2}/gi).map(v => parseInt(v, 16));
+  for (let i = 0; i < levels; i++) {
+    const t = i / (levels - 1);
+    const tint = rgb.map((v, k) => Math.round(v * (1 - t) + [255, 249, 239][k] * t));
+    for (let j = 0; j < levels; j++) {
+      const exposure = (j + 1) / levels;
+      const x = (i + .5) * cell, y = (j + .5) * cell;
+      const light = ctx.createRadialGradient(x, y, 0, x, y, cell / 2);
+      light.addColorStop(0, `rgba(${tint},${exposure})`);
+      light.addColorStop(.62, `rgba(${tint},${exposure * .94})`);
+      light.addColorStop(.81, `rgba(${tint},${exposure * (cell === 4 ? .48 : .22)})`);
+      light.addColorStop(1, `rgba(${tint},${cell === 4 ? exposure * .3 : 0})`);
+      ctx.fillStyle = light;
+      ctx.fillRect(i * cell, j * cell, cell, cell);
+    }
+  }
+  const pixels = ctx.getImageData(0, 0, cell * levels, cell * levels);
+  const atlas = new Uint32Array(pixels.data.buffer);
+  atlases.set(key, atlas);
+  return atlas;
+}
+
+// En la cuadrícula se usa el emblema de cada marca horizontal. El monitor
+// conserva el SVG completo y tiene resolución para mostrar la palabra.
+function emblem(id) {
+  const ctx = surface(64);
+  ctx.fillStyle = "#ff3636";
+  if (id === "brand-alkosto") {
+    ctx.fill(new Path2D("M6 2H63L49 62H6Q1 62 1 57V7Q1 2 6 2Z"));
+    ctx.font = "900 50px Arial, sans-serif";
+    ctx.fillStyle = "white";
+    ctx.fillText("A", 11, 49);
+  } else {
+    ctx.fill(new Path2D("M1 4H22L34 32L22 60H1L13 32Z"));
+    ctx.fillStyle = "white";
+    ctx.fill(new Path2D("M42 4H63L51 32L63 60H42L30 32Z"));
+  }
+  return { image: ctx.canvas, x0: 0, y0: 0, w: 64, h: 64 };
+}
+
+function matrixFor(canvas, source, item, large = false, smallScreen = false) {
+  const compact = !large && !source.fallback && ["brand-alkosto", "brand-ktronix"].includes(item.id);
+  const mask = compact ? emblem(item.id) : source;
+  const wide = mask.w / mask.h > 2;
+  const n = wide ? 105 : (large ? 46 : 23);
+  const dim = n + pad * 2;
+  const grid = surface(dim);
+  const fit = n / Math.max(mask.w, mask.h);
+  const w = mask.w * fit, h = mask.h * fit;
+  grid.imageSmoothingQuality = "high";
+  grid.drawImage(mask.image, mask.x0, mask.y0, mask.w, mask.h, (dim - w) / 2, (dim - h) / 2, w, h);
+  const pixels = grid.getImageData(0, 0, dim, dim).data;
+  // Al reducir una marca horizontal a ~100 px, varios puntos caen en un
+  // mismo píxel. Muestra su color central para evitar muaré en las letras.
+  const pitch = wide && smallScreen ? 1 : (!large && smallScreen && devicePixelRatio < 1.5 ? 4 : 8);
+  const trim = wide ? Math.max(0, Math.floor((dim - h) / 2) - pad) : 0;
+  const dots = [];
+  for (let i = 0; i < dim * dim; i++) {
+    const alpha = pixels[i * 4 + 3] / 255;
+    if (alpha < .105) continue;
+    const x = i % dim, y = Math.floor(i / dim);
+    const dx = (x + .5 - dim / 2) / n, dy = (y + .5 - dim / 2) / n;
+    const white = Math.min(pixels[i * 4], pixels[i * 4 + 1], pixels[i * 4 + 2]) > (wide ? 145 : 202);
+    const contrast = wide && !white ? .34 : 1;
+    const ink = white && (wide || compact || !!item.svg || !!item.badgeText) ||
+      (item.id === "brand-chevo" && pixels[i * 4 + 1] > 175) ||
+      (item.id === "tool-blender" && pixels[i * 4 + 2] > 190) ||
+      (item.id === "brand-crbro" && dx > .14 && dy < 0);
+    dots.push({
+      x: x * pitch, y: (y - trim) * pitch, gain: Math.sqrt(alpha) * contrast,
+      ink, dx, dy, radius: Math.hypot(dx, dy), angle: Math.atan2(dy, dx) / (2 * Math.PI) + .5
+    });
+  }
+  canvas.width = dim * pitch;
+  canvas.height = (dim - trim * 2) * pitch;
+  canvas.classList.toggle("lev-wide", wide);
+  canvas.dataset.source = mask.fallback ? "fallback" : "logo";
+  const ctx = canvas.getContext("2d");
+  const frame = ctx.createImageData(canvas.width, canvas.height);
+  return { ctx, dots, item, large, frame, pitch, pixels: new Uint32Array(frame.data.buffer) };
+}
+
+// Barrido diagonal, radar, ondas y espejo vertical. El desplazamiento y
+// la cadencia varían por logo, sin mover el área de interacción.
+function illuminate(matrix, index, seconds, color, pulse, active) {
+  const { ctx, dots, item, large, frame, pitch, pixels } = matrix;
+  const cell = pitch === 1 ? 4 : pitch;
+  const atlas = atlasFor(color ? item.accent : "#ff2938", cell);
+  const period = 1.75 + (index % 4) * .28;
+  const phase = (seconds / period + index * .379) % 1;
+  const mode = index % 5;
+  const base = active || large ? .94 : .77;
+  const breath = Math.sin(phase * Math.PI * 2) * .08;
+  const stride = frame.width;
+  pixels.fill(0);
+  // Un ciclo corto por logo. Los destellos cierran el dibujo por filas,
+  // alternan dos campos o desplazan una franja sin mover la retícula.
+  const flick = Math.max(0, 1 - Math.abs(phase - .58) * 8);
+  const rows = Math.round((large ? 8 : 4) * flick * flick);
+  for (const d of dots) {
+    let position;
+    switch (mode) {
+      case 0: position = d.dy * .24 + d.dx * .74 + .5; break;
+      case 1: position = d.angle; break;
+      case 2: position = d.dx * .6 - d.dy * .32 + .5; break;
+      case 3: position = d.radius * 1.25; break;
+      default: position = Math.abs(d.dy) * 1.45 + .09;
+    }
+    const distance = Math.abs(position - phase);
+    const front = Math.max(0, 1 - Math.min(distance, 1 - distance) * 5.2);
+    // Breve caída de intensidad detrás del barrido, como el decaimiento del fósforo.
+    const trail = Math.max(0, 1 - Math.abs((phase - position + 1) % 1 - .22) * 7);
+    const signal = Math.max(front, pulse);
+    const brightness = Math.min(1, base + breath + signal * .45 - trail * .24);
+    const ink = d.ink ? .85 + .15 * signal : .98 * signal ** 1.45;
+    const light = Math.round(ink * (levels - 1));
+    const exposure = Math.round(brightness * d.gain * (levels - 1));
+    let x = d.x, y = d.y;
+    if (rows) {
+      if (mode === 1) y -= Math.round(rows * d.dy) * pitch;
+      if (mode === 3 && Math.abs(d.dy - .08) < .09) x -= Math.ceil(rows / 2) * pitch;
+      if (mode === 4) x -= Math.round(rows * d.dx) * pitch;
+    }
+    // Un volcado por logo, sin llamadas al compositor por cada punto.
+    let src = (exposure * cell * levels + light) * cell;
+    if (x < 0 || x >= stride) continue;
+    let dest = y * stride + x;
+    if (pitch === 1) {
+      pixels[dest] = atlas[src + (cell / 2) * (cell * levels + 1)];
+      continue;
+    }
+    for (let row = 0; row < cell; row++) {
+      for (let j = 0; j < cell; j++) pixels[dest + j] = atlas[src + j];
+      src += cell * levels;
+      dest += stride;
+    }
+  }
+  ctx.putImageData(frame, 0, 0);
+}
+
+const number = value => String(value).padStart(2, "0");
+
 export class LevitatingLogosStageController {
   constructor({ stageEl, soundEngine } = {}) {
-    this.stageEl = stageEl;
+    if (!stageEl) return;
+    this.root = stageEl;
     this.sound = soundEngine;
-    this.activeFilter = "all";
-    this.cards = [];
-    this.isVisible = false;
-    this.rafId = 0;
-    this.pointer = { x: 0, y: 0, active: false };
-    this.pulseUntil = 0;
-    this.reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || false;
-
-    this.init();
-  }
-
-  init() {
-    if (!this.stageEl) return;
-
-    this.fieldEl = this.stageEl.querySelector("#levitating-logos-field");
-    this.filterBtns = Array.from(this.stageEl.querySelectorAll("[data-logo-filter]"));
-    this.pulseBtn = this.stageEl.querySelector("#btn-logos-antigrav");
-    this.inspBadge = this.stageEl.querySelector("#logos-inspector-cat");
-    this.inspTitle = this.stageEl.querySelector("#logos-inspector-name");
-    this.inspRole = this.stageEl.querySelector("#logos-inspector-role");
-    this.countEl = this.stageEl.querySelector("#logos-active-count");
-
-    this.renderCards();
-    this.bindEvents();
-    this.observeVisibility();
-    this.inspectItem(LEVITATING_LOGOS[2]); // Default highlight: CRBRO IA
-  }
-
-  renderCards() {
-    if (!this.fieldEl) return;
-    this.fieldEl.innerHTML = "";
-    this.cards = [];
-
-    LEVITATING_LOGOS.forEach((item, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `lev-logo-pod lev-logo-pod--${item.cat}`;
-      btn.setAttribute("data-cat", item.cat);
-      btn.setAttribute("data-logo-id", item.id);
-      btn.style.setProperty("--pod-accent", item.accent);
-
-      let markHtml = "";
-      if (item.img) {
-        markHtml = `<img src="${item.img}" alt="${item.name}" loading="lazy" decoding="async" class="lev-logo-img${item.invertMono ? " is-mono-invert" : ""}" draggable="false" />`;
-      } else if (item.badgeText) {
-        markHtml = `<span class="lev-logo-adobe-tile" style="background:${item.badgeBg};color:${item.badgeFg};border-color:${item.badgeFg}">${item.badgeText}</span>`;
-      } else if (item.svg) {
-        markHtml = `<span class="lev-logo-svg" aria-hidden="true">${item.svg}</span>`;
+    const find = selector => stageEl.querySelector(selector);
+    this.field = find("#levitating-logos-field");
+    this.display = find(".lev-detail");
+    this.filters = [...stageEl.querySelectorAll("[data-logo-filter]")];
+    this.caption = find("#logos-inspector-cat");
+    this.name = find("#logos-inspector-name");
+    this.role = find("#logos-inspector-role");
+    this.channel = find("#lev-channel");
+    this.total = find("#logos-active-count");
+    this.pauseBtn = find("#btn-logos-pause");
+    this.colorBtn = find("#btn-logos-color");
+    this.motion = matchMedia("(prefers-reduced-motion: reduce)");
+    this.paused = this.motion.matches;
+    this.compact = matchMedia("(max-width: 950px), (max-height: 550px)");
+    this.compact.addEventListener("change", () => {
+      this.cards.filter(card => card.mask).forEach(card => this.prepareLogo(card));
+      this.updateDetail();
+      this.paint();
+    });
+    this.color = true;
+    this.clock = 0;
+    this.pulseStart = -10;
+    this.frame = 0;
+    this.visible = false;
+    this.cards = LEVITATING_LOGOS.map((item, index) => this.addLogo(item, index));
+    this.filters.forEach(btn => {
+      const cat = btn.dataset.logoFilter;
+      btn.querySelector("sup").textContent = number(this.cards.filter(c => cat === "all" || c.item.cat === cat).length);
+      btn.addEventListener("click", () => {
+        this.sound?.playKeyDown("Enter");
+        this.filter(cat);
+      });
+    });
+    this.root.querySelectorAll("[data-step]").forEach(btn => {
+      btn.addEventListener("click", () => this.step(Number(btn.dataset.step)));
+    });
+    this.field.addEventListener("keydown", event => {
+      const { key } = event;
+      if (key === "ArrowRight" || key === "ArrowLeft") {
+        event.preventDefault();
+        this.step(key === "ArrowRight" ? 1 : -1);
+        this.selected.button.focus({ preventScroll: true });
       }
+    });
+    this.pauseBtn.addEventListener("click", () => this.setPause(!this.paused));
+    this.motion.addEventListener("change", () => this.setPause(this.motion.matches));
+    this.colorBtn.addEventListener("click", () => {
+      this.color = !this.color;
+      this.colorBtn.setAttribute("aria-pressed", String(!this.color));
+      this.updateHalos();
+      this.paint();
+    });
+    find("#btn-logos-antigrav").addEventListener("click", () => {
+      this.sound?.playKeyDown(" ");
+      this.pulseStart = this.clock;
+      if (this.paused) {
+        this.clock += .18;
+        this.paint();
+      }
+    });
 
-      btn.innerHTML = `
-        <span class="lev-pod-shine" aria-hidden="true"></span>
-        <span class="lev-pod-cat">${item.catLabel}</span>
-        <span class="lev-pod-mark">${markHtml}</span>
-        <strong class="lev-pod-name">${item.name}</strong>
-        <span class="lev-pod-shadow" aria-hidden="true"></span>
-      `;
+    this.selected = this.cards.find(c => c.item.id === "brand-crbro") || this.cards[0];
+    this.filter("all");
+    this.translate();
+    window.addEventListener("portfolio-lang-change", () => this.translate());
+    document.addEventListener("visibilitychange", () => this.syncLoop());
+    new IntersectionObserver(([entry]) => {
+      this.visible = entry.isIntersecting;
+      if (this.visible && !this.loading) this.loadMarks();
+      this.syncLoop();
+    }).observe(stageEl);
+  }
 
-      btn.addEventListener("mouseenter", () => {
+  addLogo(item, index) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "lev-logo-card";
+    button.dataset.logoId = item.id;
+    button.dataset.cat = item.cat;
+    button.setAttribute("aria-label", item.name);
+    button.setAttribute("aria-pressed", "false");
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    const title = document.createElement("span");
+    title.textContent = shortNames[item.id] || item.name;
+    button.append(canvas, title);
+    this.field.append(button);
+    const card = { item, index, button, canvas };
+    button.addEventListener("pointerenter", e => {
+      if (e.pointerType === "mouse") {
         this.sound?.playHoverBlip();
-        this.inspectItem(item);
-      });
-      btn.addEventListener("focus", () => this.inspectItem(item));
-      btn.addEventListener("click", () => {
-        this.sound?.playKeyDown("Enter");
-        this.inspectItem(item);
-        btn.classList.remove("is-popped");
-        void btn.offsetWidth;
-        btn.classList.add("is-popped");
-        setTimeout(() => btn.classList.remove("is-popped"), 420);
-      });
-
-      this.fieldEl.append(btn);
-      this.cards.push({
-        el: btn,
-        shadowEl: btn.querySelector(".lev-pod-shadow"),
-        item,
-        phaseY: (idx * 0.87) % (Math.PI * 2),
-        phaseR: (idx * 1.31) % (Math.PI * 2),
-        speedY: 1.35 + (idx % 5) * 0.22,
-        ampY: 7.5 + (idx % 4) * 2.6,
-        ampR: 1.6 + (idx % 3) * 0.7,
-        depth: 0.55 + (idx % 4) * 0.22,
-      });
-    });
-
-    this.applyFilter("all");
-  }
-
-  inspectItem(item) {
-    if (!item) return;
-    if (this.inspBadge) {
-      this.inspBadge.textContent = item.catLabel;
-      this.inspBadge.style.background = item.accent;
-    }
-    if (this.inspTitle) this.inspTitle.textContent = item.name;
-    if (this.inspRole) this.inspRole.textContent = item.role;
-    this.cards.forEach((c) => {
-      c.el.classList.toggle("is-selected", c.item.id === item.id);
-    });
-  }
-
-  applyFilter(filter) {
-    this.activeFilter = filter;
-    let visibleCount = 0;
-    this.cards.forEach((c) => {
-      const show = filter === "all" || c.item.cat === filter;
-      c.el.hidden = !show;
-      if (show) visibleCount += 1;
-    });
-    if (this.countEl) {
-      this.countEl.textContent = `${visibleCount} LOGOS EN ÓRBITA`;
-    }
-    this.filterBtns.forEach((btn) => {
-      const active = btn.getAttribute("data-logo-filter") === filter;
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-pressed", String(active));
-    });
-  }
-
-  triggerAntiGravityWave() {
-    this.pulseUntil = performance.now() + 1450;
-    this.sound?.playKeyDown(" ");
-  }
-
-  bindEvents() {
-    this.filterBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this.sound?.playKeyDown("Enter");
-        this.applyFilter(btn.getAttribute("data-logo-filter") || "all");
-      });
-    });
-
-    this.pulseBtn?.addEventListener("click", () => this.triggerAntiGravityWave());
-
-    this.stageEl.addEventListener(
-      "pointermove",
-      (e) => {
-        if (!this.isVisible) return;
-        const r = this.stageEl.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        this.pointer.x = ((e.clientX - r.left) / r.width - 0.5) * 2;
-        this.pointer.y = ((e.clientY - r.top) / r.height - 0.5) * 2;
-        this.pointer.active = true;
-      },
-      { passive: true }
-    );
-
-    this.stageEl.addEventListener("pointerleave", () => {
-      this.pointer.active = false;
-    });
-  }
-
-  observeVisibility() {
-    const scrollRoot = document.getElementById("portfolio-scroll-container") || null;
-    const resume = () => {
-      if (!this.rafId && this.isVisible && document.visibilityState === "visible" && !this.reducedMotion) {
-        this.rafId = requestAnimationFrame(this.tick);
-      }
-    };
-
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(
-        ([entry]) => {
-          this.isVisible = entry.isIntersecting;
-          if (this.isVisible) {
-            resume();
-          } else if (this.rafId) {
-            cancelAnimationFrame(this.rafId);
-            this.rafId = 0;
-          }
-        },
-        { root: scrollRoot, threshold: 0.04 }
-      ).observe(this.stageEl);
-    } else {
-      this.isVisible = true;
-      resume();
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        resume();
-      } else if (this.rafId) {
-        cancelAnimationFrame(this.rafId);
-        this.rafId = 0;
+        this.select(card);
       }
     });
+    button.addEventListener("focus", () => this.select(card));
+    button.addEventListener("click", () => {
+      this.sound?.playKeyDown("Enter");
+      this.select(card);
+      if (!this.paused) this.pulseStart = this.clock;
+    });
+    return card;
   }
 
-  tick = (now) => {
-    if (!this.isVisible || document.visibilityState !== "visible") {
-      this.rafId = 0;
-      return;
+  updateHalos() {
+    this.cards.forEach(({ canvas, item }) => canvas.style.setProperty("--halo",
+      this.color ? item.accent + "96" : "#ff28348c"));
+    this.display.style.setProperty("--halo", this.color ? this.selected.item.accent + "96" : "#ff28348c");
+  }
+
+  prepareLogo(card) {
+    card.matrix = matrixFor(card.canvas, card.mask, card.item, false, this.compact.matches);
+  }
+
+  async loadMarks() {
+    this.loading = true;
+    await Promise.all(this.cards.map(async card => {
+      card.mask = await maskFor(card.item);
+      this.prepareLogo(card);
+      if (card === this.selected) this.updateDetail();
+    }));
+    this.paint();
+  }
+
+  translate() {
+    this.en = document.documentElement.lang === "en";
+    for (const el of this.root.querySelectorAll("[data-en]")) {
+      el.dataset.es ??= el.textContent;
+      el.textContent = this.en ? el.dataset.en : el.dataset.es;
     }
-    this.rafId = requestAnimationFrame(this.tick);
-
-    const t = now * 0.001;
-    const waveBoost = now < this.pulseUntil ? Math.sin(((this.pulseUntil - now) / 1450) * Math.PI) : 0;
-    const px = this.pointer.active ? this.pointer.x : 0;
-    const py = this.pointer.active ? this.pointer.y : 0;
-
-    for (let i = 0; i < this.cards.length; i++) {
-      const c = this.cards[i];
-      if (c.el.hidden) continue;
-
-      const wave = waveBoost * Math.sin(t * 9 - i * 0.45) * 14;
-      const floatY = Math.sin(t * c.speedY + c.phaseY) * c.ampY - wave;
-      const floatX = Math.cos(t * (c.speedY * 0.65) + c.phaseR) * 3.2 - px * 10 * c.depth;
-      const tilt = Math.sin(t * (c.speedY * 0.8) + c.phaseR) * c.ampR + px * 2.2 * c.depth;
-      const liftY = floatY - py * 7 * c.depth;
-
-      c.el.style.transform = `translate3d(${floatX.toFixed(1)}px, ${liftY.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
-
-      if (c.shadowEl) {
-        const sScale = Math.max(0.62, Math.min(1.16, 0.92 + floatY * 0.015));
-        c.shadowEl.style.transform = `translateX(-50%) scaleX(${sScale.toFixed(2)})`;
-      }
+    for (const el of this.root.querySelectorAll("[data-label-en]")) {
+      el.dataset.labelEs ??= el.getAttribute("aria-label");
+      el.setAttribute("aria-label", this.en ? el.dataset.labelEn : el.dataset.labelEs);
     }
+    this.setPause(this.paused);
+    this.describe();
+  }
+
+  filter(filter) {
+    this.field.dataset.filter = filter;
+    for (const btn of this.filters) btn.setAttribute("aria-pressed", String(btn.dataset.logoFilter === filter));
+    this.filtered = this.cards.filter(c => filter === "all" || c.item.cat === filter);
+    this.cards.forEach(card => { card.button.hidden = !this.filtered.includes(card); });
+    this.total.textContent = number(this.filtered.length);
+    this.select(this.filtered.includes(this.selected) ? this.selected : this.filtered[0]);
+    this.channel.textContent = number(this.filtered.indexOf(this.selected) + 1);
+    this.paint();
+  }
+
+  step(delta) {
+    const list = this.filtered;
+    this.select(list[(list.indexOf(this.selected) + delta + list.length) % list.length]);
+  }
+
+  select(card) {
+    if (this.selected === card && card.button.getAttribute("aria-pressed") === "true") return;
+    this.selected?.button.setAttribute("aria-pressed", "false");
+    this.selected = card;
+    card.button.setAttribute("aria-pressed", "true");
+    this.channel.textContent = number(this.filtered.indexOf(card) + 1);
+    this.describe();
+    this.updateHalos();
+    this.updateDetail();
+    this.paint();
+  }
+
+  describe() {
+    const item = this.selected.item;
+    const [cat, role] = this.en ? english[item.id] : [item.catLabel, item.role];
+    this.caption.textContent = cat.toUpperCase();
+    this.name.textContent = item.name;
+    this.role.textContent = role;
+  }
+
+  updateDetail() {
+    const { item, mask } = this.selected;
+    this.detail = mask ? matrixFor(this.display, mask, item, true, this.compact.matches) : null;
+  }
+
+  setPause(paused) {
+    this.paused = paused;
+    this.pauseBtn.setAttribute("aria-pressed", String(paused));
+    this.pauseBtn.querySelector("span").textContent = paused
+      ? (this.en ? "Play" : "Seguir") : (this.en ? "Pause" : "Pausa");
+    this.syncLoop();
+  }
+
+  syncLoop() {
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    if (!this.visible || document.hidden) return;
+    this.paint();
+    if (!this.paused) {
+      this.last = performance.now();
+      this.frame = requestAnimationFrame(this.tick);
+    }
+  }
+
+  tick = now => {
+    if (now - this.last >= 1000 / 24 - 1) {
+      this.clock += Math.min(.08, (now - this.last) / 1000);
+      this.last = now;
+      this.paint();
+    }
+    this.frame = requestAnimationFrame(this.tick);
   };
+
+  paint() {
+    if (!this.visible || document.hidden) return;
+    const elapsed = this.clock - this.pulseStart;
+    for (const card of this.filtered) {
+      if (!card.matrix) continue;
+      const { index, matrix } = card;
+      const delay = Math.abs(index - this.selected.index) * .028;
+      const wave = Math.max(0, 1 - Math.abs(elapsed - delay - .22) / .22);
+      const active = card === this.selected;
+      illuminate(matrix, index, this.clock, this.color, wave, active);
+      if (active && this.detail) {
+        illuminate(this.detail, index, this.clock, this.color, wave, true);
+      }
+    }
+  }
 }

@@ -1,0 +1,12 @@
+{
+  "base": "729f1375abf82db4cc4ee7b2218eca5f8ee7e69a",
+  "groups": {
+    "HTML fuera del 14": "06ca56cb853e17b7ac412bf4f70c235448149515742487e297cbb7b93f8a04a2",
+    "CSS fuera del 14": "3991848572eb5ccd86cb47a7537d890f8a02ef262a9b0479b683c29bc1cddba8",
+    "Flor ASCII del 13": "7baf76ec396d9e06d8c71c956d1c2e8fb928e403b5b307d3ab8e8b2edc620f81",
+    "Catálogo de logos": "700200e41d4dbed8d07dab78f1b341cdf16c217feb6f9b010e2627517d39a916",
+    "Otros módulos y navegación": "2a067ab1eea99855123ea2dd1b448a9c0536c14c2daab8779cec100fd1e34ae9",
+    "Recursos públicos": "36f0ad5b611f8989bdde3f557dd9740dfd9ac37c4e3822e0c8b41ffb4c092f5f",
+    "Motor, API, configuración y scripts existentes": "453aa062cda18dab28a82e8231e5f8798223b50a16314dd01de00b9187b7b8b0"
+  }
+}

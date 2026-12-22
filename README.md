@@ -27,7 +27,7 @@ Use the numbered navigation on desktop or the stage selector on mobile. The orde
 | 11 · Pixel Room | Interact with the characters in a pixel art studio. | [`petdex-stage.js`](src/modules/petdex-stage.js) |
 | 12 · Exodus 31 | Read the visual manifesto inspired by Exodus 31:3–5. | [`hermes-stage.js`](src/modules/hermes-stage.js) |
 | **13 · ASCII Flower** | **Rotate the 3D lily, play with the character physics and try the LCD mirror.** | [`knight-ascii-stage.js`](src/modules/knight-ascii-stage.js) |
-| 14 · Brands & AI | Filter floating logos by category and inspect each brand or tool. | [`levitating-logos-stage.js`](src/modules/levitating-logos-stage.js) |
+| 14 · Brands & AI | Explore 28 animated dot-matrix logos, filter by category and switch from brand colors to CRT red. | [`levitating-logos-stage.js`](src/modules/levitating-logos-stage.js) |
 | 15 · Contact | Find contact links and download my CV in Spanish or English. | [`stage11-camilo-watcher.js`](src/modules/stage11-camilo-watcher.js) |
 
 ## About the creator
@@ -56,5 +56,7 @@ npm run build
 npm test
 npm run preview
 ```
+
+See the [testing guide](HARNESS.md) for the browser checks, screenshots and Stage 14 scope check.
 
 The source lives on [`main`](https://github.com/camilo1120/camilo1120.github.io/tree/main). GitHub Pages serves the static build from the root of [`gh-pages`](https://github.com/camilo1120/camilo1120.github.io/tree/gh-pages).
