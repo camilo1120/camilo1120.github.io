@@ -1,0 +1,244 @@
+/* Scoped to the rooms after the cover. Keep animations at their current
+   frame when hidden instead of restarting them on every scroll. */
+#portfolio-scroll-container > section.stage-away,
+#portfolio-scroll-container > section.stage-away *,
+#portfolio-scroll-container > section.stage-away *::after,
+#portfolio-scroll-container > section.stage-away *::before {
+  animation-play-state: paused !important;
+}
+#portfolio-scroll-container > section:not(:first-of-type) :is(button,a,[tabindex="0"]):focus-visible,
+.vibe-sandbox-card :is(button,a,input):focus-visible {
+  outline: 3px solid #faff81;
+  outline-offset: 3px;
+}
+#stage-03-persona-hub .p5-gauge-fill { transform-origin: left; transition: none; }
+#stage-03-persona-hub .p5-modal-card { overscroll-behavior: contain; }
+#stage-03-persona-hub .p5-apps-logo-strip button:focus-visible { translate: 0 -3px; }
+#stage-03-persona-hub .p5-shard-group:focus-visible .p5-shard-body { stroke: #fff; stroke-width: 5px; }
+
+.topic-deck { display:none; }
+#stage-09-gallery .stage09-quick-index button { animation: stage-rise .24s ease-out backwards; }
+#stage-09-gallery .stage09-quick-index button:nth-child(2) { animation-delay:40ms; }
+#stage-09-gallery .stage09-quick-index button:nth-child(3) { animation-delay:80ms; }
+#stage-09-gallery .stage09-quick-index button:nth-child(n+4) { animation-delay:110ms; }
+/* Service posters with a live ink drawing and a direct route to the work. */
+:is(#stage-07-petdex,#stage-ai-arsenal) .petdex-service-card {
+  backdrop-filter: none;
+  cursor: auto;
+  transition: transform .2s cubic-bezier(.22,.82,.26,1) !important;
+}
+:is(#stage-07-petdex,#stage-ai-arsenal) .stage07-bento-grid { gap: 18px !important; }
+:is(#stage-07-petdex,#stage-ai-arsenal) .petdex-service-card.has-ink {
+  --art-size: clamp(80px,7.4vw,118px);
+  padding: 14px 18px !important;
+  gap: 12px;
+}
+.petdex-service-card.has-ink .service-ghost-num { display: none; }
+.petdex-service-card.has-ink .service-card-body { padding-right: calc(var(--art-size) + 17px); position: static; }
+.petdex-service-card.has-ink .service-desc { max-width: 60ch; color: #e6dfee; text-wrap: pretty; }
+.petdex-service-card.has-ink .service-title { text-wrap: balance; }
+.petdex-service-card.has-ink .service-tag { font-size: clamp(9px,.68vw,11px); }
+.service-ink {
+  position: absolute;
+  z-index: 1;
+  right: 17px;
+  width: var(--art-size);
+  aspect-ratio: 1;
+  top: 50%;
+  transform: translateY(-50%) rotate(-5deg);
+  color: var(--card-accent);
+  pointer-events: none;
+  transition: transform .32s cubic-bezier(.2,.9,.3,1.35);
+}
+.service-ink::before {
+  position: absolute;
+  inset: -22%;
+  content: "";
+  opacity: .32;
+  background: radial-gradient(currentColor 1.5px,transparent 1.7px) 0 0 / 7px 7px;
+  mask-image: radial-gradient(ellipse, #000 25%, transparent 70%);
+}
+.service-ink svg { position: relative; width: 100%; display: block; filter: drop-shadow(3px 4px 0 #090410); }
+.service-ink .sc-part {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform .35s cubic-bezier(.2,.9,.24,1.55);
+}
+.has-ink:is(:hover,:focus-within) .service-ink { transform: translateY(-54%) rotate(1deg) scale(1.045); }
+[data-service-card="01"]:is(:hover,:focus-within) .sc-part { transform: translate(-6px,6px); }
+[data-service-card="02"]:is(:hover,:focus-within) .sc-part { transform: scale(1.4); }
+[data-service-card="03"] .sc-part { transform-origin: left bottom; }
+[data-service-card="03"]:is(:hover,:focus-within) .sc-part { transform: rotate(13deg); }
+[data-service-card="04"]:is(:hover,:focus-within) .sc-part { transform: translateY(5px); }
+[data-service-card="05"]:is(:hover,:focus-within) .sc-part { transform: rotate(90deg); }
+[data-service-card="06"]:is(:hover,:focus-within) .sc-part { transform: translate(3px,-5px); }
+#stage-ai-arsenal .service-card--ai-advisory { --card-accent: #38bdf8; }
+#stage-ai-arsenal .service-card--vibe-auto { --card-accent: #bd85ff; }
+#stage-ai-arsenal .service-ink { top: 56%; }
+#stage-ai-arsenal .arsenal-kpi-box { transform-origin: bottom; }
+#stage-07-petdex .service-open {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: end;
+  align-items: end;
+  gap: 6px;
+  width: 100%;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0 16px 16px 0;
+  font: 800 10px/1.3 var(--font-mono);
+  text-transform: uppercase;
+  color: var(--card-accent);
+  letter-spacing: .035em;
+}
+#stage-07-petdex .service-open b { font-size: 15px; line-height: .9; transition: translate .2s ease; }
+#stage-07-petdex .service-open:hover b { translate: 2px -2px; }
+#stage-07-petdex .service-open:focus-visible { outline-offset: -6px !important; }
+#stage-07-petdex .kinetic-stage-marquee:is(:hover,:focus-within) .kinetic-marquee-track { animation-play-state: paused; }
+#vibe-sandbox-modal .vibe-sb-body { overscroll-behavior: contain; }
+#vibe-sandbox-modal:not([hidden]) .vibe-sandbox-card { animation: stage-rise .28s cubic-bezier(.2,.8,.25,1); }
+#vibe-sandbox-modal .vibe-mini-app { animation: stage-rise .25s ease-out; }
+#vibe-sandbox-modal .vibe-pipe-chip { animation: stage-rise .24s backwards ease-out; }
+#vibe-sandbox-modal .vibe-pipe-chip:nth-child(2) { animation-delay: 55ms; }
+#vibe-sandbox-modal .vibe-pipe-chip:nth-child(3) { animation-delay: 110ms; }
+#vibe-sandbox-modal .vibe-pipe-chip:nth-child(4) { animation-delay: 165ms; }
+@keyframes stage-rise { from { opacity: .22; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+#stage-09-crt-tv .crt-tv-static-canvas { image-rendering: pixelated; }
+#stage-09-gallery .stage09-quick-index { min-width: 0; }
+#stage-09-gallery .stage09-index-chip { transition: translate .2s ease-out; }
+#stage-09-gallery .stage09-index-chip:focus-visible { translate: 0 -2px; }
+#stage-06-moon-assistant #moon-chat-feed { scroll-behavior: auto; overscroll-behavior: contain; }
+#stage-06-moon-assistant .moon-chat-bubble { animation: stage-rise .22s ease-out; }
+#stage-boombox-deck #boombox-progress-fill { width: 100%; transform-origin: 0 50%; transform: scaleX(0); }
+#stage-boombox-deck :is(#btn-boombox-play,#btn-boombox-stop,#btn-boombox-flip):active { scale: .965; }
+#stage-pokemon-petdex .studio-spot {
+  display: flex;
+  gap: 7px;
+  align-items: stretch;
+  font: 700 11px var(--font-mono);
+  margin-top: 7px;
+}
+.studio-spot select,.studio-spot button {
+  background: #150e26;
+  color: #fff;
+  border: 2px solid #b98bff;
+  padding: 5px 7px;
+  min-width: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.studio-spot button { background: #d9ff3f; color:#090611; border-color:#090611; }
+.studio-spot select { flex: 1; }
+.studio-spot button:active { translate: 0 2px; }
+@media (min-width: 981px) {
+  html:not(.is-mobile-device) #stage-pokemon-petdex .pokemon-dialog-box {
+    grid-template-columns: minmax(210px, .85fr) minmax(225px, 1.4fr) minmax(308px, 1fr);
+    gap: 8px 20px;
+  }
+  html:not(.is-mobile-device) #stage-pokemon-petdex .pokemon-dialog-text { grid-area: 1 / 2 / 3 / 3; }
+  html:not(.is-mobile-device) #stage-pokemon-petdex .pokemon-dialog-actions {
+    grid-area: 1 / 3 / 3 / 4;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+  }
+  html:not(.is-mobile-device) #stage-pokemon-petdex .pokemon-dialog-actions button {
+    white-space: normal;
+    min-height: 32px;
+    padding-inline: 5px;
+    justify-content: center;
+    font-size: 10px;
+  }
+  html:not(.is-mobile-device) #stage-pokemon-petdex .studio-spot { margin: 0; min-width: 0; }
+  html:not(.is-mobile-device) #stage-pokemon-petdex .pokemon-stage-shell { width: min(1160px, 100%, max(820px, 133vh)); }
+}
+#stage-05-knight-ascii .knight-ctrl-chip[aria-pressed=true] { box-shadow: 0 3px 0 #37c5ff; }
+#stage-11-contact .holo-contact-sticker:focus-visible { translate: 0 -3px; }
+@media (max-width: 1150px) {
+  :is(#stage-07-petdex,#stage-ai-arsenal) .petdex-service-card.has-ink { --art-size: 73px; }
+  .has-ink .service-card-top { flex-wrap: wrap; }
+  .has-ink .service-tag { white-space: normal; }
+  #stage-07-petdex .service-open { padding: 0 10px 14px 0; font-size: 9px; }
+}
+@media (max-width: 900px) {
+  #stage-09-gallery.stage09-gallery-section {
+    padding: calc(var(--mg-hud-h,44px) + 16px) 15px 26px !important;
+  }
+  #stage-09-gallery :is(.stage09-shell,.stage09-header,.stage09-contact-footer,.stage09-3d-viewport,.stage09-contact-copy) {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  #stage-09-gallery .stage09-header { flex-wrap: wrap; gap: 10px; }
+  #stage-09-gallery .stage09-hover-bar { display: grid !important; grid-template-columns: minmax(0,1fr); gap: 10px; padding: 12px; }
+  #stage-09-gallery .stage09-hover-copy > * { white-space: normal; overflow-wrap: anywhere; }
+  #stage-09-gallery .stage09-quick-index { display: flex; flex-wrap: wrap; gap: 8px; }
+  #stage-09-gallery .stage09-index-chip { min-height: 32px; flex: 1 1 28%; white-space: normal; }
+  #stage-09-gallery .stage09-room-switcher { display: flex; flex-wrap: wrap; gap: 9px; width: 100%; }
+  #stage-09-gallery .stage09-room-btn { flex: 1 1 42%; white-space: normal; }
+  #stage-09-gallery .stage09-3d-host { height: clamp(240px,32svh,330px) !important; }
+  #stage-09-gallery .stage09-nav-actions { flex-wrap: wrap; justify-content: flex-start; }
+  #stage-09-gallery .stage09-contact-footer { flex-wrap: wrap; }
+  #stage-08-packaging-lab #stage08-troquel-tabs button { white-space: normal !important; overflow-wrap: anywhere; height: auto !important; min-height: 40px; line-height: 1.2; }
+  #stage-02-lofi-room .game-main-banner .banner-word { white-space: nowrap; font-size: clamp(13px,3.55vw,22px) !important; }
+}
+@media (max-width: 760px) and (orientation:portrait) {
+  #stage-03-persona-hub .p5-stage-center { flex: 0 1 auto; margin-block: 12px 4px; }
+  #stage-03-persona-hub .topic-deck {
+    width: min(100%, 490px);
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 7px;
+    grid-column: span 2;
+  }
+  .topic-deck button {
+    min-height: 38px;
+    color: #fff;
+    font: 700 11px var(--font-mono);
+    text-transform: uppercase;
+    background: #130d22;
+    border: 1px solid var(--ink);
+    box-shadow: inset 0 -3px var(--ink);
+    cursor: pointer;
+  }
+  .topic-deck button:active { background: var(--ink); color: #10081c; }
+  #stage-03-persona-hub .game-bottombar--p5 { padding: 8px 12px 20px !important; }
+  #stage-07-petdex .petdex-service-card.has-ink, #stage-ai-arsenal .petdex-service-card.has-ink { --art-size: 61px; padding: 14px !important; }
+  .petdex-service-card.has-ink .service-card-body { padding-right: 0; position: relative; }
+  .petdex-service-card.has-ink .service-title { padding-right: 69px; min-height: 44px; display: flex; align-items: center; }
+  .petdex-service-card.has-ink .service-ink { top: 20px !important; right: 0; }
+  .petdex-service-card.has-ink .service-card-top { flex-wrap: nowrap; }
+  .petdex-service-card.has-ink .service-tag { font-size: 8px; }
+  .petdex-service-card.has-ink .service-num { font-size: 10px; }
+  #stage-07-petdex .service-open { position: relative; width: 100%; padding: 3px 0 0; min-height: 28px; font-size: 11px; }
+  #stage-07-petdex .service-open::before { content:""; height:1px; background:var(--card-accent); opacity:.37; flex:1; margin:0 10px 5px 0; }
+  #stage-07-petdex .service-open:focus-visible { outline-offset: 2px !important; }
+  html.is-mobile-device #stage-02-lofi-room .game-bottombar--room .game-key-prompts {
+    display:grid !important;
+    width:100%;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap:8px !important;
+  }
+  html.is-mobile-device #stage-02-lofi-room .game-bottombar--room .game-prompt-pill { flex:none !important; width:100%; min-height:35px; max-width:none !important; }
+  html.is-mobile-device #stage-02-lofi-room .game-bottombar--room .game-prompt-pill .prompt-text { white-space:normal !important; font-size:10px !important; }
+  #stage-11-contact .stage11-main-stage { display:flex !important; flex-direction:column; gap:22px; }
+  #stage-11-contact .stage11-stickers-board { order:-1; width:100%; gap:12px !important; }
+  #stage-11-contact .stage11-camilo-watcher { width:100%; }
+  #stage-11-contact .holo-contact-sticker { min-height:88px !important; }
+  #stage-11-contact .stage11-recruiter-cta-bar { flex-direction:column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #portfolio-scroll-container > section:not(:first-of-type) *,
+  #portfolio-scroll-container > section:not(:first-of-type) *::before,
+  #portfolio-scroll-container > section:not(:first-of-type) *::after,
+  #vibe-sandbox-modal * {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
+  }
+}

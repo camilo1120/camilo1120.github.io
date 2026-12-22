@@ -57,6 +57,6 @@ npm test
 npm run preview
 ```
 
-See the [testing guide](HARNESS.md) for the browser checks, screenshots and Stage 14 scope check.
+Run `npm run harness:cover`, `npm run harness` and `npm run harness:all` in order. See the [testing guide](HARNESS.md) for the 15-stage walkthrough, mobile captures and the earlier Stage 14 scope check.
 
 The source lives on [`main`](https://github.com/camilo1120/camilo1120.github.io/tree/main). GitHub Pages serves the static build from the root of [`gh-pages`](https://github.com/camilo1120/camilo1120.github.io/tree/gh-pages).

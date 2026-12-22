@@ -151,6 +151,7 @@ export class KnightAsciiStageController {
     };
     this.physicsMode = "repel";
     this.renderMode = "pure";
+    this.neonMix = 0;
 
     // Rejilla Unificada 100% ASCII + Resortes Elásticos por Celda
     this.W = 1;
@@ -665,6 +666,7 @@ export class KnightAsciiStageController {
         const mode = btn.getAttribute("data-knight-render");
         if (!mode) return;
         this.renderMode = mode;
+        if (!this.reducedMotion.matches) this.bloomPulse = Math.max(.36, this.bloomPulse);
         this.sound?.playKeyDown("Enter");
         this.syncButtonsUI();
       });
@@ -1553,6 +1555,8 @@ export class KnightAsciiStageController {
         return;
       }
       this.rafId = requestAnimationFrame(tick);
+      const hz = this.isDragging ? 60 : this.mirrorActive ? 30 : this.reducedMotion.matches ? 20 : 60;
+      if (now - this.lastFrameAt < 1000 / hz - 1) return;
       const dt = clamp((now - this.lastFrameAt) / 1000, 0.004, 0.055);
       this.lastFrameAt = now;
       this.time += dt;
@@ -2102,8 +2106,11 @@ export class KnightAsciiStageController {
       this.collageEl.style.transform = `translate3d(${(-parX * 0.55).toFixed(1)}px, ${(-parY * 0.45).toFixed(1)}px, 0)`;
     }
 
-    const isNeonExtra = this.renderMode === "hybrid";
-    const glowBoost = (isNeonExtra ? 1.45 : 0.92) + this.bloomPulse * 0.45;
+    // Blend illumination, not geometry. Rapid reversals start at the current brightness.
+    const target = this.renderMode === "hybrid" ? 1 : 0;
+    this.neonMix += (target - this.neonMix) * (this.reducedMotion.matches ? 1 : 1 - Math.exp(-dt * 13));
+    if (Math.abs(this.neonMix - target) < .003) this.neonMix = target;
+    const glowBoost = .92 + .53 * this.neonMix + this.bloomPulse * .45;
     const isMirrorFull = this.mirrorActive && this.mirrorSceneMode === "full";
     const isMirrorBlend = this.mirrorActive && this.mirrorSceneMode === "blend";
 
@@ -2167,7 +2174,7 @@ export class KnightAsciiStageController {
     const fgGlyphBuf = this.fgGlyphBuf;
     if (!isMirrorFull) {
       const wind = this.reducedMotion.matches ? 0 : Math.sin(t * 1.15) * 3.4;
-      const boost = (isNeonExtra ? 0.065 : 0) + this.bloomPulse * 0.14;
+      const boost = (.065 * this.neonMix) + this.bloomPulse * 0.14;
       const { points, depthBuf, sampleBuf, visibleCells } = this;
       let count = 0;
       for (let i = 0; i < points.length; i++) {
@@ -2238,14 +2245,14 @@ export class KnightAsciiStageController {
       this.glowCtx.putImageData(this.glowPixels, 0, 0);
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = isNeonExtra ? 0.74 : 0.47;
+      ctx.globalAlpha = .47 + this.neonMix * .27;
       ctx.drawImage(this.glowMap, 0, 0, cols * this.cellX, rows * this.cellY);
-      if (isNeonExtra) {
+      if (this.neonMix > 0) {
         // Difusión amplia en el modo neón, siempre a baja resolución.
         this.glowCtx.filter = "blur(2px)";
         this.glowCtx.drawImage(this.glowMap, 0, 0);
         this.glowCtx.filter = "none";
-        ctx.globalAlpha = 0.34;
+        ctx.globalAlpha = .34 * this.neonMix;
         ctx.drawImage(this.glowMap, 0, 0, cols * this.cellX, rows * this.cellY);
       }
       ctx.restore();

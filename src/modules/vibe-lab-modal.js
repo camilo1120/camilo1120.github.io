@@ -111,6 +111,20 @@ export function initAudit10Upgrades({ soundEngine } = {}) {
     document.body.appendChild(modal);
 
     modal.querySelector("#btn-close-vibe-sb")?.addEventListener("click", closeModal);
+    modal.addEventListener("keydown", event => {
+      const items = [...modal.querySelectorAll("button:not(:disabled),input,select,textarea,a[href]")].filter(el => el.getClientRects().length);
+      if (event.key === "Tab" && event.shiftKey && document.activeElement === items[0]) {
+        event.preventDefault();
+        items.at(-1)?.focus();
+      } else if (event.key === "Tab" && !event.shiftKey && document.activeElement === items.at(-1)) {
+        event.preventDefault();
+        items[0]?.focus();
+      }
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        closeModal();
+      }
+    });
     modal.addEventListener("click", (e) => {
       if (e.target === modal) closeModal();
     });
@@ -130,6 +144,7 @@ export function initAudit10Upgrades({ soundEngine } = {}) {
 
   function closeModal() {
     if (modal) modal.hidden = true;
+    triggerBtn?.focus({ preventScroll: true });
   }
 
   function renderTab(tabId) {
@@ -139,8 +154,11 @@ export function initAudit10Upgrades({ soundEngine } = {}) {
 
     m.querySelectorAll("[data-vibe-tab]").forEach((b) => {
       b.classList.toggle("is-active", b.getAttribute("data-vibe-tab") === tabId);
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(b.dataset.vibeTab === tabId));
     });
 
+    m.querySelector(".vibe-sb-tab.is-active")?.focus({ preventScroll: true });
     const pre = m.querySelector("#vibe-prompt-code");
     const pipes = m.querySelector("#vibe-pipeline-chips");
     const preview = m.querySelector("#vibe-live-preview");

@@ -6,6 +6,7 @@
  * Stages 02–14 dynamically stream via ES `import()` + `IntersectionObserver`
  * (450px ahead of viewport) or on-demand when clicked from navigation.
  */
+import { setupStageMotion } from "./modules/stage-motion.js";
 import { SoundEngine } from "./modules/sound-engine.js";
 import { CrtHeroController } from "./modules/crt-hero.js";
 import { PortfolioI18nController } from "./modules/i18n.js";
@@ -432,18 +433,50 @@ const STAGE_LOADERS = new Map([
 
   loadedControllers.cassettePlayer = cassettePlayer;
 
-// Stream each heavy stage automatically ~450px before it enters the viewport!
+// A long menu jump passes many sections. Start only its destination until
+// scroll settles or the reader interrupts with touch, wheel or the keyboard.
+let destination = null;
+const resumeEntrances = setupStageMotion(ORDERED_STAGES.slice(1), jumpToStage, () => destination);
+let settleTimer;
+const nearby = new Set();
+function resumeStream() {
+  if (!destination) return;
+  clearTimeout(settleTimer);
+  destination = null;
+  resumeEntrances();
+  nearby.forEach(el => {
+    const bounds = el.getBoundingClientRect();
+    if (bounds.bottom > -450 && bounds.top < innerHeight + 450) STAGE_LOADERS.get(el)?.();
+  });
+}
+function afterMovement() {
+  if (!destination) return;
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => {
+    if (!destination) return;
+    const r = destination.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < innerHeight) resumeStream();
+    else settleTimer = setTimeout(resumeStream, 1800);
+  }, 200);
+}
+scrollContainer?.addEventListener("scroll", afterMovement, { passive: true });
+window.addEventListener("scroll", afterMovement, { passive: true });
+for (const event of ["wheel", "touchstart", "keydown"]) {
+  window.addEventListener(event, resumeStream, { passive: true });
+}
+// Preload nearby modules when reading, without warming every skipped WebGL scene.
 // Using root: null works seamlessly across BOTH desktop scroll container AND mobile window scrolling!
 if ("IntersectionObserver" in window) {
   const streamObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const loader = STAGE_LOADERS.get(entry.target);
-        if (loader) {
-          loader();
-          streamObserver.unobserve(entry.target);
+        if (!entry.isIntersecting) {
+          nearby.delete(entry.target);
+          return;
         }
+        nearby.add(entry.target);
+        if (destination && destination !== entry.target) return;
+        STAGE_LOADERS.get(entry.target)?.();
       });
     },
     { root: null, rootMargin: "450px 0px 450px 0px", threshold: 0.01 }
@@ -453,13 +486,6 @@ if ("IntersectionObserver" in window) {
   });
 } else {
   STAGE_LOADERS.forEach((fn) => fn());
-}
-
-// Warm up ultra-lightweight Stage 14 Levitating Logos (5 kB gzip, paused off-screen) on idle so mobile never waits
-if (typeof requestIdleCallback === "function") {
-  requestIdleCallback(() => ensureLevitatingLogosStage(), { timeout: 2200 });
-} else {
-  setTimeout(() => ensureLevitatingLogosStage(), 1200);
 }
 
 // Deep-link support (?for=Empresa or ?ar=piece) loads only what's needed
@@ -475,7 +501,10 @@ function jumpToStage(el) {
   if (!el) return;
   const loader = STAGE_LOADERS.get(el);
   if (loader) loader();
-  el.scrollIntoView({ behavior: "smooth" });
+  destination = el;
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(resumeStream, 1600);
+  el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 }
 
 // ============================================================================
@@ -589,24 +618,35 @@ p5AppsStrip?.addEventListener("pointerenter", (e) => {
 const openVibeSandboxBtn = document.getElementById("btn-open-vibe-sandbox");
 openVibeSandboxBtn?.addEventListener("click", async () => {
   if (!loadedControllers.auditUpgrades) {
-    await ensureAuditUpgrades();
-    openVibeSandboxBtn.click();
+    const lab = await ensureAuditUpgrades();
+    lab?.openSandbox();
   }
 });
 
-// Stage 14: Holographic Foil Glare Tracking
-document.querySelectorAll(".holo-contact-sticker").forEach((sticker) => {
-  sticker.addEventListener("pointermove", (e) => {
-    const r = sticker.getBoundingClientRect();
-    const px = (((e.clientX - r.left) / Math.max(1, r.width)) * 100).toFixed(1);
-    const py = (((e.clientY - r.top) / Math.max(1, r.height)) * 100).toFixed(1);
-    sticker.style.setProperty("--holo-x", `${px}%`);
-    sticker.style.setProperty("--holo-y", `${py}%`);
+// Stage 15. Read geometry once per animation frame, only during interaction.
+document.querySelectorAll(".holo-contact-sticker").forEach(sticker => {
+  let frame = 0;
+  let x, y;
+  const reset = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    sticker.style.removeProperty("--holo-x");
+    sticker.style.removeProperty("--holo-y");
+  };
+  sticker.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    x = e.clientX;
+    y = e.clientY;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const r = sticker.getBoundingClientRect();
+      sticker.style.setProperty("--holo-x", ((x - r.left) * 100 / r.width).toFixed(1) + "%");
+      sticker.style.setProperty("--holo-y", ((y - r.top) * 100 / r.height).toFixed(1) + "%");
+    });
   });
-  sticker.addEventListener("pointerleave", () => {
-    sticker.style.setProperty("--holo-x", "32%");
-    sticker.style.setProperty("--holo-y", "28%");
-  });
+  sticker.addEventListener("pointerleave", reset);
+  sticker.addEventListener("pointercancel", reset);
 });
 
 // Stage 06: Packaging 3D controls (on-demand PackagingLab)
@@ -753,7 +793,7 @@ sound.onKeyActivity = ({ type, key }) => {
   }
 
   const activeTag = document.activeElement?.tagName?.toLowerCase();
-  if (activeTag === "input" || activeTag === "textarea") return;
+  if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
 
   if (key === " ") {
     hero.triggerPacManReaction();
@@ -943,15 +983,26 @@ msdDrawer?.addEventListener("click", (e) => {
   }
 });
 
+// Observer callbacks can arrive out of order while a long touch jump settles.
+// Use the room actually on screen for the next step.
+function visibleStageIndex() {
+  const y = innerHeight * .45;
+  const idx = ORDERED_STAGES.findIndex(el => {
+    const r = el.getBoundingClientRect();
+    return r.top <= y && r.bottom > y;
+  });
+  return idx < 0 ? currentStageIdx : idx;
+}
+
 mghPrevBtn?.addEventListener("click", () => {
-  const prevIdx = Math.max(0, currentStageIdx - 1);
+  const prevIdx = Math.max(0, visibleStageIndex() - 1);
   sound.playKeyDown("ArrowUp");
   syncMobileGameHudStage(prevIdx);
   jumpToStage(ORDERED_STAGES[prevIdx]);
 });
 
 mghNextBtn?.addEventListener("click", () => {
-  const nextIdx = Math.min(ORDERED_STAGES.length - 1, currentStageIdx + 1);
+  const nextIdx = Math.min(ORDERED_STAGES.length - 1, visibleStageIndex() + 1);
   sound.playKeyDown("ArrowDown");
   syncMobileGameHudStage(nextIdx);
   jumpToStage(ORDERED_STAGES[nextIdx]);
@@ -988,22 +1039,26 @@ quickNavBtns.forEach((btn) => {
 });
 
 if ("IntersectionObserver" in window && (quickNavBtns.length > 0 || mghStageNumEl)) {
+  const syncVisibleNav = () => {
+    const idx = visibleStageIndex();
+    const id = ORDERED_STAGES[idx]?.id;
+    if (!id) return;
+    quickNavBtns.forEach(btn => btn.classList.toggle("is-active", btn.dataset.jumpStage === id));
+    if (idx !== currentStageIdx) syncMobileGameHudStage(idx);
+  };
+  document.addEventListener("scrollend", e => {
+    if (e.target === document || e.target === scrollContainer) syncVisibleNav();
+  }, true);
   const navObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.target === stage06El && loadedControllers.cassettePlayer) {
           loadedControllers.cassettePlayer.setAmbientDuck(entry.isIntersecting, 0.26, 850);
         }
-        if (!entry.isIntersecting) return;
-        const id = entry.target.id;
-        quickNavBtns.forEach((btn) => {
-          btn.classList.toggle("is-active", btn.getAttribute("data-jump-stage") === id);
-        });
-        const foundIdx = STAGE_META.findIndex((m) => m.id === id);
-        if (foundIdx >= 0) syncMobileGameHudStage(foundIdx);
       });
+      syncVisibleNav();
     },
-    { root: scrollContainer || null, threshold: 0.25 }
+    { root: null, threshold: [0, .25, .5, .75] }
   );
   ORDERED_STAGES.forEach((sec) => navObserver.observe(sec));
 }

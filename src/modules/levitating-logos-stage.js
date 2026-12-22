@@ -585,12 +585,24 @@ export class LevitatingLogosStageController {
     this.filter("all");
     this.translate();
     window.addEventListener("portfolio-lang-change", () => this.translate());
-    document.addEventListener("visibilitychange", () => this.syncLoop());
-    new IntersectionObserver(([entry]) => {
-      this.visible = entry.isIntersecting;
-      if (this.visible && !this.loading) this.loadMarks();
+    // Mobile scroll snapping may queue both an exit and an entry before the
+    // observer runs. Use the final position, including on a restored tab.
+    const syncVisibility = () => {
+      const rect = stageEl.getBoundingClientRect();
+      const next = !document.hidden && rect.bottom > 0 && rect.top < innerHeight;
+      if (next === this.visible) return;
+      this.visible = next;
+      if (next && !this.loading) this.loadMarks();
       this.syncLoop();
-    }).observe(stageEl);
+    };
+    document.addEventListener("visibilitychange", syncVisibility);
+    document.addEventListener("scrollend", syncVisibility, true);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(syncVisibility).observe(stageEl);
+    } else {
+      document.addEventListener("scroll", syncVisibility, { capture: true, passive: true });
+    }
+    syncVisibility();
   }
 
   addLogo(item, index) {
@@ -678,6 +690,12 @@ export class LevitatingLogosStageController {
     this.selected?.button.setAttribute("aria-pressed", "false");
     this.selected = card;
     card.button.setAttribute("aria-pressed", "true");
+    if (this.visible && !this.paused && !this.motion.matches) {
+      card.button.animate([
+        { transform: "scale(.94)", opacity: .72 },
+        { transform: "scale(1)", opacity: 1 },
+      ], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
+    }
     this.channel.textContent = number(this.filtered.indexOf(card) + 1);
     this.describe();
     this.updateHalos();

@@ -75,7 +75,7 @@ export const MOON_VOICE_DIALOGUES = [
       "¿Quién es Camilo?",
       "Premios Élite 2024 y 2025",
       "¿Qué programas domina?",
-      "Ver Cuarto Pixel Stage 10",
+      "Ver Cuarto Pixel Stage 11",
     ],
   },
   {
@@ -96,7 +96,7 @@ export const MOON_VOICE_DIALOGUES = [
     prompt: "Mueve tu cursor: mis ojos ASCII y el Cuarto Pixel están vivos",
     spoken:
       "Mueve el puntero por la pantalla y verás cómo mis pupilas te siguen en tiempo real. Además, aquí abajo te esperan la grabadora pixel art y nuestro cuarto retro con Noir, Kirby y Camilo pixel. ¡Escríbeme cualquier pregunta en el chat!",
-    text: "Si mueves el cursor por la pantalla o haces clic sobre mis ojos, verás cómo mis pupilas siguen tu movimiento y mis caracteres mutan en vivo. Además, si bajas al **Stage 10 (Cuarto Pixel-Art)**, conocerás a **Noir Webling**, **Kirby** y a **Camilo Pixel** interactuando con físicas 2.5D en vivo.",
+    text: "Si mueves el cursor por la pantalla o haces clic sobre mis ojos, verás cómo mis pupilas siguen tu movimiento y mis caracteres mutan en vivo. Además, si bajas al **Stage 11 (Cuarto Pixel-Art)**, conocerás a **Noir Webling**, **Kirby** y a **Camilo Pixel** interactuando con físicas 2.5D en vivo.",
     chips: [
       "Háblame de los PetDex",
       "Ver proyectos destacados",
@@ -324,7 +324,7 @@ export const CAMILO_KNOWLEDGE_BASE = [
     spoken:
       "¡Sí! Camilo ofrece asesorías personalizadas uno a uno con inteligencia artificial, donde te enseña a dominar todas las IAs aplicadas a tus casos de uso reales en negocio, mercadeo, diseño, video, automatización y Vibe Coding.",
     reply:
-      "¡Sí! En el **Stage 03** puedes agendar **Asesorías Personalizadas 1:1 con IA** con Camilo:\n\n• **A tu medida y tus casos de uso reales**: No es teoría genérica — trabajas directamente sobre tu negocio, trabajo, agencia o marca.\n• **Dominas todo el ecosistema de IAs**: ChatGPT, Claude, Gemini, Google Antigravity, generación de imagen/video IA, ElevenLabs Voz, agentes y **Vibe Coding**.\n• **Resultado práctico**: Sales con flujos automatizados funcionando el mismo día para ahorrar horas cada semana.\n\nEscríbele directo por WhatsApp (`+57 313 802 0261`) para agendar tu sesión.",
+      "¡Sí! En el **Stage 04** puedes agendar **Asesorías Personalizadas 1:1 con IA** con Camilo:\n\n• **A tu medida y tus casos de uso reales**: No es teoría genérica — trabajas directamente sobre tu negocio, trabajo, agencia o marca.\n• **Dominas todo el ecosistema de IAs**: ChatGPT, Claude, Gemini, Google Antigravity, generación de imagen/video IA, ElevenLabs Voz, agentes y **Vibe Coding**.\n• **Resultado práctico**: Sales con flujos automatizados funcionando el mismo día para ahorrar horas cada semana.\n\nEscríbele directo por WhatsApp (`+57 313 802 0261`) para agendar tu sesión.",
     chips: [
       "¿Cómo contactar a Camilo?",
       "Catálogos web y Vibe Coding",
@@ -400,7 +400,7 @@ export const CAMILO_KNOWLEDGE_BASE = [
     spoken:
       "Camilo modela en Blender tres D al noventa y cinco por ciento y renderiza en D cinco Render al cien por ciento. Crea desde empaques troquelados interactivos como Cereal Toon Galaxy y latas tres D, hasta visualización arquitectónica y vehículos como el Porsche novecientos once.",
     reply:
-      "El trabajo **3D de Camilo** conecta el diseño gráfico con volúmenes reales e interactivos:\n\n• **Blender 3D (95% PRO)**: Modelado de productos, empaques troquelados que se pliegan en tiempo real (como **Cereal Toon Galaxy** y **AMPER-PACKMAN-LATA**), cuartos estilizados como el búnker gamer del Stage 02 y optimización de archivos `.glb` para la web.\n• **D5 Render (100% MAX)**: Renderizado fotorrealista con raytracing e iluminación atmosférica (como la visualización arquitectónica de la **Iglesia Pentecostal Unida de Colombia**).",
+      "El trabajo **3D de Camilo** conecta el diseño gráfico con volúmenes reales e interactivos:\n\n• **Blender 3D (95% PRO)**: Modelado de productos, empaques troquelados que se pliegan en tiempo real (como **Cereal Toon Galaxy** y **AMPER-PACKMAN-LATA**), cuartos estilizados como el búnker gamer del Stage 08 y optimización de archivos `.glb` para la web.\n• **D5 Render (100% MAX)**: Renderizado fotorrealista con raytracing e iluminación atmosférica (como la visualización arquitectónica de la **Iglesia Pentecostal Unida de Colombia**).",
     chips: [
       "Ver todos los proyectos",
       "Cine, Adobe y DaVinci (85%)",
@@ -492,14 +492,13 @@ export const CAMILO_KNOWLEDGE_BASE = [
       "etica",
       "iglesia",
       "caballero",
-      "stage 11",
       "stage 12",
       "flor",
     ],
     spoken:
       "El fundamento de la vida y del trabajo de Camilo es su fe cristiana, inspirada en Éxodo treinta y uno, del tres al cinco: entender la sabiduría, la inteligencia, la ciencia y el arte como dones dados por Dios para crear cada obra con excelencia e integridad.",
     reply:
-      "Para Camilo, su identidad como **cristiano** es la base de todo lo que crea. En el **Stage 11** destaca **Éxodo 31:3-5** (*\"Y lo he llenado del Espíritu de Dios, en sabiduría y en inteligencia, en ciencia y en todo arte...\"*).\n\nEse pasaje resume su filosofía profesional: reconocer que el talento estratégico, la ciencia tecnológica y la destreza artística provienen de Dios, y por eso cada proyecto se entrega con **integridad, transparencia y excelencia al 100%**.",
+      "Para Camilo, su identidad como **cristiano** es la base de todo lo que crea. En el **Stage 12** destaca **Éxodo 31:3-5** (*\"Y lo he llenado del Espíritu de Dios, en sabiduría y en inteligencia, en ciencia y en todo arte...\"*).\n\nEse pasaje resume su filosofía profesional: reconocer que el talento estratégico, la ciencia tecnológica y la destreza artística provienen de Dios, y por eso cada proyecto se entrega con **integridad, transparencia y excelencia al 100%**.",
     chips: [
       "¿Quién es Camilo?",
       "Ver proyectos destacados",
@@ -537,15 +536,15 @@ export const CAMILO_KNOWLEDGE_BASE = [
     chips: [
       "Blender 3D (95%) y D5 (100%)",
       "Catálogos web y menús QR",
-      "Ver Cuarto Pixel Stage 10",
+      "Ver Cuarto Pixel Stage 11",
       "¿Cómo contactar a Camilo?",
     ],
   },
   {
     id: "petdex",
     audioKey: "petdex",
-    title: "Stage 10: Cuarto Pixel-Art (Noir, Kirby y Camilo Pixel)",
-    prompt: "¿Qué es el Cuarto Pixel-Art del Stage 10?",
+    title: "Stage 11: Cuarto Pixel-Art (Noir, Kirby y Camilo Pixel)",
+    prompt: "¿Qué es el Cuarto Pixel-Art del Stage 11?",
     keywords: [
       "petdex",
       "cuarto pixel",
@@ -558,17 +557,16 @@ export const CAMILO_KNOWLEDGE_BASE = [
       "mascota",
       "mascotas",
       "pixel art",
-      "stage 10",
-      "stage 7",
-      "stage 07",
+      "stage 11",
+      "cuarto pixel",
       "servicios creativos",
     ],
     spoken:
       "En el Stage diez entrarás al Cuarto Pixel Art interactivo de Camilo, con físicas dos punto cinco D donde Noir Webling, Kirby y el propio Camilo en pixel art caminan, saltan, interactúan entre ellos y con el cuarto.",
     reply:
-      "¡En el **Stage 10 (Cuarto Pixel-Art)** vive el estudio retro interactivo de Camilo con físicas 2.5D!\n\n1. **Camilo Pixel (36 Sprites Oficiales)**: Camina, corre, salta, saluda y celebra por el cuarto con su hoodie morado oficial.\n2. **Noir Webling (Spider-Man Detective)**: Lanza telarañas, se balancea y conversa con Camilo.\n3. **Kirby Pixel**: Rebota con físicas elásticas y reacciona a la música de la grabadora del **Stage 09**.",
+      "¡En el **Stage 11 (Cuarto Pixel-Art)** vive el estudio retro interactivo de Camilo con físicas 2.5D!\n\n1. **Camilo Pixel (36 Sprites Oficiales)**: Camina, corre, salta, saluda y celebra por el cuarto con su hoodie morado oficial.\n2. **Noir Webling (Spider-Man Detective)**: Lanza telarañas, se balancea y conversa con Camilo.\n3. **Kirby Pixel**: Rebota con físicas elásticas y reacciona a la música de la grabadora del **Stage 10**.",
     chips: [
-      "Bajar al Stage 10 ahora",
+      "Bajar al Stage 11 ahora",
       "¿Sabías que Camilo me creó?",
       "Ver proyectos destacados",
       "Contacto directo",
@@ -601,12 +599,12 @@ export const CAMILO_KNOWLEDGE_BASE = [
     spoken:
       "¡Trabajar con Camilo es muy fácil! Está disponible para agencias, empresas y proyectos freelance de mercadeo, diseño, tres D o desarrollo web. En el Stage trece al final encontrarás sus pegatinas holográficas directas de WhatsApp, LinkedIn, GitHub e Instagram.",
     reply:
-      "¡Conectar con **Camilo** es muy directo! En el **Stage 13 (Pegatinas Holográficas)** encontrarás todos sus canales oficiales:\n\n• **WhatsApp Directo**: `+57 313 802 0261`\n• **Correo**: `alvarez12345morera@gmail.com`\n• **LinkedIn Profesional**: Camilo Andrés Álvarez Morera\n• **GitHub Oficial**: `github.com/camilo1120` (proyectos Web 3D, PWA e IA)\n• **Instagram**: `@camilo1120_` (Reels, Dirección de Arte & 3D)\n• **Ubicación**: Bucaramanga / Santander, Colombia (presencial, híbrido o 100% remoto).",
+      "¡Conectar con **Camilo** es muy directo! En el **Stage 15 (Pegatinas Holográficas)** encontrarás todos sus canales oficiales:\n\n• **WhatsApp Directo**: `+57 313 802 0261`\n• **Correo**: `alvarez12345morera@gmail.com`\n• **LinkedIn Profesional**: Camilo Andrés Álvarez Morera\n• **GitHub Oficial**: `github.com/camilo1120` (proyectos Web 3D, PWA e IA)\n• **Instagram**: `@camilo1120_` (Reels, Dirección de Arte & 3D)\n• **Ubicación**: Bucaramanga / Santander, Colombia (presencial, híbrido o 100% remoto).",
     chips: [
       "¿Por qué contratar a Camilo?",
       "Ver proyectos destacados",
       "Los 12 programas que domina",
-      "Ir al Stage 13 (Contacto)",
+      "Ir al Stage 15 (Contacto)",
     ],
   },
   {
@@ -666,11 +664,11 @@ export function answerAboutCamilo(rawQuestion, lastTopicId = null) {
       spoken:
         "¡Con muchísimo gusto! Me encanta contarte sobre el trabajo de Camilo. Si quieres, también puedes bajar al Stage diez para explorar el cuarto pixel art con Noir, Kirby y Camilo, o preguntarme algo más aquí.",
       reply:
-        "¡Con muchísimo gusto! 😊 Me alegra ayudarte a conocer mejor el trabajo de **Camilo**. Si quieres explorar más, puedes preguntarme por sus **proyectos 3D y web**, o bajar al **Stage 10** para interactuar con el **Cuarto Pixel-Art** de **Noir Webling, Kirby y Camilo**.",
+        "¡Con muchísimo gusto! 😊 Me alegra ayudarte a conocer mejor el trabajo de **Camilo**. Si quieres explorar más, puedes preguntarme por sus **proyectos 3D y web**, o bajar al **Stage 11** para interactuar con el **Cuarto Pixel-Art** de **Noir Webling, Kirby y Camilo**.",
       chips: [
         "Ver proyectos destacados",
         "¿Por qué contratar a Camilo?",
-        "Ir al Stage 10 (Cuarto Pixel)",
+        "Ir al Stage 11 (Cuarto Pixel)",
         "¿Cómo contactarlo?",
       ],
     };
@@ -1626,6 +1624,8 @@ export class MoonAsciiStageController {
     if (this.typingTimeout) {
       clearTimeout(this.typingTimeout);
       this.typingTimeout = null;
+      this.chatFeedEl?.querySelector(".moon-typing-indicator")?.remove();
+      this.mainEyes?.setMood({ thinking: false });
     }
     this.voice?.stop();
   }
@@ -1637,6 +1637,8 @@ export class MoonAsciiStageController {
     this.eyesStageEl =
       this.stageEl.querySelector("#moon-eyes-stage") || this.canvas.parentElement;
     this.chatFeedEl = this.stageEl.querySelector("#moon-chat-feed");
+    this.chatFeedEl?.setAttribute("role", "log");
+    this.chatFeedEl?.setAttribute("aria-live", "polite");
     this.statusBadgeEl = this.stageEl.querySelector("#moon-engine-status");
     this.voiceToggleBtn = this.stageEl.querySelector("#btn-moon-voice-toggle");
     this.speakGreetingBtn = this.stageEl.querySelector(
@@ -1843,14 +1845,14 @@ export class MoonAsciiStageController {
       if (chipBtn) {
         const chipQuery = chipBtn.getAttribute("data-chat-chip") || "";
         const lowChip = chipQuery.toLowerCase();
-        if (lowChip.includes("stage 13")) {
+        if (lowChip.includes("stage 15")) {
           this.cancelPendingSpeechAndTimers();
           document
             .getElementById("stage-11-contact")
             ?.scrollIntoView({ behavior: "smooth" });
           return;
         }
-        if (lowChip.includes("stage 10") || lowChip.includes("cuarto pixel") || lowChip.includes("bajar al stage")) {
+        if (lowChip.includes("stage 11") || lowChip.includes("cuarto pixel") || lowChip.includes("bajar al stage")) {
           this.cancelPendingSpeechAndTimers();
           document
             .getElementById("stage-pokemon-petdex")
@@ -2015,6 +2017,7 @@ export class MoonAsciiStageController {
 
     this.lastTopicId = answerObj.id || this.lastTopicId;
 
+    this.chatFeedEl.querySelector(".moon-typing-indicator")?.remove();
     // 1. Agregar burbuja del usuario
     if (userText) {
       const userBubble = document.createElement("article");
@@ -2090,7 +2093,10 @@ export class MoonAsciiStageController {
       `;
 
       this.chatFeedEl.appendChild(botBubble);
-      this.chatFeedEl.scrollTop = this.chatFeedEl.scrollHeight;
+      // Keep the beginning of a long answer visible.
+      const feed = this.chatFeedEl;
+      const start = botBubble.getBoundingClientRect().top - feed.getBoundingClientRect().top + feed.scrollTop;
+      feed.scrollTop = Math.min(feed.scrollHeight - feed.clientHeight, Math.max(0, start - 6));
       this.mainEyes?.setMood({ thinking: false });
     }, 260);
   }

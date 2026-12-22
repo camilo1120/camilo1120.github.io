@@ -507,6 +507,7 @@ export class PersonaHubController {
     this.sound = soundEngine;
     this.activeCommandKey = "persona";
     this.isModalOpen = false;
+    this.motion = matchMedia("(prefers-reduced-motion: reduce)");
     this.filterMode = "all"; // all | adobe | 3d | ai
 
     this.sceneWrapEl = document.getElementById("p5-scene-wrap");
@@ -526,8 +527,39 @@ export class PersonaHubController {
     if (!this.stageEl) return;
 
     // 1. Bind interactive SVG/DOM Persona 5 shards on the scene
+    // The SVG targets shrink on mobile. Offer the same six commands at touch size.
+    const deck = document.createElement("div");
+    deck.className = "topic-deck";
+    const topics = [["persona", "Programas", "Software"], ["item", "Diseño 3D", "3D design"],
+      ["sword", "IA y web", "AI & web"], ["gun", "Mercadeo", "Marketing"],
+      ["order", "Proceso", "Process"], ["guard", "Seguridad", "Security"]];
+    const syncTopics = () => {
+      const en = document.documentElement.lang === "en";
+      [...deck.children].forEach((button, index) => { button.textContent = topics[index][en ? 2 : 1]; });
+    };
+    topics.forEach(([key]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.p5Cmd = key;
+      btn.style.setProperty("--ink", PERSONA_COMMANDS[key].accent);
+      btn.setAttribute("aria-haspopup", "dialog");
+      deck.append(btn);
+    });
+    this.stageEl.querySelector(".game-bottombar--p5").prepend(deck);
+    syncTopics();
+    window.addEventListener("portfolio-lang-change", syncTopics);
     const shardBtns = this.stageEl.querySelectorAll("[data-p5-cmd]");
     shardBtns.forEach((btn) => {
+      const key = btn.dataset.p5Cmd;
+      if (btn.matches(".p5-shard-group")) {
+        btn.addEventListener("keydown", event => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          event.stopPropagation();
+          btn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        });
+      }
+      btn.addEventListener("focus", () => this.highlightShard(key));
       btn.addEventListener("mouseenter", () => {
         this.sound?.playHoverBlip();
         const cmdKey = btn.getAttribute("data-p5-cmd");
@@ -576,59 +608,50 @@ export class PersonaHubController {
     this.layerSubjectEl = document.getElementById("p5-layer-subject");
     this.layerBladesEl = document.getElementById("p5-layer-blades");
 
-    this.stageEl.addEventListener("pointermove", (e) => {
-      if (this.isModalOpen || !this.sceneWrapEl) return;
-      const rect = this.stageEl.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-
-      gsap.to(this.sceneWrapEl, {
-        rotateY: nx * 4.2,
-        rotateX: -ny * 3.4,
-        duration: 0.4,
-        ease: "power2.out",
-        overwrite: "auto",
-      });
-      if (this.layerBgEl) {
-        gsap.to(this.layerBgEl, {
-          x: -nx * 18,
-          y: -ny * 12,
-          duration: 0.45,
-          ease: "power2.out",
-          overwrite: "auto",
-        });
-      }
-      if (this.layerSubjectEl) {
-        gsap.to(this.layerSubjectEl, {
-          x: nx * 10,
-          y: ny * 7,
-          duration: 0.36,
-          ease: "power2.out",
-          overwrite: "auto",
-        });
-      }
-      if (this.layerBladesEl) {
-        gsap.to(this.layerBladesEl, {
-          x: nx * 18,
-          y: ny * 11,
-          duration: 0.3,
-          ease: "power2.out",
-          overwrite: "auto",
-        });
-      }
+    // Reuse the eight axis tweens. Coalesce pointer events into a single layout read.
+    const channels = [
+      [this.sceneWrapEl, "rotationY", 4.2, .38, true],
+      [this.sceneWrapEl, "rotationX", -3.4, .38, false],
+      [this.layerBgEl, "x", -18, .44, true], [this.layerBgEl, "y", -12, .44, false],
+      [this.layerSubjectEl, "x", 10, .36, true], [this.layerSubjectEl, "y", 7, .36, false],
+      [this.layerBladesEl, "x", 18, .28, true], [this.layerBladesEl, "y", 11, .28, false],
+    ].filter(([el]) => el).map(([el, property, scale, duration, horizontal]) => {
+      const set = gsap.quickTo(el, property, { duration, ease: "power2.out" });
+      return (x,y) => set((horizontal ? x : y) * scale);
     });
-
-    this.stageEl.addEventListener("pointerleave", () => {
-      if (!this.sceneWrapEl) return;
-      gsap.to([this.sceneWrapEl, this.layerBgEl, this.layerSubjectEl, this.layerBladesEl].filter(Boolean), {
-        x: 0,
-        y: 0,
-        rotateX: 0,
-        rotateY: 0,
-        duration: 0.6,
-        ease: "power3.out",
-        overwrite: "auto",
+    let raf = 0, x, y;
+    this.centerLayers = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      channels.forEach(set => set(0, 0));
+    };
+    this.stageEl.addEventListener("pointermove", e => {
+      if (this.isModalOpen || this.motion.matches || e.pointerType !== "mouse") return;
+      x = e.clientX;
+      y = e.clientY;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const box = this.stageEl.getBoundingClientRect();
+        if (!box.width || !box.height) return;
+        const nx = 2 * (x - box.left) / box.width - 1;
+        const ny = 2 * (y - box.top) / box.height - 1;
+        channels.forEach(set => set(nx, ny));
       });
+    }, { passive: true });
+    this.stageEl.addEventListener("pointerleave", this.centerLayers);
+    this.motion.addEventListener("change", this.centerLayers);
+    this.modalEl?.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        this.closeCommandModal();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = [...this.modalEl.querySelectorAll("button:not(:disabled),a[href]")].filter(el => el.getClientRects().length);
+      const first = items[0], last = items.at(-1);
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     });
 
     // Pre-render the default "PERSONA // 12 PROGRAMAS AL 100%" view
@@ -648,20 +671,23 @@ export class PersonaHubController {
   }
 
   openCommandModal(cmdKey = "persona") {
+    const opening = !this.isModalOpen;
+    if (opening) {
+      this.trigger = document.activeElement;
+      this.centerLayers();
+    }
     this.isModalOpen = true;
     this.selectCommand(cmdKey, true);
     if (this.modalEl) {
       this.modalEl.classList.add("is-open");
       this.modalEl.setAttribute("aria-hidden", "false");
+      if (opening) this.modalEl.querySelector(".p5-cmd-tab.is-active-cmd")?.focus({ preventScroll: true });
     }
     if (this.sceneWrapEl) {
       gsap.to(this.sceneWrapEl, {
-        scale: 0.94,
-        rotateX: 0,
-        rotateY: 0,
-        x: 0,
-        y: 0,
-        duration: 0.35,
+        scale: this.motion.matches ? 1 : .94,
+        duration: this.motion.matches ? 0 : .35,
+        overwrite: "auto",
         ease: "power3.out",
       });
     }
@@ -669,6 +695,7 @@ export class PersonaHubController {
 
   closeCommandModal() {
     this.isModalOpen = false;
+    this.trigger?.focus({ preventScroll: true });
     if (this.modalEl) {
       this.modalEl.classList.remove("is-open");
       this.modalEl.setAttribute("aria-hidden", "true");
@@ -676,7 +703,8 @@ export class PersonaHubController {
     if (this.sceneWrapEl) {
       gsap.to(this.sceneWrapEl, {
         scale: 1,
-        duration: 0.4,
+        overwrite: "auto",
+        duration: this.motion.matches ? 0 : .35,
         ease: "back.out(1.4)",
       });
     }
@@ -697,7 +725,12 @@ export class PersonaHubController {
     // Update active state on all command switcher tabs & bottom pills
     const allCmdBtns = this.stageEl.querySelectorAll("[data-p5-cmd]");
     allCmdBtns.forEach((btn) => {
-      btn.classList.toggle("is-active-cmd", btn.getAttribute("data-p5-cmd") === cmd.id);
+      const active = btn.dataset.p5Cmd === cmd.id;
+      btn.classList.toggle("is-active-cmd", active);
+      if (btn.classList.contains("p5-cmd-tab")) {
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", String(active));
+      }
     });
 
     if (this.modalTitleEl) this.modalTitleEl.textContent = cmd.title;
@@ -736,7 +769,7 @@ export class PersonaHubController {
     requestAnimationFrame(() => {
       const card = this.gridContainerEl.querySelector(`[data-skill-id="${appId}"]`);
       if (card) {
-        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.scrollIntoView({ behavior: this.motion.matches ? "instant" : "smooth", block: "nearest" });
         card.classList.add("is-highlighted-app");
         setTimeout(() => card.classList.remove("is-highlighted-app"), 1800);
       }
@@ -746,6 +779,12 @@ export class PersonaHubController {
   renderCards(cmd, animateBars = true) {
     if (!this.gridContainerEl) return;
 
+    animateBars = animateBars && !this.motion.matches;
+    this.filterBarEl?.querySelectorAll("[data-p5-filter]").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.p5Filter === this.filterMode));
+    });
+    gsap.killTweensOf(this.gridContainerEl.querySelectorAll(".p5-skill-card,.p5-gauge-fill"));
+    this.gridContainerEl.scrollTop = 0;
     let items = cmd.items;
     if (cmd.id === "persona" && this.filterMode !== "all") {
       items = items.filter((item) => {
@@ -792,9 +831,7 @@ export class PersonaHubController {
 
           <div class="p5-gauge-wrap" aria-label="Nivel de dominio ${item.percent}%">
             <div class="p5-gauge-track">
-              <div class="p5-gauge-fill" data-target-pct="${item.percent}" style="width: ${
-                animateBars ? "0%" : `${item.percent}%`
-              }"></div>
+              <div class="p5-gauge-fill" data-target-pct="${item.percent}" style="width: ${item.percent}%"></div>
             </div>
             <div class="p5-skill-tags">
               ${item.tags.map((t) => `<span class="p5-skill-tag">${t}</span>`).join("")}
@@ -825,10 +862,10 @@ export class PersonaHubController {
           ease: "back.out(1.4)",
         }
       );
-      gsap.to(fills, {
-        width: (_i, el) => `${el.getAttribute("data-target-pct") || 100}%`,
-        duration: 0.65,
-        stagger: 0.04,
+      gsap.fromTo(fills, { scaleX: 0 }, {
+        scaleX: 1,
+        duration: 0.48,
+        stagger: 0.022,
         ease: "expo.out",
         delay: 0.08,
       });

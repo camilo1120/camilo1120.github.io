@@ -543,14 +543,14 @@ export class LofiRoom3DController {
     this.buildAnimatedCamiloInChair();
 
     this.bindInteractions();
+    this.motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
     this.animate = this.animate.bind(this);
     this.observeVisibility();
 
     const prewarm = () => {
-      if (this.renderer && this.scene && this.camera) {
-        this.renderer.compile(this.scene, this.camera);
-        this.renderer.render(this.scene, this.camera);
-      }
+      if (document.hidden || this.isVisible || this.previousDraw || !this.renderer) return;
+      // Warm shaders only. Drawing an invisible room would compete with the gallery.
+      this.renderer.compileAsync?.(this.scene, this.camera).catch(() => {});
     };
     if ("requestIdleCallback" in window) {
       window.requestIdleCallback(prewarm, { timeout: 1800 });
@@ -642,7 +642,7 @@ export class LofiRoom3DController {
       this.handleResize?.();
       if (this.isVisible) this.startLoop();
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    this.resolutionScale = 1;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.22;
@@ -1858,13 +1858,28 @@ export class LofiRoom3DController {
   }
 
   bindInteractions() {
-    window.addEventListener("pointermove", (e) => {
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;
-      const ny = -(e.clientY / window.innerHeight) * 2 + 1;
-      this.pointerTarget.set(nx, ny);
-      if (this.isVisible) {
-        this.updateRaycastHover(e.clientX, e.clientY);
-      }
+    let hoverFrame = 0, x = 0, y = 0;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    this.canvas?.addEventListener("pointermove", e => {
+      if (!this.isVisible || this.bioOpen || e.pointerType === "touch") return;
+      x = e.clientX;
+      y = e.clientY;
+      if (hoverFrame) return;
+      hoverFrame = requestAnimationFrame(() => {
+        hoverFrame = 0;
+        if (!this.isVisible || this.bioOpen) return;
+        const rect = this.canvas.getBoundingClientRect();
+        if (!reduced.matches && rect.width && rect.height) {
+          this.pointerTarget.set((x - rect.left) / rect.width * 2 - 1, 1 - (y - rect.top) / rect.height * 2);
+        }
+        this.updateRaycastHover(x, y);
+      });
+    }, { passive: true });
+    this.canvas?.addEventListener("pointerleave", () => {
+      cancelAnimationFrame(hoverFrame);
+      hoverFrame = 0;
+      this.pointerTarget.set(0, 0);
+      this.hideTooltip();
     });
 
     this.canvas?.addEventListener("pointerdown", (e) => {
@@ -1932,7 +1947,10 @@ export class LofiRoom3DController {
       ? (aspect < 0.85 ? 48 : 42)
       : (aspect < 0.85 ? 50 : aspect < 1.2 ? 44 : 39);
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(width, height, false);
+    this.basePixelRatio = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(2200000 / (width * height)));
+    this.renderer.setDrawingBufferSize(width, height, this.basePixelRatio * this.resolutionScale);
+    this.slowFrames = 0;
+    this.fastFrames = 0;
   }
 
   setMode(mode) {
@@ -2048,17 +2066,35 @@ export class LofiRoom3DController {
     }
   }
 
-  animate() {
-    if (!this.isVisible) {
+  animate(now) {
+    if (!this.isVisible || document.visibilityState !== "visible") {
       this.rafId = 0;
       return;
     }
     this.rafId = requestAnimationFrame(this.animate);
-    if (document.visibilityState !== "visible") return;
 
+    const reduced = this.motionPreference.matches;
+    const delta = now - (this.previousDraw || 0);
+    if (delta < 1000 / (reduced ? 20 : 60) - 1) return;
+    this.previousDraw = now;
+    // Downshift only after persistent slow frames. The longer recovery window
+    // avoids changing sharpness on brief scroll or texture upload spikes.
+    if (!reduced && delta < 160 && !this.isMobileMode()) {
+      this.slowFrames = delta > 32 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 1);
+      this.fastFrames = delta < 21 ? this.fastFrames + 1 : 0;
+      if (this.resolutionScale === 1 && this.slowFrames >= 18) {
+        this.resolutionScale = .85;
+        this.handleResize();
+      } else if (this.resolutionScale < 1 && this.fastFrames >= 150) {
+        this.resolutionScale = 1;
+        this.handleResize();
+      }
+    }
     const elapsed = this.clock.getElapsedTime();
-    this.pointerCurrent.lerp(this.pointerTarget, 0.07);
-    this.keyEnergy *= 0.93;
+    const frames = Math.min(3, Math.max(.4, delta / (1000 / 60)));
+    const decay = Math.pow(.93, frames);
+    this.pointerCurrent.lerp(this.pointerTarget, 1 - decay);
+    this.keyEnergy *= decay;
 
     const camTarget = this.getActiveCameraTarget();
     const targetPos = camTarget.pos;
@@ -2070,16 +2106,22 @@ export class LofiRoom3DController {
     this._desiredPos.x += this.pointerCurrent.x * swayScaleX;
     this._desiredPos.y += this.pointerCurrent.y * swayScaleY;
 
-    this.currentCamPos.lerp(this._desiredPos, 0.06);
-    this.currentLookAt.lerp(targetLook, 0.06);
+    const follow = reduced ? 1 : 1 - Math.pow(.94, frames);
+    this.currentCamPos.lerp(this._desiredPos, follow);
+    this.currentLookAt.lerp(targetLook, follow);
     this.camera.position.copy(this.currentCamPos);
     this.camera.lookAt(this.currentLookAt);
 
-    // Actualizar las 3 pantallas del setup + CRT de la Máquina Arcade
-    this.mainMonitorCtrl?.update(elapsed, this.mode, this.keyEnergy);
-    this.vertMonitorCtrl?.update(elapsed * 1.1, this.mode, this.keyEnergy);
-    this.laptopMonitorCtrl?.update(elapsed * 1.15, this.mode, this.keyEnergy);
-    this.arcadeScreenCtrl?.update(elapsed, this.arcadeTurboUntil);
+    // Monitor textures are much smaller than the scene. Upload their animated
+    // content at 20 Hz while the camera keeps its own cadence.
+    if (!this.lastScreenDraw || now - this.lastScreenDraw >= (reduced ? 120 : 49) || this.screenMode !== this.mode) {
+      this.lastScreenDraw = now;
+      this.screenMode = this.mode;
+      this.mainMonitorCtrl?.update(elapsed, this.mode, this.keyEnergy);
+      this.vertMonitorCtrl?.update(elapsed * 1.1, this.mode, this.keyEnergy);
+      this.laptopMonitorCtrl?.update(elapsed * 1.15, this.mode, this.keyEnergy);
+      this.arcadeScreenCtrl?.update(elapsed, this.arcadeTurboUntil);
+    }
 
     if (this.arcadeMarqueeMat) {
       this.arcadeMarqueeMat.emissiveIntensity =
@@ -2098,7 +2140,7 @@ export class LofiRoom3DController {
 
     // Animación suave de las persianas 3D: al abrir se recogen hacia arriba revelando la ciudad Cyberpunk!
     const targetWin = this.windowOpen ? 1.0 : 0.0;
-    this.windowOpenProgress += (targetWin - this.windowOpenProgress) * 0.09;
+    this.windowOpenProgress += (targetWin - this.windowOpenProgress) * (reduced ? 1 : 1 - Math.pow(.91, frames));
     for (const s of this.windowSlats) {
       s.mesh.rotation.x = 0.08 + this.windowOpenProgress * (Math.PI / 2 - 0.18);
       s.mesh.position.y = s.closedY + (s.openY - s.closedY) * this.windowOpenProgress;
@@ -2106,7 +2148,7 @@ export class LofiRoom3DController {
 
     // Animación suave de la puerta de vidrio de la Mini-Nevera RGB
     const targetFridgeAng = this.fridgeOpen ? -1.32 : 0;
-    this.fridgeAngle += (targetFridgeAng - this.fridgeAngle) * 0.11;
+    this.fridgeAngle += (targetFridgeAng - this.fridgeAngle) * (reduced ? 1 : 1 - Math.pow(.89, frames));
     if (this.fridgeDoorPivot) {
       this.fridgeDoorPivot.rotation.y = this.fridgeAngle;
     }

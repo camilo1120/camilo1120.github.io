@@ -88,6 +88,8 @@ export class HermesStageController {
     this.dataColumns = [];
     this.rafId = null;
     this.isVisible = false;
+    this.lastFrameAt = 0;
+    this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     this.init();
   }
@@ -226,7 +228,7 @@ export class HermesStageController {
 
   startLivingVerseWave() {
     clearInterval(this.verseWaveTimer);
-    if (!this.verseSpans?.length) return;
+    if (!this.verseSpans?.length || this.reducedMotion.matches || document.hidden) return;
 
     const stepWave = () => {
       if (!this.isVisible || this.activePillar !== "all") {
@@ -245,6 +247,7 @@ export class HermesStageController {
   animateCodexTagScramble(finalText) {
     if (!this.codexTagEl) return;
     if (this.scrambleRaf) cancelAnimationFrame(this.scrambleRaf);
+    if (this.reducedMotion.matches || document.hidden) { this.codexTagEl.textContent = finalText; return; }
     const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/·✦";
     const start = performance.now();
     const duration = 380;
@@ -330,6 +333,14 @@ export class HermesStageController {
 
   bindEvents() {
     window.addEventListener("resize", () => this.handleResize(), { passive: true });
+    this.reducedMotion.addEventListener("change", () => {
+      if (this.isVisible) { this.startLoop(); this.startLivingVerseWave(); }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearInterval(this.verseWaveTimer);
+      if (!document.hidden && this.isVisible) { this.startLoop(); this.startLivingVerseWave(); }
+      else if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+    });
 
     this.pillarChips.forEach((btn) => {
       btn.addEventListener("mouseenter", () => this.sound?.playHoverBlip());
@@ -432,20 +443,26 @@ export class HermesStageController {
   handleResize() {
     if (!this.canvas || !this.stageEl) return;
     const rect = this.stageEl.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(1280000 / Math.max(1, rect.width * rect.height)));
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     this.dpr = dpr;
   }
 
   startLoop() {
-    if (this.rafId) return;
+    if (!this.isVisible || document.visibilityState !== "visible") return;
+    if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+    this.drawFrame(performance.now() * 0.001);
+    if (this.reducedMotion.matches) return;
     const render = (now) => {
-      if (!this.isVisible) {
+      if (!this.isVisible || document.visibilityState !== "visible" || this.reducedMotion.matches) {
         this.rafId = null;
         return;
       }
-      this.drawFrame(now * 0.001);
+      if (now - this.lastFrameAt >= 1000 / 30) {
+        this.lastFrameAt = now;
+        this.drawFrame(now * 0.001);
+      }
       this.rafId = requestAnimationFrame(render);
     };
     this.rafId = requestAnimationFrame(render);

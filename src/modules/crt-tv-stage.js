@@ -625,35 +625,48 @@ export class CrtTvStageController {
 
   triggerStaticBurst(durationMs = 260) {
     if (!this.staticCanvas || !this.staticCtx) return;
+    const canvas = this.staticCanvas;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (this.staticRaf) cancelAnimationFrame(this.staticRaf);
+      canvas.classList.remove("is-visible");
+      this.staticRaf = 0;
+      return;
+    }
+    // Reuse one raster and a 256-colour palette across tuning bursts.
+    const w = canvas.width, h = canvas.height;
+    if (!this.noise || this.noise.width !== w || this.noise.height !== h) {
+      this.noise = this.staticCtx.createImageData(w, h);
+      this.noisePixels = new Uint32Array(this.noise.data.buffer);
+      this.noiseColors = [false, true].map(green => {
+        const rgba = new Uint8ClampedArray(4 * 256);
+        for (let v = 0; v < 256; v++) {
+          rgba.set(green ? [v * .48, v * 1.12, v * .34, 215] : [v * .64, v * 1.06, v * 1.12, 215], v * 4);
+        }
+        return new Uint32Array(rgba.buffer);
+      });
+    }
+    const colors = this.noiseColors[this.phosphorMode || this.activeFormat === "reel" ? 1 : 0];
     const endAt = performance.now() + durationMs;
-    this.staticCanvas.classList.add("is-visible");
-
-    const drawNoise = (now) => {
-      if (now >= endAt) {
-        this.staticCanvas.classList.remove("is-visible");
-        this.staticCtx.clearRect(0, 0, this.staticCanvas.width, this.staticCanvas.height);
+    let last = -Infinity;
+    canvas.classList.add("is-visible");
+    this.channelSweep?.cancel();
+    this.channelSweep = canvas.animate?.([
+      { scale: "1 .05", opacity: .92 }, { scale: "1 1", opacity: .8, offset: .34 },
+      { scale: "1 1", opacity: 0 },
+    ], { duration: durationMs, easing: "ease-out" });
+    const drawNoise = now => {
+      if (now >= endAt || document.hidden) {
+        canvas.classList.remove("is-visible");
+        this.staticCtx.clearRect(0, 0, w, h);
         this.staticRaf = 0;
         return;
       }
-      const w = this.staticCanvas.width;
-      const h = this.staticCanvas.height;
-      const img = this.staticCtx.createImageData(w, h);
-      const data = img.data;
-      const useDmgGreen = this.phosphorMode || this.activeFormat === "reel";
-      for (let i = 0; i < data.length; i += 4) {
-        const v = Math.random() * 255;
-        if (useDmgGreen) {
-          data[i] = v * 0.48;
-          data[i + 1] = Math.min(255, v * 1.12);
-          data[i + 2] = v * 0.34;
-        } else {
-          data[i] = v * 0.64;
-          data[i + 1] = Math.min(255, v * 1.06);
-          data[i + 2] = Math.min(255, v * 1.12);
-        }
-        data[i + 3] = 215;
+      if (now - last >= 1000 / 30 - 1) {
+        last = now;
+        const pixels = this.noisePixels;
+        for (let i = 0; i < pixels.length; i++) pixels[i] = colors[(Math.random() * 256) | 0];
+        this.staticCtx.putImageData(this.noise, 0, 0);
       }
-      this.staticCtx.putImageData(img, 0, 0);
       this.staticRaf = requestAnimationFrame(drawNoise);
     };
 

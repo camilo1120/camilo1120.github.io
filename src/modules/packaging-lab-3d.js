@@ -1547,7 +1547,7 @@ export class PackagingLab3DController {
       this.animationFrom = 0;
       this.targetProgress = 1;
       this.animationStart = performance.now();
-      this.animationDuration = 1950;
+      this.animationDuration = silent ? 1450 : 1080;
     }
 
     this.updateToggleLabel();
@@ -1575,7 +1575,7 @@ export class PackagingLab3DController {
     this.animationStart = performance.now();
     this.animationDuration = this.motionPreference.matches
       ? 0
-      : Math.max(700, 1850 * Math.abs(this.targetProgress - this.progress));
+      : Math.max(270, 1150 * Math.abs(this.targetProgress - this.progress));
 
     // When unfolding to flat template / DTF boards, face straight at camera cleanly
     if (this.targetProgress < 0.5 && this.activePieceId === "camisa-oversized") {
@@ -1686,7 +1686,7 @@ export class PackagingLab3DController {
   }
 
   wake() {
-    if (!this.frameRequest && !this.disposed) {
+    if (!this.frameRequest && !this.disposed && this.isVisible && document.visibilityState === "visible") {
       this.frameRequest = requestAnimationFrame((now) => this.render(now));
     }
   }
@@ -1734,7 +1734,7 @@ export class PackagingLab3DController {
       (this.activeModel &&
         Math.abs(this.camera.position.z - this.activeModel.cameraForProgress(this.progress).z) > 0.005);
 
-    if (this.isVisible && needsMore) {
+    if (this.isVisible && !document.hidden && needsMore) {
       this.frameRequest = requestAnimationFrame((t) => this.render(t));
     } else {
       this.frameRequest = 0;
@@ -1753,6 +1753,13 @@ export class PackagingLab3DController {
   }
 
   bindEvents() {
+    this._onVisibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(this.frameRequest);
+        this.frameRequest = 0;
+      } else this.wake();
+    };
+    document.addEventListener("visibilitychange", this._onVisibility);
     this._onResize = () => this.resize();
     window.addEventListener("resize", this._onResize, { passive: true });
 
@@ -1857,6 +1864,7 @@ export class PackagingLab3DController {
     if (this.frameRequest) cancelAnimationFrame(this.frameRequest);
     this._intersectionObserver?.disconnect();
     this._resizeObserver?.disconnect();
+    document.removeEventListener("visibilitychange", this._onVisibility);
     window.removeEventListener("resize", this._onResize);
     this.canvas?.removeEventListener("pointerdown", this._pointerDown);
     this.canvas?.removeEventListener("pointermove", this._pointerMove);

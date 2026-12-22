@@ -1,6 +1,14 @@
 # MULTIVERSE ROOM · Arnés de desarrollo y pruebas
 
-El arnés reúne el mapa del proyecto, las instrucciones de trabajo, una referencia para detectar cambios fuera del Stage 14 y pruebas de la compilación en Chrome. Funciona desde una copia extraída del ZIP, sin claves ni conexión a GitHub.
+Esta copia amplía el arnés al recorrido de los 15 stages. La referencia de partida es `5ce80b5`. El trabajo visual se limita a los stages 02–15. El gestor de navegación compartido prioriza el destino de cada salto y el código de movimiento excluye la portada.
+
+## Qué protege esta versión
+
+- `harness:cover` compara seis grupos de huellas con [cover.json](harness/cover.json). Comprueba HTML, estilos y controlador de la portada, sus recursos y WASM y el catálogo de 28 logos. No compara los píxeles de una animación en dos momentos distintos.
+- `harness` vuelve a compilar y prueba el catálogo, los controles y el recorrido 13 → 14 → 15 en tres perfiles de Chrome.
+- `harness:all` usa la última compilación de `dist`. Recorre los 15 stages a 1440 × 900 y 390 × 844 con emulación táctil. Contrasta ambos menús con el orden del DOM, comprueba los lienzos y recursos visibles, toma capturas y prueba una interacción por escena. Las muestras cortas de fotogramas sirven como orientación. No miden el rendimiento sostenido.
+
+Los archivos de [stage-motion.js](src/modules/stage-motion.js), [service-art.js](src/modules/service-art.js) y [refinements.css](src/refinements.css) contienen las mejoras compartidas de presentación. Cada escena gestiona el trabajo de su propio lienzo. Comprueba también la navegación interrumpida, el cambio de idioma y la preferencia de movimiento reducido al editar estos archivos.
 
 ## Reproducir una entrega
 
@@ -8,16 +16,21 @@ Usa Node.js 20 o posterior, npm y Chrome de escritorio. La entrega se verificó 
 
 ```sh
 npm ci
-npm run harness:scope
+npm run harness:cover
 npm run harness
+npm run harness:all
 ```
+
+El informe del recorrido completo se guarda en `output/playwright/audit/report.json`, junto a 30 capturas. Para conservar una comparación puedes ejecutar `npm run harness:all -- --dist ../anterior/dist --out output/playwright/antes`. Para repetir un perfil añade `--profile mobile` o `--profile desktop`. Si editas el código, vuelve a compilar antes de ejecutar ese recorrido.
+
+Las advertencias por desbordamiento se revisan por separado. En la portada original hay decoración que supera el ancho de la sección en ambos perfiles. Los botones permanecen dentro de la vista. El arnés no concede permisos de cámara o micrófono, ni valida WebAR en un dispositivo físico o el envío de mensajes.
 
 | Comando | Cuándo usarlo | Resultado |
 | --- | --- | --- |
 | `npm run dev` | Inspección visual | Abre el sitio en la dirección local que imprime Vite y elige 14 en el menú. |
 | `npm run harness -- --smoke` | En cada iteración | Compila, ejecuta los controles del sitio y recorre el flujo en escritorio. |
 | `npm run harness` | Revisión completa | Ejecuta el flujo en escritorio y dos vistas táctiles emuladas. Cierra su propio Chrome y servidor local al terminar. |
-| `npm run harness:scope` | Entrega del Stage 14 | Compara siete grupos de archivos con la revisión aprobada de la flor. Funciona incluso sin instalar dependencias. |
+| `npm run harness:scope` | Solo para reproducir la entrega histórica del Stage 14. Detecta como diferencias los cambios intencionales de esta copia. | Compara siete grupos de archivos con la revisión aprobada de la flor. Funciona incluso sin instalar dependencias. |
 
 Si Chrome está en una ruta personalizada, asigna `CHROME_PATH` a su ejecutable antes de lanzar el arnés. En PowerShell se puede usar `$env:CHROME_PATH = 'C:\ruta\chrome.exe'`. Si el equipo bloquea `npm.ps1`, usa `npm.cmd`.
 

@@ -380,6 +380,14 @@ export class PixelCassettePlayer {
       this.sidePillEl.textContent = track.side;
       this.sidePillEl.style.background = track.accentPrimary;
     }
+    if (this.isStageVisible && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      this.flipMotion?.cancel();
+      this.flipMotion = this.sidePillEl?.animate?.([
+        { transform: "perspective(300px) rotateX(-80deg)", opacity: .4 },
+        { transform: "perspective(300px) rotateX(9deg)", opacity: 1, offset: .73 },
+        { transform: "perspective(300px) rotateX(0)" },
+      ], { duration: 310, easing: "ease-out" });
+    }
     if (this.titleEl) this.titleEl.textContent = track.title;
     if (this.subtitleEl) this.subtitleEl.textContent = track.subtitle;
     if (this.descEl) this.descEl.textContent = track.description;
@@ -505,12 +513,13 @@ export class PixelCassettePlayer {
     const dur = this.audio.duration || 0;
     const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 25;
     if (this.progressFillEl) {
-      this.progressFillEl.style.width = `${pct.toFixed(1)}%`;
+      this.progressFillEl.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
     }
     if (this.timeEl) {
-      this.timeEl.textContent = `${this.formatTime(cur)} / ${
+      const label = `${this.formatTime(cur)} / ${
         dur > 0 ? this.formatTime(dur) : "3:12"
       }`;
+      if (this.timeEl.textContent !== label) this.timeEl.textContent = label;
     }
   }
 

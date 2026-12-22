@@ -357,6 +357,8 @@ export class PetdexStageController {
     this.noirImg.src = NOIR_SPRITE_URL;
 
     this.bindUI();
+    this.bindStationPicker();
+    this.motion = matchMedia("(prefers-reduced-motion: reduce)");
     this.isVisible = false;
     this.rafId = 0;
     const pokemonSection =
@@ -421,6 +423,33 @@ export class PetdexStageController {
       }
     }
     return null;
+  }
+
+  // The ten scene targets also work without precision pointing or hover.
+  bindStationPicker() {
+    const holder = this.dialogTextEl?.parentElement;
+    if (!holder) return;
+    const row = document.createElement("div");
+    row.className = "studio-spot";
+    const select = document.createElement("select");
+    const button = document.createElement("button");
+    button.type = "button";
+    const captions = ["RGB bed","Mini fridge","On air","Desk lights","Drone","Window","Awards","Arcade","Console","Boombox"];
+    INTERACTIVE_SPOTS.forEach(spot => select.add(new Option(spot.title, spot.id)));
+    const update = () => {
+      const en = document.documentElement.lang === "en";
+      select.setAttribute("aria-label", en ? "Studio station" : "Estación del estudio");
+      [...select.options].forEach((opt, i) => {
+        opt.textContent = String(i + 1).padStart(2,"0") + " · " + (en ? captions[i] : INTERACTIVE_SPOTS[i].title.toUpperCase());
+      });
+      button.textContent = en ? "Activate" : "Activar";
+    };
+    update();
+    window.addEventListener("portfolio-lang-change", update);
+    button.addEventListener("click", () => this.activateInteractiveSpot(select.value));
+    row.append(select, button);
+    holder.append(row);
+    this.dialogTextEl.setAttribute("aria-live", "polite");
   }
 
   bindUI() {
@@ -780,6 +809,7 @@ export class PetdexStageController {
     this.selectedId = meta.id;
 
     this.creatureBtns.forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.pokemonCreature === meta.id));
       btn.classList.toggle(
         "is-active",
         btn.getAttribute("data-pokemon-creature") === meta.id
@@ -1187,6 +1217,8 @@ export class PetdexStageController {
     }
     this.rafId = requestAnimationFrame((t) => this.loop(t));
     if (!this.ctx || !this.canvas) return;
+    const hz = this.motion.matches ? 20 : 60;
+    if (now - this.lastFrameTime < 1000 / hz - 1) return;
     const dt = Math.min(0.05, Math.max(0.004, (now - this.lastFrameTime) / 1000));
     this.lastFrameTime = now;
 

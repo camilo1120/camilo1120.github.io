@@ -932,6 +932,13 @@ export class Stage09GalleryController {
     this.renderQuickIndex();
 
     if (!silent) {
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        this.roomTransition?.cancel();
+        this.roomTransition = this.canvasHost?.animate?.([
+          { opacity: .45, translate: room === "awards" ? "-10px 0" : "10px 0" },
+          { opacity: 1, translate: "0 0" },
+        ], { duration: 320, easing: "cubic-bezier(.2,.85,.3,1)" });
+      }
       this.renderOnce();
     }
   }
@@ -984,7 +991,7 @@ export class Stage09GalleryController {
   }
 
   startLoop() {
-    if (this.rafId) return;
+    if (this.rafId || document.visibilityState !== "visible") return;
     const loop = (now) => {
       this.rafId = requestAnimationFrame(loop);
       this.tick(now);
@@ -1001,7 +1008,16 @@ export class Stage09GalleryController {
   tick(now) {
     if (!this.renderer || !this.scene || !this.camera) return;
     const dt = Math.min(0.05, Math.max(0.008, (now - this.lastTime) / 1000));
+    // Once the camera and lighting have settled, only sample for texture loads.
+    if (this.resting && now - this.lastTime < 100 && this.hoveredId === this.lastHover &&
+        this.previousTargetX === this.orbitTarget.x && this.previousTargetY === this.orbitTarget.y &&
+        this.previousPointerX === this.hoverPointer.x && this.previousPointerY === this.hoverPointer.y) return;
     this.lastTime = now;
+    this.previousTargetX = this.orbitTarget.x;
+    this.previousTargetY = this.orbitTarget.y;
+    this.previousPointerX = this.hoverPointer.x;
+    this.previousPointerY = this.hoverPointer.y;
+    this.lastHover = this.hoveredId;
 
     // Smooth 3D showroom orbit + pointer parallax
     const targetRotY = this.orbitTarget.y + this.hoverPointer.x * 0.075;
@@ -1016,10 +1032,13 @@ export class Stage09GalleryController {
     this.camera.position.z = THREE.MathUtils.damp(this.camera.position.z, targetZ, 5.5, dt);
     this.camera.lookAt(0, 0.08, 0);
 
+    this.resting = Math.abs(this.orbitCurrent.x - targetRotX) < .0004 &&
+      Math.abs(this.orbitCurrent.y - targetRotY) < .0004 && Math.abs(this.camera.position.z - targetZ) < .001;
     // Smooth hover lift & purple LED boost per 3D frame
     this.frameControllers.forEach((ctrl, id) => {
       const isHov = id === this.hoveredId;
       ctrl.currentLift = THREE.MathUtils.damp(ctrl.currentLift, isHov ? 1 : 0, 8.5, dt);
+      if (Math.abs(ctrl.currentLift - Number(isHov)) > .001) this.resting = false;
       ctrl.group.position.z = ctrl.baseZ + ctrl.currentLift * 0.34;
       ctrl.group.position.y = ctrl.baseY + ctrl.currentLift * 0.09;
       ctrl.haloMat.opacity = ctrl.baseHaloOpacity + ctrl.currentLift * 0.32;
