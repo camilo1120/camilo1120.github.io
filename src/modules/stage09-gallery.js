@@ -1,17 +1,7 @@
 /**
- * STAGE 10 (#stage-09-gallery): SALÓN 3D DE PREMIOS, DIPLOMAS, PÓSTERS & CONTACTO HOLOGRÁFICO
- * Escena 3D interactiva real en Three.js construida a partir de las referencias del portafolio PDF:
- *  - SALA 01 · REPISA 3D DE PREMIOS Y DIPLOMAS (5 piezas reales en marcos 3D sobre repisa iluminada):
- *      1. Premios Élite — Gran Prix Plata 2024
- *      2. Congreso Creativa Versión Estelar 2024 (UDES)
- *      3. Google AI Professional Certificate (7 Cursos)
- *      4. Congreso Creativa Versión Estelar 2025 (UDES)
- *      5. Google AI for Research & Insights
- *  - SALA 02 · MURO 3D DE PÓSTERS RETROILUMINADOS (4 cuadros 3D con aura LED púrpura y 4 focos de riel):
- *      1. Drift Kirby — Póster Cinematográfico
- *      2. Lechonas Chevo — Identidad Visual 360°
- *      3. IKAR Constructora S.A.S. — Logo 3D Metálico
- *      4. Templo IPUC — Render Arquitectónico D5
+ * STAGE 07 (#stage-09-gallery): GALERÍA 3D
+ *  - SALA 01 · Muro de pósters e identidades (6 piezas).
+ *  - SALA 02 · Repisa de premios, diplomas y certificados (5 piezas).
  *  - Interacción 3D real: arrastra para orbitar y ver profundidad/biseles/luces, pasa el cursor para
  *    elevar e iluminar cada cuadro, y haz clic para abrir el Lightbox en alta resolución.
  */
@@ -332,7 +322,7 @@ export class Stage09GalleryController {
   constructor({ stageEl, soundEngine } = {}) {
     this.stageEl = stageEl;
     this.sound = soundEngine;
-    this.activeRoom = "awards"; // "awards" | "posters"
+    this.activeRoom = stageEl?.dataset.activeRoom || "posters";
     this.isVisible = false;
     this.hoveredId = null;
     this.dragging = false;
@@ -373,7 +363,8 @@ export class Stage09GalleryController {
 
     this.initThreeScene();
     this.bindEvents();
-    this.setRoom("awards", { silent: true });
+    this.setRoom(this.activeRoom, { silent: true });
+    this.resize(); // Render only after the initial room is selected.
     this.observeVisibility();
   }
 
@@ -454,7 +445,6 @@ export class Stage09GalleryController {
 
     this.buildAwardsShelf3D();
     this.buildPostersWall3D();
-    this.resize();
   }
 
   /** Builds a physical 3D overhead matte-black lighting rail with N angled track spotlights & light cones */
@@ -614,7 +604,7 @@ export class Stage09GalleryController {
     });
   }
 
-  /** SALA 01: REPISA 3D DE PREMIOS Y DIPLOMAS (5 piezas reales sobre repisa flotante con luz LED) */
+  /** SALA 02: REPISA 3D DE PREMIOS Y DIPLOMAS (5 piezas reales sobre repisa flotante con luz LED) */
   buildAwardsShelf3D() {
     const xCoords = [-4.25, -2.14, 0, 2.14, 4.25];
     this.buildTrackLights(this.awardsGroup, xCoords, 2.48);
@@ -691,7 +681,7 @@ export class Stage09GalleryController {
     });
   }
 
-  /** SALA 02: MURO 3D DE PÓSTERS E IDENTIDADES RETROILUMINADAS (6 cuadros 3D) */
+  /** SALA 01: MURO 3D DE PÓSTERS E IDENTIDADES RETROILUMINADAS (6 cuadros 3D) */
   buildPostersWall3D() {
     const xCoords = [-4.68, -2.81, -0.94, 0.94, 2.81, 4.68];
     this.buildTrackLights(this.postersGroup, xCoords, 2.55);
@@ -760,32 +750,35 @@ export class Stage09GalleryController {
 
   setHoveredItem(itemId) {
     this.hoveredId = itemId;
+    const en = document.documentElement.lang === "en";
     if (this.canvas) {
       this.canvas.style.cursor = itemId ? "pointer" : this.dragging ? "grabbing" : "grab";
     }
     if (itemId && STAGE09_ITEMS[itemId]) {
       const item = STAGE09_ITEMS[itemId];
       if (this.hoverCaptionTitle) this.hoverCaptionTitle.textContent = item.title;
-      if (this.hoverCaptionSub) this.hoverCaptionSub.textContent = `${item.category} · CLIC PARA AMPLIAR ↗`;
+      if (this.hoverCaptionSub) this.hoverCaptionSub.textContent = `${item.category} · ${en ? "CLICK TO ENLARGE" : "CLIC PARA AMPLIAR"} ↗`;
     } else {
       if (this.hoverCaptionTitle) {
-        this.hoverCaptionTitle.textContent =
-          this.activeRoom === "awards"
-            ? "REPISA 3D · 5 PREMIOS, DIPLOMAS UDES & CERTIFICADOS GOOGLE"
-            : "MURO 3D · 6 PÓSTERS, IDENTIDADES (CRBRO IA, CHEVO, IKAR, SIP) & RENDERS";
+        const wall = this.activeRoom === "posters";
+        this.hoverCaptionTitle.textContent = en
+          ? (wall ? "3D WALL · 6 POSTERS, BRAND IDENTITIES & RENDERS" : "3D SHELF · 5 AWARDS, UDES DIPLOMAS & GOOGLE AI CERTIFICATES")
+          : (wall ? "MURO 3D · 6 PÓSTERS, IDENTIDADES (CRBRO IA, CHEVO, IKAR, SIP) & RENDERS" : "REPISA 3D · 5 PREMIOS, DIPLOMAS UDES & CERTIFICADOS GOOGLE");
       }
       if (this.hoverCaptionSub) {
-        this.hoverCaptionSub.textContent =
-          "Arrastra para explorar el ángulo 3D · Haz clic en cualquier cuadro para verlo en alta resolución";
+        this.hoverCaptionSub.textContent = en
+          ? "Drag to orbit in 3D · Click any framed piece to inspect in high resolution"
+          : "Arrastra para explorar el ángulo 3D · Haz clic en cualquier cuadro para verlo en alta resolución";
       }
     }
   }
 
   bindEvents() {
+    window.addEventListener("portfolio-lang-change", () => this.setHoveredItem(this.hoveredId));
     this.roomBtns.forEach((btn) => {
       btn.addEventListener("mouseenter", () => this.sound?.playHoverBlip());
       btn.addEventListener("click", () => {
-        const room = btn.getAttribute("data-gallery-room") || "awards";
+        const room = btn.dataset.galleryRoom;
         this.sound?.playKeyDown("Enter");
         this.setRoom(room);
       });
@@ -935,7 +928,7 @@ export class Stage09GalleryController {
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         this.roomTransition?.cancel();
         this.roomTransition = this.canvasHost?.animate?.([
-          { opacity: .45, translate: room === "awards" ? "-10px 0" : "10px 0" },
+          { opacity: .45, translate: room === "posters" ? "-10px 0" : "10px 0" },
           { opacity: 1, translate: "0 0" },
         ], { duration: 320, easing: "cubic-bezier(.2,.85,.3,1)" });
       }
@@ -950,9 +943,12 @@ export class Stage09GalleryController {
     const h = Math.max(1, rect.height);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    // Automatically pull camera slightly back on narrow viewports so all 5 frames fit cleanly
+    // Fit the wider wall (outer frame edge at ±5.545) with a small margin for the orbit.
     const aspectBoost = this.camera.aspect < 1.9 ? (1.9 - this.camera.aspect) * 3.8 : 0;
     this.baseCamZ = 9.4 + aspectBoost;
+    const halfFov = THREE.MathUtils.degToRad(this.camera.fov / 2);
+    this.minCamZ = 5.95 / (Math.tan(halfFov) * this.camera.aspect);
+    this.camera.position.z = Math.max(this.camera.position.z, this.minCamZ);
     this.camera.updateProjectionMatrix();
     this.renderOnce();
   }
@@ -1028,7 +1024,8 @@ export class Stage09GalleryController {
     this.showroomRoot.rotation.y = this.orbitCurrent.y;
     this.showroomRoot.rotation.x = this.orbitCurrent.x;
 
-    const targetZ = this.activeRoom === "awards" ? (this.baseCamZ || 9.4) + 0.55 : (this.baseCamZ || 9.4) - 0.15;
+    const roomOffset = this.activeRoom === "awards" ? 0.55 : -0.15;
+    const targetZ = Math.max(this.baseCamZ + roomOffset, this.minCamZ);
     this.camera.position.z = THREE.MathUtils.damp(this.camera.position.z, targetZ, 5.5, dt);
     this.camera.lookAt(0, 0.08, 0);
 

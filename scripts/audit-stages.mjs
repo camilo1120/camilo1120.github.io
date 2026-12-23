@@ -74,11 +74,31 @@ async function interact(page, stage, n, touch) {
     case 6:
       await active('[data-troquel-id="hotdog"]');
       await active('[data-troquel-id="cereal"]');
-      return "Cambiar de troquel y volver al inicial";
-    case 7:
-      await active('[data-gallery-room="posters"]');
+      await activate("#btn-go-stage09");
+      await page.locator("#stage-09-gallery canvas").first().waitFor();
+      await page.waitForFunction(() => Math.abs(document.getElementById("stage-09-gallery").getBoundingClientRect().top) < 5);
+      return "Cambiar de troquel, volver al inicial y entrar en la galería";
+    case 7: {
+      const tabs = stage.locator("[data-gallery-room]");
+      assert.deepEqual(await tabs.evaluateAll(els => els.map(el => el.dataset.galleryRoom)), ["posters", "awards"]);
+      assert.match(await tabs.nth(0).innerText(), /SALA 01.*PÓSTERS/);
+      assert.match(await tabs.nth(1).innerText(), /SALA 02.*REPISA/);
+      const verifyRoom = async (room, count, first) => {
+        assert.equal(await stage.getAttribute("data-active-room"), room);
+        assert.equal(await stage.locator('.stage09-room-btn.is-active[aria-selected="true"]').getAttribute("data-gallery-room"), room);
+        const pieces = stage.locator("#stage09-quick-index [data-gallery-item]");
+        assert.equal(await pieces.count(), count);
+        assert.equal(await pieces.first().getAttribute("data-gallery-item"), first);
+      };
+      await verifyRoom("posters", 6, "poster-kirby");
       await active('[data-gallery-room="awards"]');
-      return "Alternar salas";
+      await verifyRoom("awards", 5, "premio-elite");
+      await active('[data-gallery-room="posters"]');
+      await verifyRoom("posters", 6, "poster-kirby");
+      await activate("#btn-gallery-go-knights");
+      await page.waitForFunction(() => Math.abs(document.getElementById("stage-09-gallery").nextElementSibling.getBoundingClientRect().top) < 5);
+      return "Muro inicial de 6 pósters, repisa de 5 piezas, regreso al muro y salida al 08";
+    }
     case 8:
       await activate("#btn-toggle-bio");
       await page.locator('#btn-toggle-bio[aria-expanded="true"]').waitFor({ state: "attached" });

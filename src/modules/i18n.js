@@ -391,25 +391,16 @@ export class PortfolioI18nController {
       target
     );
     setText(
-      '[data-gallery-room="awards"]',
-      "🏆 ROOM 01 · 3D AWARDS & DIPLOMAS SHELF (5)",
-      target
-    );
-    setText(
       '[data-gallery-room="posters"]',
-      "🖼️ ROOM 02 · 3D POSTERS & BRANDS WALL (6)",
+      "🖼️ ROOM 01 · 3D POSTERS & BRANDS WALL (6)",
       target
     );
     setText(
-      "#stage09-hover-title",
-      "3D SHELF · 5 AWARDS, UDES DIPLOMAS & GOOGLE AI CERTIFICATES",
+      '[data-gallery-room="awards"]',
+      "🏆 ROOM 02 · 3D AWARDS & DIPLOMAS SHELF (5)",
       target
     );
-    setText(
-      "#stage09-hover-sub",
-      "Drag to orbit in 3D · Click any framed piece to inspect in high resolution",
-      target
-    );
+    // The 3D gallery updates its caption for the selected room on portfolio-lang-change.
     setText(
       "#stage09-case-kicker",
       "🏆 PREMIOS ÉLITE · KTRONIX (2024) & ALKOSTO / KTRONIX (2025) — VIBRA CREATIVA AGENCY",
