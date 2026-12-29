@@ -9,6 +9,7 @@
     "test": "node scripts/verify-build.mjs",
     "harness": "node scripts/portfolio-harness.mjs",
     "harness:cover": "node scripts/check-cover.mjs",
+    "harness:amatista": "node scripts/check-amatista.mjs",
     "harness:all": "node scripts/audit-stages.mjs",
     "harness:scope": "node scripts/check-scope.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 5173",

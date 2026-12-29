@@ -1,0 +1,271 @@
+/* Stage 13. Only the two wide views (portrait and Nokia) share this frame. */
+#stage-05-knight-ascii.amatista {
+  --am-edge: clamp(24px, 3.1vw, 72px);
+  --am-right: max(78px, var(--am-edge));
+  --am-rise: clamp(21px, 4.5vh, 56px);
+  --am-ink: #0c0616;
+  --am-lilac: #d49bff;
+  --am-paper: #fffaff;
+  --am-green: #d9ff3f;
+  background: #060411;
+  isolation: isolate;
+  position: relative;
+  color: var(--am-paper);
+  overflow: hidden !important;
+  padding: 0 !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+.amatista .am-art,.amatista .am-preview,.amatista #amatista-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.amatista .am-preview { object-fit: cover; object-position: 56% 50%; }
+/* Avoid showing the finished face first while the point cloud is loading. */
+@media (prefers-reduced-motion: no-preference) {
+  .amatista:is([data-portrait="waiting"],[data-portrait="loading"]) .am-preview { visibility: hidden; }
+  .amatista .am-art {
+    background: radial-gradient(ellipse at 68% 44%, #190d32, #080415 55%, #03010b);
+  }
+}
+.amatista #amatista-canvas { opacity: 0; touch-action: pan-y pinch-zoom; cursor: grab; }
+.amatista #amatista-canvas:active { cursor: grabbing; }
+.amatista #amatista-canvas:focus-visible { outline-offset: -5px !important; }
+.amatista[data-portrait="ready"] #amatista-canvas { opacity: 1; }
+.amatista[data-portrait="ready"] .am-preview { visibility: hidden; }
+.amatista .am-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 50% 38% at 0 100%,#080318ed,transparent),
+    linear-gradient(to top,#070216bf,transparent 18%,transparent 87%,#07021680);
+}
+.amatista .am-top,.amatista .am-footer {
+  position: absolute;
+  display: flex;
+  left: var(--am-edge);
+  right: var(--am-right);
+  z-index: 2;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+.amatista .am-top { top: var(--am-rise); }
+.amatista .am-footer { bottom: var(--am-rise); align-items: end; }
+.amatista :is(.am-nav,.am-tools,.am-mark,.am-key) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.amatista .am-nav,.amatista .am-tools { gap: 9px; flex-shrink: 0; }
+.amatista .am-key,.amatista .am-mark {
+  background: var(--am-ink);
+  color: var(--am-paper);
+  border: 2px solid currentColor;
+  box-shadow: 0 0 0 2px var(--am-ink), 4px 5px 0 var(--am-accent,#ad64ec);
+  font: italic 700 14px/1 var(--font-game);
+  white-space: nowrap;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 15px;
+  transform: skewX(-7deg);
+  border-radius: 0;
+}
+.amatista .am-key {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: translate .15s, background-color .15s, color .15s;
+}
+.amatista .am-key > *, .amatista .am-mark > * { transform: skewX(7deg); }
+.amatista .am-key svg { width: 18px; height: 18px; display: block; }
+.amatista .am-mark {
+  font: 800 13px/1 var(--font-mono);
+  letter-spacing: .07em;
+  min-height: 37px;
+  padding: 0 14px 0 10px;
+  gap: 10px;
+}
+.amatista .am-mark svg { width: 22px; height: 22px; }
+.amatista .am-mark i { color: var(--am-lilac); }
+.amatista #btn-knight-ascii-mirror {
+  --am-accent: #9ab836;
+  background: var(--am-green);
+  color: var(--am-ink);
+  border-color: var(--am-ink);
+  box-shadow: 0 0 0 2px #efffbd, 4px 5px 0 var(--am-accent);
+  margin-right: 7px;
+}
+.amatista #btn-knight-ascii-mirror svg { width: 19px; height: 24px; }
+.amatista #btn-go-stage06 { --am-accent: #42dffc; }
+.amatista .am-tools .am-key { padding: 0; min-width: 44px; min-height: 44px; }
+.amatista #amatista-pause {
+  background: var(--am-lilac);
+  color: var(--am-ink);
+  border-color: var(--am-paper);
+  min-width: 120px;
+  padding: 0 12px;
+}
+.amatista #amatista-pause[aria-pressed="true"] .am-bars,
+.amatista #amatista-pause[aria-pressed="false"] .am-play { display: none; }
+@media (hover:hover) {
+  .amatista .am-key:hover { translate: 0 -3px; color: var(--am-lilac); }
+  .amatista #amatista-pause:hover,.amatista #btn-knight-ascii-mirror:hover { background: white; }
+}
+.amatista .am-key:active { translate: 2px 3px; }
+.amatista #amatista-title {
+  position: relative;
+  display: inline-block;
+  font: 400 clamp(60px,7.7vw,152px)/1 "Anton",Impact,var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: -.018em;
+  transform: skewX(-10deg) rotate(-3deg);
+  color: white;
+  margin: 0 0 .21em;
+  -webkit-text-stroke: .045em var(--am-ink);
+  paint-order: stroke fill;
+  text-shadow: .022em .04em 0 #a65df1,.047em .073em 0 #461d79,.06em .092em 0 #0f061b;
+}
+.amatista #amatista-title svg {
+  position: absolute;
+  width: .63em;
+  height: .63em;
+  right: -.41em;
+  top: -.29em;
+  transform: skewX(10deg);
+  filter: drop-shadow(0 0 7px #cf64fc);
+}
+.amatista #amatista-hint,.amatista #amatista-state {
+  color: #fff;
+  font: 700 clamp(12px,.96vw,16px)/1.4 var(--font-mono);
+  text-shadow: 0 1px 3px black;
+}
+.amatista #amatista-state:empty,.amatista:not([data-portrait="ready"]) :is(.am-tools,#amatista-hint) { display: none; }
+.amatista[data-portrait="fallback"] #amatista-canvas { display:none; }
+.amatista #nokia-canvas { display: none; }
+#stage-05-knight-ascii.amatista.is-nokia {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 9px;
+  padding: var(--am-rise) var(--am-right) max(16px,env(safe-area-inset-bottom)) var(--am-edge) !important;
+  background: #020603;
+}
+.amatista.is-nokia .am-top { position: static; grid-area: 1/1/2/-1; }
+/* Opening the paired portrait moves the LCD down on narrow screens. Anchor
+   the page to the stage, not the panel that changes rows. */
+.amatista #nokia-canvas,.amatista .am-art { overflow-anchor: none; }
+.amatista.is-nokia .am-footer,.amatista.is-nokia:not(.am-paired) .am-art { display: none; }
+.amatista.is-nokia #nokia-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  grid-area: 2/1/3/-1;
+}
+.amatista.is-nokia.am-paired .am-art {
+  position: relative;
+  inset: auto;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  grid-area: 2/1/3/2;
+}
+.amatista.is-nokia.am-paired .am-art::after { display: none; }
+.amatista.is-nokia.am-paired #nokia-canvas { grid-area: 2/2/3/-1; }
+.amatista.is-nokia .am-mark { --am-accent: var(--am-green); }
+.amatista #knight-mirror-hud {
+  position: relative;
+  grid-area: -2/1/-1/-1;
+  z-index: 3;
+  justify-self: center;
+  width: min(100%,1100px);
+  max-width: 100%;
+  color: #edfed9;
+  background: #080e08;
+  font: 700 12px/1.4 var(--font-mono);
+  box-shadow: 3px 4px 0 #658b30;
+  border: 2px solid #bdfd5a;
+  padding: 10px;
+  gap: 8px;
+}
+.amatista #knight-mirror-status { flex: 1 1 200px; max-width: 420px; }
+.amatista #knight-mirror-hud :is(button,select) {
+  background:#d9ff68;
+  color:#061705;
+  border: 1px solid white;
+  min-height: 38px;
+  max-width: 100%;
+  padding: 5px 10px;
+  font: 700 11px/1.2 var(--font-mono);
+}
+.amatista #knight-mirror-hud #btn-knight-mirror-stop { background:#2b091c; color:white; }
+.amatista #knight-mirror-cam-select { width: 155px; }
+html.is-mobile-device #stage-05-knight-ascii.amatista {
+  --am-rise: calc(var(--mg-hud-h,48px) + 17px + env(safe-area-inset-top,0px));
+  --am-edge: max(18px,env(safe-area-inset-left));
+  --am-right: max(18px,env(safe-area-inset-right));
+  height: 100svh !important;
+}
+html.is-mobile-device .amatista .am-footer { bottom: max(24px,env(safe-area-inset-bottom)); }
+@media (max-width: 850px), (max-height: 560px) {
+  .amatista .am-mark { min-height: 32px; font-size: 11px; letter-spacing: 0; padding: 0 8px; gap: 6px; }
+  .amatista .am-mark svg { width: 17px; height: 17px; }
+  .amatista .am-key { min-height: 36px; font-size: 12px; padding: 0 8px; gap: 3px; }
+  .amatista #btn-knight-ascii-mirror { margin: 0; }
+  .amatista .am-tools .am-key { min-width: 40px; min-height: 40px; }
+  .amatista #amatista-pause { min-width: 104px; }
+  .amatista #amatista-title { font-size: clamp(48px,7vw,68px); }
+  .amatista #amatista-hint { font-size: 10px; }
+  .amatista #knight-mirror-hud { width: 100%; gap: 6px; }
+  .amatista #knight-mirror-status { font-size: 11px; }
+}
+@media (max-aspect-ratio: 4/5), (max-width: 680px) and (min-height: 550px) {
+  .amatista .am-art { top: 1%; height: 91%; }
+  .amatista .am-art::after { background: linear-gradient(#060411 0%, transparent 32%, transparent 62%,#060411 99%); }
+  .amatista .am-footer { flex-direction: column; align-items: center; text-align: center; gap: 18px; }
+  .amatista #amatista-title { font-size: clamp(52px,15vw,98px); }
+  .amatista #amatista-hint { font-size: clamp(10px,2.8vw,14px); line-height: 1.6; }
+  .amatista #knight-mirror-hud { padding: 10px 8px; }
+  .amatista #knight-mirror-status { flex: 1 1 60%; }
+  .amatista #knight-mirror-hud :is(button,select) { font-size: 10px; padding: 5px 7px; }
+  #stage-05-knight-ascii.amatista.is-nokia.am-paired {
+    grid-template-rows: auto minmax(0,1.1fr) minmax(0,1fr) auto;
+  }
+  .amatista.is-nokia.am-paired .am-art { grid-area: 2/1/3/-1; }
+  .amatista.is-nokia.am-paired #nokia-canvas { grid-area: 3/1/4/-1; }
+  .amatista #knight-mirror-cam-select { max-width: 125px; }
+  .amatista #knight-mirror-hud :is(button,select) { flex: 1 1 42%; }
+  .amatista .am-preview { height: 68%; top: 16%; object-position: 55% center; }
+  .amatista.am-paired .am-preview { top: 0; height: 100%; }
+  .amatista:not([data-portrait="ready"]) .am-preview {
+    mask-image: linear-gradient(transparent,#000 16%,#000 83%,transparent);
+  }
+
+}
+@media (max-width: 400px) {
+  .amatista .am-mark span,.amatista .am-mark i { display:none; }
+  .amatista .am-tools { gap: 7px; }
+}
+@media (max-height: 500px) {
+  .amatista #amatista-title { font-size: 42px; }
+  .amatista #amatista-hint { display:none; }
+  .amatista .am-footer { bottom: 16px !important; }
+  .amatista #knight-mirror-hud { padding: 4px; }
+  .amatista #knight-mirror-hud :is(button,select) { padding: 3px 6px; min-height: 32px; font-size: 10px; }
+  .amatista #knight-mirror-status { flex-basis: 135px; font-size: 10px; }
+  .amatista #knight-mirror-cam-select { width: 104px; }
+  .amatista #knight-mirror-pip-wrap { width: 52px; height: 36px; }
+  .amatista #knight-mirror-hud :is(button,select) { font-size: 9px; padding: 3px 4px; }
+  #stage-05-knight-ascii.amatista.is-nokia { gap: 5px; padding-bottom: 9px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .amatista .am-key { transition: none; }
+}

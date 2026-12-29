@@ -504,7 +504,7 @@ export class PortfolioI18nController {
     );
     setText("#btn-exodo-pulse span:last-child", "OPTICAL FLARE", target);
     setText("#btn-back-stage03 span:last-child", "STAGE 11 · PIXEL ROOM", target);
-    setText("#btn-go-stage05 span:last-child", "STAGE 13 // NEON ASCII FLOWER", target);
+    setText("#btn-go-stage05 span:last-child", "STAGE 13 // AMATISTA", target);
     setText(
       "#stage-04-exodo-hermes .exodo-overline-text",
       "HOLY SCRIPTURE // ARTISAN'S FOUNDATION",
@@ -551,31 +551,12 @@ export class PortfolioI18nController {
     setHtml("#kinetic-marquee-track", marqueeEn + marqueeEn, target);
 
     // =========================================================================
-    // STAGE 13: FLOR AZUL NEÓN 3D + COLLAGE EDITORIAL + ESPEJO ASCII VIVO
-    // =========================================================================
-    setText(
-      "#stage-05-knight-ascii .knight-stage-badge span:last-child",
-      "STAGE 13 // 3D NEON-BLUE ASCII FLOWER · EDITORIAL COLLAGE",
-      target
-    );
-    setText(
-      "#stage-05-knight-ascii .knight-sub-telemetry",
-      "LIVING 3D ASCII FLOWER (RUST/WASM) · PORTFOLIO COLLAGE · FIREWORKS & LOCAL MIRROR",
-      target
-    );
-    setText('[data-knight-physics="repel"]', "CURSOR: REPEL", target);
-    setText('[data-knight-physics="vortex"]', "VORTEX", target);
-    setText('[data-knight-physics="magnet"]', "MAGNET", target);
-    setText('[data-knight-render="pure"]', "100% PURE ASCII", target);
-    setText('[data-knight-render="hybrid"]', "ASCII + NEON GLOW", target);
-    setText("#btn-knight-shockwave span:last-child", "FIREWORKS + PULSE", target);
-    setText("#btn-back-stage04 span:last-child", "UP TO STAGE 12", target);
-    setText("#btn-go-stage06 span:last-child", "STAGE 14 // CONTACT", target);
-    setHtml(
-      "#stage-05-knight-ascii .knight-hint-text",
-      `<strong>DRAG TO ROTATE 360°, HOVER OR CLICK:</strong> 3D NEON-BLUE ASCII FLOWER OVER PORTFOLIO COLLAGE · RUST/WASM PHYSICS &amp; FIREWORKS`,
-      target
-    );
+    // STAGE 13 · Amatista. The controller translates the interactive controls.
+    setAttr("#stage-05-knight-ascii .am-tools", "aria-label", "Amatista controls", target);
+    setAttr("#amatista-canvas", "aria-label", "Amatista, a 3D portrait with violet eyes. Drag to orbit and tap to scatter the light.", target);
+    setAttr("#nokia-canvas", "aria-label", "Nokia LCD mirror", target);
+    setAttr("#btn-go-stage06", "aria-label", "Stage 14 · Brands and AI", target);
+    setAttr("#btn-back-stage04", "aria-label", "Stage 12 · Exodus", target);
 
     // =========================================================================
     // STAGE 14: CONTACTO & PEGATINAS HOLOGRÁFICAS
@@ -602,7 +583,7 @@ export class PortfolioI18nController {
     );
     setText("#btn-stage11-whistle span", "♪ WHISTLE MELODY", target);
     setText("#btn-stage11-next-link span", "👀 LOOK AT NEXT LINK", target);
-    setText("#btn-stage11-back-stage10 span", "↑ STAGE 13 · NEON ASCII FLOWER", target);
+    setText("#btn-stage11-back-stage10 span", "↑ STAGE 13 · AMATISTA", target);
     setText("#btn-stage09-top span", "⤒ BACK TO TOP (STAGE 01)", target);
 
     // =========================================================================
@@ -611,9 +592,6 @@ export class PortfolioI18nController {
     setText("#btn-open-packaging-ar", "📱 VIEW PACKAGING ON YOUR DESK (AR)", target);
     setText("#btn-open-vibe-sandbox", "⚡ TRY LIVE VIBE CODING LAB ↗", target);
     setText("#btn-crt-showreel", "▶ 45S SHOWREEL · AUTOPLAY", target);
-    setText("#btn-knight-ascii-mirror span:last-child", "LCD MIRROR", target);
-    setText("#btn-knight-mirror-snap", "📸 SAVE PNG POSTCARD", target);
-    setText("#btn-knight-mirror-stop", "✕ TURN CAMERA OFF", target);
 
     // El Arsenal de Camilo (Skills & Subagentes Activos + Bóveda Local — sin exponer archivos)
     setText("#arsenal-badge-num", "⚡ PROPRIETARY MULTI-AGENT SYSTEM", target);

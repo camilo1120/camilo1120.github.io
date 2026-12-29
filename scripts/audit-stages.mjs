@@ -23,7 +23,7 @@ const report = { startedAt: new Date().toISOString(), profiles, stages: [], erro
 mkdirSync(out, { recursive: true });
 const save = () => writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2) + "\n");
 const names = ["Portada", "Perfil", "Servicios", "IA", "Reels", "Packaging", "Galería", "Habitación",
-  "MOON", "Casete", "Estudio", "Éxodo", "Flor", "Marcas", "Contacto"];
+  "MOON", "Casete", "Estudio", "Éxodo", "Amatista", "Marcas", "Contacto"];
 
 async function interact(page, stage, n, touch) {
   const activate = async selector => {
@@ -136,11 +136,27 @@ async function interact(page, stage, n, touch) {
     case 12:
       await active('[data-exodo-pillar="arte"]');
       await active('[data-exodo-pillar="all"]');
-      return "Seleccionar un pilar y restaurar todos";
-    case 13:
-      await active('[data-knight-render="hybrid"]');
-      await active('[data-knight-render="pure"]');
-      return "Activar neón y volver a ASCII";
+      await activate(touch ? "#mgh-next" : "#btn-go-stage05");
+      await page.waitForFunction(() => Math.abs(document.getElementById("stage-05-knight-ascii").getBoundingClientRect().top) < 5);
+      return "Seleccionar un pilar, restaurar todos y pasar a Amatista";
+    case 13: {
+      const pause = stage.locator("#amatista-pause");
+      const canvas = stage.locator("#amatista-canvas");
+      assert.equal(await pause.getAttribute("aria-pressed"), "false");
+      await activate("#amatista-pause");
+      assert.equal(await pause.getAttribute("aria-pressed"), "true");
+      assert.ok(await stage.locator("#btn-knight-ascii-mirror").isVisible());
+      assert.ok(await stage.locator("#knight-mirror-hud").evaluate(el => el.hidden));
+      if (touch) await canvas.tap();
+      else await canvas.click();
+      await activate("#amatista-reset");
+      assert.equal(await pause.getAttribute("aria-pressed"), "true", "Restablecer la vista debe conservar la pausa");
+      await activate("#amatista-pause");
+      assert.equal(await pause.getAttribute("aria-pressed"), "false");
+      await activate(touch ? "#mgh-next" : "#btn-go-stage06");
+      await page.waitForFunction(() => Math.abs(document.getElementById("stage-14-levitating-logos").getBoundingClientRect().top) < 5);
+      return "Pausar el retrato, tocar el lienzo, restablecer la vista y continuar al Archivo CRT";
+    }
     case 14:
       await stage.locator('.lev-logo-card canvas[data-source="logo"]').nth(27).waitFor({ state: "attached" });
       assert.equal(await stage.locator("#btn-logos-color").getAttribute("aria-pressed"), "false");
@@ -197,6 +213,7 @@ async function audit(browser, url, profile) {
             .some(c => c.offsetWidth > 0 && c.offsetHeight > 0 && c.width > 0 && c.height > 0), id,
             { timeout: 10000 });
         }
+        if (n === 13) await page.locator(`#${id}[data-portrait="ready"] #amatista-canvas`).waitFor({ timeout: 35000 });
         if (n === 14) await stage.locator('.lev-logo-card canvas[data-source="logo"]').nth(27).waitFor({ state: "attached" });
         const stats = await stage.evaluate(async el => {
           // Short diagnostic sample, not a sustained frame rate or a benchmarking threshold.

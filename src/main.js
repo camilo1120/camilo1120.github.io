@@ -46,7 +46,7 @@ const ORDERED_STAGES = [
   stageBoomboxEl,   // Stage 10: Grabadora de Casete Retro
   stagePokemonEl,   // Stage 11: Cuarto Pixel Gamer Interactivo
   stage04El,        // Stage 12: Éxodo 31:3-5 Caballero Cobalto Halftone
-  stage05El,        // Stage 13: Flor Azul Neón 3D + Espejo ASCII + Collage Editorial
+  stage05El,        // Stage 13: Compilo · Amatista y espejo Nokia LCD
   stage14LogosEl,   // Stage 14: Ecosistema en Gravedad Cero — Marcas, Herramientas IA & Diseño Levitando
   stage11ContactEl, // Stage 15: Contacto Pegatinas Holográficas + Camilo 2.5D por Capas + CV PDF
 ].filter(Boolean);
@@ -85,7 +85,7 @@ const loadedControllers = {
   cassettePlayer: null,
   petdexStage: null,
   hermesStage: null,
-  knightAsciiStage: null,
+  amatista: null,
   levitatingLogosStage: null,
   stage11WatcherReady: false,
   auditUpgrades: null,
@@ -385,16 +385,11 @@ const ensureHermesStage = () =>
     return loadedControllers.hermesStage;
   });
 
-const ensureKnightAsciiStage = () =>
-  loadOnce("knightAsciiStage", async () => {
-    const { KnightAsciiStageController } = await import("./modules/knight-ascii-stage.js");
-    const knightAsciiCanvas = document.getElementById("knight-ascii-canvas");
-    loadedControllers.knightAsciiStage = new KnightAsciiStageController({
-      stageEl: stage05El,
-      canvasEl: knightAsciiCanvas,
-      soundEngine: sound,
-    });
-    return loadedControllers.knightAsciiStage;
+const ensureAmatista = () =>
+  loadOnce("amatista", async () => {
+    const { AmatistaStage } = await import("./modules/amatista-stage.js");
+    loadedControllers.amatista = new AmatistaStage(stage05El, sound);
+    return loadedControllers.amatista;
   });
 
 const ensureLevitatingLogosStage = () =>
@@ -426,7 +421,7 @@ const STAGE_LOADERS = new Map([
   [stageBoomboxEl, ensureCassettePlayer],
   [stagePokemonEl, ensurePetdexStage],
   [stage04El, ensureHermesStage],
-  [stage05El, ensureKnightAsciiStage],
+  [stage05El, ensureAmatista],
   [stage14LogosEl, ensureLevitatingLogosStage],
   [stage11ContactEl, ensureStage11Watcher],
 ]);
@@ -916,7 +911,7 @@ const STAGE_META = [
   { id: "stage-boombox-deck", es: "GRABADORA", en: "BOOMBOX" },
   { id: "stage-pokemon-petdex", es: "CUARTO PIXEL", en: "PIXEL ROOM" },
   { id: "stage-04-exodo-hermes", es: "ÉXODO 31", en: "EXODUS 31" },
-  { id: "stage-05-knight-ascii", es: "FLOR ASCII", en: "ASCII FLOWER" },
+  { id: "stage-05-knight-ascii", es: "AMATISTA", en: "AMATISTA" },
   { id: "stage-14-levitating-logos", es: "MARCAS & IA", en: "BRANDS & AI" },
   { id: "stage-11-contact", es: "CONTACTO", en: "CONTACT" },
 ];
@@ -1203,3 +1198,25 @@ const i18n = new PortfolioI18nController({
 });
 window.__portfolioI18n = i18n;
 syncMobileGameHudStage(0);
+
+
+// Restore the existing Stage 13 deep link after the DOM and fonts have settled.
+if (location.hash === "#stage-05-knight-ascii" && stage05El) {
+  ensureAmatista();
+  let interrupted = false;
+  const stop = new AbortController();
+  for (const event of ["pointerdown", "wheel", "keydown", "touchstart"]) {
+    window.addEventListener(event, () => { interrupted = true; }, { passive: true, signal: stop.signal });
+  }
+  const align = () => {
+    if (!interrupted && location.hash === "#stage-05-knight-ascii")
+      stage05El.scrollIntoView({ behavior: "instant", block: "start" });
+  };
+  requestAnimationFrame(align);
+  window.addEventListener("load", () => {
+    document.fonts.ready.then(() => {
+      align();
+      stop.abort();
+    });
+  }, { once: true });
+}

@@ -1,11 +1,13 @@
 # MULTIVERSE ROOM · Arnés de desarrollo y pruebas
 
-Esta copia amplía el arnés al recorrido de los 15 stages. La referencia de partida es `5ce80b5`. El trabajo visual se limita a los stages 02–15. El gestor de navegación compartido prioriza el destino de cada salto y el código de movimiento excluye la portada.
+El arnés recorre los 15 stages. La integración de Compilo Amatista en el stage 13 parte de `8b77cc3` y conserva el espejo Nokia. El gestor de navegación compartido prioriza el destino de cada salto y el código de movimiento excluye la portada.
 
 ## Qué protege esta versión
 
 - `harness:cover` compara seis grupos de huellas con [cover.json](harness/cover.json). Comprueba HTML, estilos y controlador de la portada, sus recursos y WASM y el catálogo de 28 logos. No compara los píxeles de una animación en dos momentos distintos.
-- `harness` vuelve a compilar y prueba el catálogo, los controles y el recorrido 13 → 14 → 15 en tres perfiles de Chrome.
+- `harness` vuelve a compilar y prueba Amatista, el catálogo de marcas y la navegación entre los stages 12 y 15 en tres perfiles de Chrome.
+- `harness:amatista` usa el sitio compilado y una cámara simulada con un lienzo en memoria. Comprueba el giro, zoom, pausa, cámara denegada, demo, reintento, selector, postales con y sin Amatista, apagado, carga diferida y la vista fija sin WebGL 2. Guarda las pruebas en `output/playwright/amatista`. No concede permisos de cámara reales.
+- `node scripts/check-amatista-motion.mjs` observa los uniforms WebGL del Stage 13 y comprueba entrada, los dos parpadeos, fundido, reaparición del ciclo, pausa durante un cierre y suspensión de la pestaña. Abre Chrome en escritorio y en movimiento reducido. No concede permisos de cámara.
 - `harness:all` usa la última compilación de `dist`. Recorre los 15 stages a 1440 × 900 y 390 × 844 con emulación táctil. Contrasta ambos menús con el orden del DOM, comprueba los lienzos y recursos visibles, toma capturas y prueba una interacción por escena. Las muestras cortas de fotogramas sirven como orientación. No miden el rendimiento sostenido.
 
 Los archivos de [stage-motion.js](src/modules/stage-motion.js), [service-art.js](src/modules/service-art.js) y [refinements.css](src/refinements.css) contienen las mejoras compartidas de presentación. Cada escena gestiona el trabajo de su propio lienzo. Comprueba también la navegación interrumpida, el cambio de idioma y la preferencia de movimiento reducido al editar estos archivos.
@@ -18,6 +20,7 @@ Usa Node.js 20 o posterior, npm y Chrome de escritorio. La entrega se verificó 
 npm ci
 npm run harness:cover
 npm run harness
+npm run harness:amatista
 npm run harness:all
 ```
 
@@ -27,7 +30,7 @@ Las advertencias por desbordamiento se revisan por separado. En la portada origi
 
 | Comando | Cuándo usarlo | Resultado |
 | --- | --- | --- |
-| `npm run dev` | Inspección visual | Abre el sitio en la dirección local que imprime Vite y elige 14 en el menú. |
+| `npm run dev` | Inspección visual | Abre la dirección local de Vite y elige 13 en el menú. Prueba la órbita y la pausa antes de pasar al 14. |
 | `npm run harness -- --smoke` | En cada iteración | Compila, ejecuta los controles del sitio y recorre el flujo en escritorio. |
 | `npm run harness` | Revisión completa | Ejecuta el flujo en escritorio y dos vistas táctiles emuladas. Cierra su propio Chrome y servidor local al terminar. |
 | `npm run harness:scope` | Solo para reproducir la entrega histórica del Stage 14. Detecta como diferencias los cambios intencionales de esta copia. | Compara siete grupos de archivos con la revisión aprobada de la flor. Funciona incluso sin instalar dependencias. |
@@ -44,12 +47,13 @@ Si Chrome está en una ruta personalizada, asigna `CHROME_PATH` a su ejecutable 
 | Móvil vertical | 390 × 844 | Selección táctil y menú móvil |
 | Móvil horizontal | 844 × 390 | Táctil con movimiento reducido al entrar |
 
-- **Estructura.** Los 15 identificadores deben ser únicos y coincidir en orden con los dos menús. Se recorre el trayecto 13 → 14 → 15 → 14.
+- **Estructura.** Los 15 identificadores deben ser únicos y coincidir en orden con los dos menús. Se recorre el trayecto 13 → 12 → 13 → 14 → 15 → 14.
+- **Compilo Amatista.** La prueba espera a que el primer fotograma esté listo y comprueba el contexto WebGL 2. Guarda `stage13-<perfil>.png` y compara el centro del retrato en pausa y tras reanudarlo. El perfil horizontal debe llegar con la animación pausada. También comprueba que el botón del espejo Nokia esté visible y que su panel siga cerrado. El recorrido de los 15 stages prueba además el toque en el retrato y el restablecimiento de la vista.
 - **Catálogo.** Se comparan las tarjetas con los datos fuente, los contadores y las categorías. Cada lienzo debe tener dibujo visible y cargar su recurso. Se comprueban selección, ficha, filtros, idiomas y presencia de los controles dentro de la pantalla.
 - **Movimiento.** El arnés lee el visor durante 16 fotogramas en pausa, con color y tras reanudar. En pausa deben registrarse cero transiciones. Al entrar se comprueba que existan tonos verdes o azules en los logos. Al activar Rojo CRT deben desaparecer y al desactivarlo deben volver. Al reanudar debe haber movimiento. La tolerancia de dos unidades por canal evita falsos positivos por redondeos de Chrome.
-- **Errores.** Se recogen las excepciones de página y las respuestas HTTP locales con error. Revisa `output/playwright/report.json`, en particular `ok`, `errors`, `motion` y `captures`. Abre las imágenes que enumera ese informe. Un fallo en el navegador intenta guardar `failure-<perfil>.png`.
+- **Errores.** Se recogen las excepciones de página y las respuestas HTTP locales con error. Revisa `output/playwright/report.json`, en particular `ok`, `errors`, `portrait`, `motion` y `captures`. Abre las imágenes que enumera ese informe. Un fallo en el navegador intenta guardar `failure-<perfil>.png`.
 
-Las pruebas cubren la estructura general y las interacciones del tramo final. Una revisión visual sigue siendo útil para juzgar las siluetas, el ritmo y el contraste. El móvil se emula en Chrome. Quedan fuera de esta prueba las cámaras reales, Safari y la interacción individual con cada uno de los primeros doce stages.
+Las pruebas cubren la estructura general y las interacciones del tramo final. Una revisión visual sigue siendo útil para juzgar las siluetas, el ritmo y el contraste. El móvil se emula en Chrome. La cámara real, la captura de postales y Safari requieren una prueba aparte. Para probar una interacción en cada stage ejecuta también `npm run harness:all`.
 
 ## Mapa para trabajar con agentes
 
@@ -58,7 +62,8 @@ Las pruebas cubren la estructura general y las interacciones del tramo final. Un
 | [AGENTS.md](AGENTS.md) | Alcance, convenciones y revisión antes de publicar |
 | [index.html](index.html) y [src/main.js](src/main.js) | Secciones, orden, eventos y navegación |
 | [src/styles.css](src/styles.css) | Bloque «STAGE 14 · Archivo CRT» y reglas adaptables |
-| [knight-ascii-stage.js](src/modules/knight-ascii-stage.js) | Flor del 13, identificador histórico `stage-05-knight-ascii` |
+| [amatista-stage.js](src/modules/amatista-stage.js) y [amatista-renderer.js](src/modules/amatista-renderer.js) | Retrato interactivo del 13, identificador histórico `stage-05-knight-ascii` |
+| [nokia-mirror.js](src/modules/nokia-mirror.js) | Espejo LCD del 13 y captura de postales |
 | [levitating-logos-stage.js](src/modules/levitating-logos-stage.js) | Catálogo, máscaras, iluminación, filtros e inspector del 14 |
 | [stage11-camilo-watcher.js](src/modules/stage11-camilo-watcher.js) | Contacto del 15, identificador histórico `stage-11-contact` |
 

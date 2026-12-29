@@ -4,9 +4,9 @@
 
 **15 interactive stages** bring together my work in advertising, motion design, VFX, 3D packaging and generative AI. Open a product box in 3D, watch a reel on a retro TV or step into my pixel art studio.
 
-**Stage 13 · Neon ASCII lily**
+**Stage 13 · Compilo / Amatista**
 
-Drag to turn the flower through 360°. Six curved petals, a central pistil and two folded leaves are drawn with text characters. Move the pointer to scatter the characters, pull them closer or spin them into a vortex. Switch on the neon glow or try the optional LCD mirror, which processes camera frames locally in the browser.
+Amatista is an interactive WebGL 2 portrait built from 380,222 Gaussian splats. A 12-second loop reveals the eyes first, animates two blinks and dissolves the portrait into violet trails. Drag to orbit, press to move the light trails or use the zoom buttons. With the portrait focused, press Space to pause and R to restart the scene. Pausing and reduced motion keep the portrait visible with its eyes open. The optional Nokia LCD mirror processes camera frames locally. It also has a demo mode and saves a PNG postcard.
 
 ## Explore the portfolio
 
@@ -26,7 +26,7 @@ Use the numbered navigation on desktop or the stage selector on mobile. The orde
 | 10 · Boombox | Control the soundtrack from an animated cassette deck. | [`cassette-player.js`](src/modules/cassette-player.js) |
 | 11 · Pixel Room | Interact with the characters in a pixel art studio. | [`petdex-stage.js`](src/modules/petdex-stage.js) |
 | 12 · Exodus 31 | Read the visual manifesto inspired by Exodus 31:3–5. | [`hermes-stage.js`](src/modules/hermes-stage.js) |
-| **13 · ASCII Flower** | **Rotate the 3D lily, play with the character physics and try the LCD mirror.** | [`knight-ascii-stage.js`](src/modules/knight-ascii-stage.js) |
+| **13 · Amatista** | **Orbit the portrait, scatter light and try the Nokia LCD mirror.** | [`amatista-stage.js`](src/modules/amatista-stage.js) |
 | 14 · Brands & AI | Explore 28 animated dot-matrix logos, filter by category and switch from brand colors to CRT red. | [`levitating-logos-stage.js`](src/modules/levitating-logos-stage.js) |
 | 15 · Contact | Find contact links and download my CV in Spanish or English. | [`stage11-camilo-watcher.js`](src/modules/stage11-camilo-watcher.js) |
 
@@ -40,7 +40,7 @@ Use the numbered navigation on desktop or the stage selector on mobile. The orde
 
 ## Run locally
 
-The site uses Vite, Three.js, WebGL, GSAP and Canvas 2D. The ASCII flower uses [WebAssembly spring physics](src/modules/wasm-physics.js) with a JavaScript fallback.
+The site uses Vite, Three.js, WebGL, GSAP and Canvas 2D. The [Amatista renderer](src/modules/amatista-renderer.js) loads the point cloud only when the scene enters the viewport. The original still frame remains available without WebGL 2.
 
 ```bash
 npm ci

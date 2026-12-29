@@ -24,7 +24,7 @@ const entrances = {
   "stage-boombox-deck": "#boombox-track-title, #boombox-track-subtitle",
   "stage-pokemon-petdex": ".pokemon-controls-col, .pokemon-dialog-box",
   "stage-04-exodo-hermes": ".exodo-main-verse, .exodo-telemetry-card",
-  "stage-05-knight-ascii": ".knight-ctrl-chip",
+  "stage-05-knight-ascii": ".am-signature, .am-tools",
   "stage-14-levitating-logos": ".lev-header, .lev-inspector",
   "stage-11-contact": ".holo-contact-sticker",
 };
@@ -73,14 +73,6 @@ export function setupStageMotion(sections, jumpToStage, getDestination) {
   }
   const sticker = document.getElementById("btn-stage11-copy-email");
   sticker?.addEventListener("click", () => reveal(sticker, 4));
-
-  const controls = document.querySelectorAll("[data-knight-physics], [data-knight-render]");
-  controls.forEach(btn => {
-    const sync = () => btn.setAttribute("aria-pressed", String(btn.classList.contains("is-active")));
-    new MutationObserver(sync).observe(btn, { attributes: true, attributeFilter: ["class"] });
-    sync();
-    btn.addEventListener("click", () => reveal(btn, -4));
-  });
 
   const marks = document.getElementById("stage-14-levitating-logos");
   marks?.querySelectorAll("[data-logo-filter]").forEach(btn => {

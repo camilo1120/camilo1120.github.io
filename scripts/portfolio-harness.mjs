@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
+import sharp from "sharp";
 import { preview } from "vite";
 
 const output = "output/playwright";
 const smoke = process.argv.includes("--smoke");
-const report = { startedAt: new Date().toISOString(), smoke, checks: [], errors: [], captures: [], motion: {} };
-const FLOWER = "stage-05-knight-ascii";
+const report = { startedAt: new Date().toISOString(), smoke, checks: [], errors: [], captures: [], motion: {}, portrait: {} };
+const EXODUS = "stage-04-exodo-hermes";
+const PORTRAIT = "stage-05-knight-ascii";
 const LOGOS = "stage-14-levitating-logos";
 const CONTACT = "stage-11-contact";
 const profiles = [
@@ -43,7 +45,57 @@ async function verifyNavigation(page) {
   assert.equal(new Set(menu.sections).size, 15);
   assert.deepEqual(menu.desktop, menu.sections);
   assert.deepEqual(menu.mobile, menu.sections);
-  assert.deepEqual(menu.sections.slice(12), [FLOWER, LOGOS, CONTACT]);
+  assert.deepEqual(menu.sections.slice(11), [EXODUS, PORTRAIT, LOGOS, CONTACT]);
+}
+
+async function verifyPortrait(page, profile) {
+  const stage = page.locator("#" + PORTRAIT);
+  const canvas = stage.locator("#amatista-canvas");
+  const pause = stage.locator("#amatista-pause");
+  await page.locator(`#${PORTRAIT}[data-portrait="ready"] #amatista-canvas`).waitFor({ timeout: 35000 });
+  assert.ok(await canvas.evaluate(el => {
+    const gl = el.getContext("webgl2");
+    return gl && !gl.isContextLost() && gl.drawingBufferWidth > 0 && gl.drawingBufferHeight > 0;
+  }), "Amatista WebGL2 context is missing");
+  assert.ok(await stage.locator("#btn-knight-ascii-mirror").isVisible(), "Nokia mirror control is missing");
+  assert.ok(await stage.locator("#knight-mirror-hud").evaluate(el => el.hidden), "Mirror opened without user action");
+  assert.ok(await stage.evaluate(el => el.scrollWidth <= el.clientWidth + 1), "Horizontal overflow in Stage 13");
+  const initiallyPaused = !!profile.reduced;
+  const toggle = () => profile.touch ? pause.tap() : pause.press("Enter");
+  assert.equal(await pause.getAttribute("aria-pressed"), String(initiallyPaused));
+  if (!initiallyPaused) await toggle();
+  assert.equal(await pause.getAttribute("aria-pressed"), "true");
+
+  // WebGL can discard the drawing buffer after compositing. Sample the visible portrait,
+  // excluding the buttons, so changing a button label cannot pass the animation check.
+  const box = await canvas.boundingBox();
+  const clip = { x: box.x + box.width * .30, y: box.y + box.height * .30,
+    width: box.width * .40, height: box.height * .40 };
+  const sample = async () => sharp(await page.screenshot({ clip, scale: "css" }))
+    .removeAlpha().resize(80, 48, { fit: "fill" }).raw().toBuffer();
+  const changed = (a, b) => a.reduce((n, v, i) => n + Number(Math.abs(v - b[i]) > 3), 0);
+  const filename = `stage13-${profile.name}.png`;
+  await page.screenshot({ path: `${output}/${filename}`, scale: "css" });
+  report.captures.push(filename);
+  const still = await sample();
+  assert.ok(Math.max(...still) - Math.min(...still) > 35, "Amatista appears blank");
+  await page.waitForTimeout(240);
+  const drift = changed(still, await sample());
+  assert.ok(drift < still.length * .01, "Portrait kept changing while paused");
+  await toggle();
+  assert.equal(await pause.getAttribute("aria-pressed"), "false");
+  const minMotion = drift + 12;
+  let motion = 0;
+  for (let attempt = 0; attempt < 5 && motion < minMotion; attempt++) {
+    await page.waitForTimeout(260);
+    motion = changed(still, await sample());
+  }
+  report.portrait[profile.name] = {
+    initiallyPaused, sampledChannels: still.length, pausedChanges: drift, resumedChanges: motion,
+  };
+  assert.ok(motion >= minMotion, "Amatista did not animate after resuming");
+  if (initiallyPaused) await toggle();
+  assert.equal(await pause.getAttribute("aria-pressed"), String(initiallyPaused));
 }
 
 // Read the rendered dots instead of relying on CSS classes or a particular animation speed.
@@ -212,9 +264,9 @@ async function exercise(browser, url, profile, logos) {
       errors.add(`${response.status()} ${new URL(response.url()).pathname}`);
     }
   });
-  // During the long jump to the flower, lazy-loaded sections can change height.
+  // During the long jump to the portrait, lazy-loaded sections can change height.
   // Require it to occupy the center of the screen, then check the adjacent stops precisely.
-  const at = id => page.evaluate(async ({ id, flower }) => {
+  const at = id => page.evaluate(async ({ id, longJump }) => {
     const section = document.getElementById(id);
     const start = performance.now();
     let since = start, previous = section.getBoundingClientRect();
@@ -222,7 +274,7 @@ async function exercise(browser, url, profile, logos) {
     while (performance.now() - start < 12000) {
       await new Promise(requestAnimationFrame);
       const rect = section.getBoundingClientRect();
-      const inPlace = flower ? rect.top < innerHeight * .25 && rect.bottom > innerHeight * .75
+      const inPlace = longJump ? rect.top < innerHeight * .25 && rect.bottom > innerHeight * .75
         : Math.abs(rect.top) < 3;
       if (!inPlace || Math.abs(rect.top - previous.top) > .5 || Math.abs(rect.bottom - previous.bottom) > .5) {
         previous = rect;
@@ -230,19 +282,34 @@ async function exercise(browser, url, profile, logos) {
       } else if (performance.now() - since >= 300) return;
     }
     throw new Error(id + " failed to settle at destination, top=" + section.getBoundingClientRect().top);
-  }, { id, flower: id === FLOWER });
+  }, { id, longJump: id === PORTRAIT });
   try {
     await check(`${name} · 15 stages`, async () => {
       await page.goto(url + "?lang=es", { waitUntil: "domcontentloaded" });
       await verifyNavigation(page);
       await page.evaluate(() => document.fonts.ready);
     });
-    await check(`${name} · 13 → 14`, async () => {
+    await check(`${name} · 13 → 12 → 13`, async () => {
       if (touch) await page.locator("#mgh-stage-pill").tap();
       const attr = touch ? "data-mgh-jump" : "data-jump-stage";
-      await page.locator(`[${attr}="${FLOWER}"]`).click();
-      await at(FLOWER);
-      await page.waitForFunction(() => document.querySelector("#knight-ascii-canvas")?.width >= innerWidth);
+      await page.locator(`[${attr}="${PORTRAIT}"]`).click();
+      await at(PORTRAIT);
+      await page.locator(touch ? "#mgh-prev" : "#btn-back-stage04").click();
+      await at(EXODUS);
+      if (touch) await page.locator("#mgh-next").tap();
+      else {
+        // The Stage 12 action moves on hover. Exercise keyboard activation
+        // here and the pointer path in audit-stages.mjs.
+        const forward = page.getByRole("button", { name: /STAGE 13.*AMATISTA/i }).and(page.locator("#btn-go-stage05"));
+        await forward.waitFor({ state: "visible" });
+        await forward.focus();
+        assert.ok(await forward.evaluate(btn => btn === document.activeElement && !btn.disabled));
+        await page.keyboard.press("Enter");
+      }
+      await at(PORTRAIT);
+    });
+    await check(`${name} · Amatista, Nokia entry, pause & resume`, () => verifyPortrait(page, profile));
+    await check(`${name} · 13 → 14`, async () => {
       await page.locator(touch ? "#mgh-next" : "#btn-go-stage06").click();
       await at(LOGOS);
     });
