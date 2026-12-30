@@ -125,6 +125,16 @@ npm run harness:compare-scenes -- --before ../perf-0812-base --rounds 2
 - La prueba de paridad compara las cinco poses y sus coordenadas, una secuencia de matrices de la habitación, imágenes del parpadeo y de la interfaz de Éxodo en instantes fijos, y las curvas del resplandor. Los accesos a los controladores se agregan únicamente en las rutas locales de la prueba. No compara píxel a píxel la página completa con animaciones aleatorias.
 - Si cambias las poses, conserva los PNG originales y codifica copias WebP sin pérdida con la opción de preservación de RGB transparente (por ejemplo, `cwebp -lossless -exact -m 6 -q 100`). Ejecuta `node scripts/prepare-room-outlines.mjs` antes de compilar. Verifica que WebP y PNG tengan los mismos datos RGBA y genera los contornos del personaje sin necesidad de leer los píxeles en el navegador.
 
+## Grabadora de casete retro (Stage 10)
+
+Después de `npm ci` y `npm run build`, ejecuta `npm run harness:deck`. Chrome reproduce los dos archivos de audio del proyecto con su salida silenciada. El informe y las capturas quedan en `output/playwright/retro10`. Para repetir un solo perfil, usa `npm run harness:deck -- --profile mobile`. También se admiten `desktop` y `landscape`.
+
+- En escritorio y móvil emulado, prueba la pausa y reanudación, el cambio de cara, el volumen, la búsqueda con teclado y la suspensión del lienzo al salir de la sección.
+- En horizontal con movimiento reducido debe ser posible reproducir la música con el lienzo quieto.
+- Para comprobar la navegación entra por `/?lang=es#stage-boombox-deck`, repite con `lang=en` y ejecuta `npm run harness:all -- --from 9 --to 11 --out output/playwright/adjacent`.
+- Para medir el dibujo, ejecuta `node scripts/measure-retro-deck.mjs`. Para la referencia usa `node scripts/measure-retro-deck.mjs "RUTA_AL_DIST_ANTERIOR"`. Los archivos `before-10.json` y `after-10.json` registran tres segundos de la cara B. El campo `fps` cuenta llamadas de dibujo por segundo y `msPerSec` mide el tiempo síncrono de JavaScript para dibujar. La medida excluye el tiempo de GPU y los otros stages.
+- El analizador utiliza el sonido del propio reproductor cuando el navegador ofrece `captureStream` y Web Audio. En los demás casos se usa una animación de ritmo decorativa. No necesita micrófono. El arnés comprueba el estado y avance del reproductor. La escucha y las limitaciones de volumen de iOS requieren un dispositivo físico.
+
 ## Personaje de Contacto (Stage 15)
 
 Ejecuta `npm run build` y luego `npm run harness:contact`. La ruta histórica de Contacto es `#stage-11-contact`. El botón para cambiar la mirada y las tarjetas guían la cabeza y los ojos. Pulsa el personaje para probar el silbido.

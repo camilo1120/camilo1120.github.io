@@ -11,6 +11,7 @@
     "harness:parity": "node scripts/check-scene-parity.mjs",
     "harness:compare-scenes": "node scripts/compare-scene-performance.mjs",
     "harness:perf": "node scripts/check-stage-performance.mjs",
+    "harness:deck": "node scripts/check-retro-deck.mjs",
     "harness:glow": "node scripts/measure-contact-room.mjs",
     "harness:foil": "node scripts/check-contact-foil.mjs",
     "harness:contact": "node scripts/check-contact-character.mjs",

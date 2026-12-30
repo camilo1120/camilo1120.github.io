@@ -2783,31 +2783,31 @@
         id="stage-boombox-deck"
         class="stage-section boombox-stage-section"
         data-boombox-theme="dawn"
-        aria-label="Stage 09: Grabadora de Casete Retro — Controlar, quitar o cambiar la música del sitio"
+        aria-label="Stage 10 · Grabadora de casete retro"
       >
         <div class="boombox-stage-shell">
           <header class="boombox-stage-header">
             <div class="boombox-eyebrow">
-              <span>STAGE 10 // ESTUDIO DE AUDIO LO-FI &amp; SYNTHWAVE · GRABADORA DE CASETE</span>
+              <span>STAGE 10 // ESTÉREO DE 16 BITS</span>
             </div>
             <h2 class="boombox-headline">
               <span class="title-line-cream">GRABADORA DE</span>
               <span class="title-line-coral">CASETE RETRO.</span>
             </h2>
             <p class="boombox-lead">
-              Controla la banda sonora oficial del portafolio: <strong>reproduce</strong>, <strong>quita/apaga la música</strong> o <strong>cambia de casete (Lado A ⇄ Lado B)</strong> desde los botones mecánicos de la grabadora.
+              Elige un casete o arrastra la cinta para buscar tu parte favorita.
             </p>
           </header>
 
           <div class="boombox-main-grid">
             <!-- LEFT: INTERACTIVE 90s CARTOON & PIXEL-ART STEREO BOOMBOX CANVAS -->
             <div class="boombox-unit-col">
-              <div class="boombox-canvas-frame" title="Haz clic en la compuerta del casete para reproducir o voltear de lado">
+              <div class="boombox-canvas-frame" role="button" tabindex="0" aria-label="Reproducir casete">
                 <canvas
                   id="boombox-deck-canvas"
-                  class="boombox-deck-canvas"
-                  width="720"
-                  height="340"
+                  class="boombox-deck-canvas" aria-hidden="true"
+                  width="864"
+                  height="432"
                 ></canvas>
               </div>
 
@@ -2818,21 +2818,21 @@
                   id="btn-boombox-play"
                   class="stage07-util-pill stage07-util-pill--accent boombox-key-btn"
                 >
-                  <span>▶ REPRODUCIR CASETE</span>
+                  <span>▶ REPRODUCIR</span>
                 </button>
                 <button
                   type="button"
                   id="btn-boombox-stop"
                   class="stage07-util-pill boombox-key-btn boombox-key-btn--stop"
                 >
-                  <span>⏹ QUITAR / APAGAR MÚSICA</span>
+                  <span>■ DETENER</span>
                 </button>
                 <button
                   type="button"
                   id="btn-boombox-flip"
                   class="stage07-util-pill boombox-key-btn boombox-key-btn--flip"
                 >
-                  <span>⇄ CAMBIAR CANCIÓN (LADO A / B)</span>
+                  <span>⇄ CAMBIAR LADO</span>
                 </button>
               </div>
             </div>
@@ -2845,7 +2845,7 @@
                   <span id="boombox-status-badge" class="boombox-status-badge">⏹ MÚSICA QUITAR / EN PAUSA</span>
                 </div>
 
-                <h3 id="boombox-track-title" class="boombox-track-title">EVERYTHING NEW</h3>
+                <h3 id="boombox-track-title" class="boombox-track-title" aria-live="polite">EVERYTHING NEW</h3>
                 <span id="boombox-track-subtitle" class="boombox-track-subtitle">DAWN POP · EVERGREEN · 118 BPM</span>
                 <p id="boombox-track-desc" class="boombox-track-desc">
                   Casete azul cobalto &amp; crema con ilustración pixel-art de amanecer dorado y pinos evergreen.
@@ -2854,17 +2854,18 @@
                 <!-- Tape Progress Scrubber & Time Readout -->
                 <div class="boombox-progress-block">
                   <div class="boombox-progress-bar">
+                    <input type="range" min="0" max="1" step="0.1" value="0" id="boombox-seek" aria-label="Posición de la cinta" disabled>
                     <div id="boombox-progress-fill" class="boombox-progress-fill"></div>
                   </div>
                   <div class="boombox-progress-meta">
-                    <span>CINTA MAGNÉTICA HI-FI</span>
+                    <span>CINTA MAGNÉTICA</span>
                     <span id="boombox-time-readout">0:00 / 2:45</span>
                   </div>
                 </div>
 
                 <!-- Volume Slider -->
                 <div class="boombox-volume-row">
-                  <label for="boombox-volume-range" class="boombox-vol-label">🔊 VOLUMEN GENERAL:</label>
+                  <label for="boombox-volume-range" class="boombox-vol-label">VOLUMEN</label>
                   <input
                     type="range"
                     id="boombox-volume-range"
@@ -2884,9 +2885,9 @@
                   id="btn-boombox-side-a"
                   class="boombox-tape-card is-active"
                 >
-                  <span class="tape-side-tag">CASETE 01 · LADO A</span>
-                  <strong>☀️ EVERYTHING NEW</strong>
-                  <span>Dawn Pop · Evergreen</span>
+                  <canvas class="tape-art" width="140" height="86" aria-hidden="true"></canvas>
+                  <span class="tape-side-tag">LADO A</span>
+                  <strong>EVERYTHING NEW</strong>
                 </button>
 
                 <button
@@ -2894,9 +2895,9 @@
                   id="btn-boombox-side-b"
                   class="boombox-tape-card"
                 >
-                  <span class="tape-side-tag">CASETE 02 · LADO B</span>
-                  <strong>⚡ NEON OVERDRIVE</strong>
-                  <span>80s Synthwave · Cyber Sax</span>
+                  <canvas class="tape-art" width="140" height="86" aria-hidden="true"></canvas>
+                  <span class="tape-side-tag">LADO B</span>
+                  <strong>NEON OVERDRIVE</strong>
                 </button>
               </div>
             </div>

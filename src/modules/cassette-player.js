@@ -1,14 +1,7 @@
 /**
- * STAGE 09: GRABADORA DE CASETE RETRO 100% PIXEL-ART ANIMADA (BOOMBOX DECK STAGE)
- * - Reproduce automáticamente "NEON OVERDRIVE" desde el segundo 48 (0:48) con
- *   FADE-IN PROGRESIVO DE VOLUMEN (0% -> 72% en 3.6 segundos con curva suave) para que
- *   la música aparezca gradualmente y jamás golpee de golpe al entrar.
- * - Usa la ilustración oficial Pixel-Art 16-bit (`public/assets/boombox/pixel-boombox-hero.png`)
- *   y anima en vivo sobre ella:
- *     • Rebote de bajos (bass pump) + aura neón sincronizada en ambos parlantes woofer.
- *     • Ecualizador LED 16-bit en vivo dentro del visor LCD superior.
- *     • Carretes del casete girando en tiempo real + etiqueta dinámica Lado A / Lado B.
- *     • Notas musicales pixeladas flotando suavemente al sonar.
+ * Stage 10 · Grabadora de casete retro.
+ * La banda sonora del sitio conserva la entrada en 0:48 con fundido progresivo.
+ * La ilustración y el renderer solo se solicitan al acercarse a la grabadora.
  */
 
 const BOOMBOX_IMG_URL = "/assets/boombox/pixel-boombox-hero.png";
@@ -70,20 +63,13 @@ export class PixelCassettePlayer {
     this.fadeRafId = 0;
     this.reelAngle = 0;
     this.rafId = 0;
-    this.lastTick = performance.now();
-    this.vuPhase = 0;
-    this.floatingNotes = [];
-    this.lastNoteAt = 0;
+    this.reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
     this._unlockCleanup = null;
 
     // Lazy-load boombox pixel art image when Stage 10 approaches (keeps Frame-0 startup instant!)
     this.boomboxImg = new Image();
     this.boomboxImgLoaded = false;
     this._boomboxImgRequested = false;
-    this.boomboxImg.onload = () => {
-      this.boomboxImgLoaded = true;
-      this.drawBoombox(performance.now());
-    };
 
     const legacyDock = document.getElementById("pixel-cassette-dock");
     if (legacyDock) legacyDock.remove();
@@ -107,30 +93,53 @@ export class PixelCassettePlayer {
     if (this._boomboxImgRequested) return;
     this._boomboxImgRequested = true;
     this.boomboxImg.src = BOOMBOX_IMG_URL;
+    Promise.all([this.boomboxImg.decode(), import("./tape-scene.js")]).then(([,module])=>{
+      this.renderDeck = module.setupDeck(this);
+      this.boomboxImgLoaded = true;
+      this.refreshDeck();
+    }).catch(()=>{
+      this._boomboxImgRequested = false;
+      this.canvas.style.background = 'center/contain no-repeat url("'+BOOMBOX_IMG_URL+'")';
+    });
   }
 
   observeBoomboxVisibility() {
-    if (!this.stageEl || !("IntersectionObserver" in window)) {
-      this.isStageVisible = true;
-      this.ensureBoomboxArtwork();
+    const root=document.getElementById("portfolio-scroll-container");
+    const refresh=()=>this.refreshDeck();
+    document.addEventListener('visibilitychange',refresh);
+    this.reduceMotion.addEventListener('change',refresh);
+    if(!this.canvas||!window.IntersectionObserver){
+      this.isStageVisible=Boolean(this.canvas);
+      if(this.canvas)this.ensureBoomboxArtwork();
       return;
     }
-    this.isStageVisible = false;
-    const scrollRoot = document.getElementById("portfolio-scroll-container") || null;
-    new IntersectionObserver(
-      ([entry]) => {
-        this.isStageVisible = entry.isIntersecting;
-        if (this.isStageVisible) {
-          this.ensureBoomboxArtwork();
-          this.drawBoombox(performance.now());
-          if (this.isPlaying) this.startLoop();
-        } else if (this.rafId) {
-          cancelAnimationFrame(this.rafId);
-          this.rafId = 0;
-        }
-      },
-      { root: scrollRoot, rootMargin: "350px 0px", threshold: 0.02 }
-    ).observe(this.stageEl);
+    const warmup=new IntersectionObserver(entries=>{
+      if(!entries.some(entry=>entry.isIntersecting))return;
+      this.ensureBoomboxArtwork();
+      warmup.disconnect();
+    },{root,rootMargin:'350px 0px'});
+    warmup.observe(this.canvas);
+    this.isStageVisible=false;
+    new IntersectionObserver(entries=>{
+      const entry=entries.at(-1);
+      this.isStageVisible=entry.isIntersecting&&entry.intersectionRatio>=.004;
+      if(this.isStageVisible)this.ensureBoomboxArtwork();
+      refresh();
+    },{root,threshold:.004}).observe(this.canvas);
+
+    // Only realign an explicit link while the page finishes loading.
+    if(location.hash==='#stage-boombox-deck'){
+      const guard=new AbortController();
+      const stop=()=>guard.abort();
+      for(const type of ['wheel','keydown','pointerdown','touchstart','hashchange'])
+        window.addEventListener(type,stop,{passive:true,signal:guard.signal});
+      const settle=()=>{
+        if(!guard.signal.aborted)this.stageEl.scrollIntoView({behavior:'instant',block:'start'});
+      };
+      requestAnimationFrame(settle);
+      document.fonts.ready.then(settle);
+      setTimeout(()=>{settle();stop()},2100);
+    }
   }
 
   get currentTrack() {
@@ -140,6 +149,8 @@ export class PixelCassettePlayer {
   bindStageElements() {
     this.stageEl = document.getElementById("stage-boombox-deck");
     this.canvas = document.getElementById("boombox-deck-canvas");
+    this.frame=this.stageEl.querySelector('.boombox-canvas-frame');
+    this.seek=document.getElementById('boombox-seek');
     this.ctx = this.canvas?.getContext("2d");
     if (this.ctx) this.ctx.imageSmoothingEnabled = false;
 
@@ -271,7 +282,7 @@ export class PixelCassettePlayer {
     const unlockEvents = ["pointerdown", "touchstart", "click", "keydown"];
     const onFirstInteraction = (e) => {
       // Let explicit mute / stop button clicks handle their own state without forcing play
-      if (e?.target?.closest?.("#btn-toggle-audio, #btn-boombox-stop, #btn-boombox-play")) {
+      if (e?.target?.closest?.("#btn-toggle-audio, #stage-boombox-deck")) {
         return;
       }
       if (this.userStopped || this.isMutedByMaster) {
@@ -310,10 +321,12 @@ export class PixelCassettePlayer {
     } catch (_e) {
       // iOS Safari volume is hardware-controlled (read-only)
     }
+    const version=this.audio.src;
     const playPromise = this.audio.play();
     if (playPromise && typeof playPromise.then === "function") {
       playPromise
         .then(() => {
+          if(this.userStopped||version!==this.audio.src)return;
           this.isPlaying = true;
           this.needsGestureUnlock = false;
           this.applyPendingSeek();
@@ -322,7 +335,8 @@ export class PixelCassettePlayer {
           this.syncPlayUI();
           if (this.isStageVisible) this.startLoop();
         })
-        .catch(() => {
+        .catch(error => {
+          if(error.name==="AbortError"||version!==this.audio.src||this.userStopped)return;
           this.isPlaying = false;
           this.needsGestureUnlock = true;
           this.syncPlayUI();
@@ -367,6 +381,8 @@ export class PixelCassettePlayer {
     this.pendingSeekTime =
       startAtSec !== null ? startAtSec : track.startTime || 0;
 
+    this.detachMeter();
+    this.isPlaying=false;
     this.audio.src = track.src;
     try {
       this.audio.volume = 0;
@@ -398,7 +414,7 @@ export class PixelCassettePlayer {
     if (this.isStageVisible) {
       this.drawBoombox(performance.now());
     }
-    this.updateProgressUI();
+    this.updateDeckLabels();
 
     if (autoplay && !this.isMutedByMaster) {
       this.userStopped = false;
@@ -418,10 +434,12 @@ export class PixelCassettePlayer {
     } catch (_e) {
       // ignore iOS read-only volume
     }
+    const version=this.audio.src;
     const playPromise = this.audio.play();
     if (playPromise && typeof playPromise.then === "function") {
       return playPromise
         .then(() => {
+          if(this.userStopped||version!==this.audio.src)return;
           this.applyPendingSeek();
           this.isPlaying = true;
           this.needsGestureUnlock = false;
@@ -430,7 +448,8 @@ export class PixelCassettePlayer {
           this.syncPlayUI();
           if (this.isStageVisible) this.startLoop();
         })
-        .catch(() => {
+        .catch(error => {
+          if(error.name==="AbortError"||version!==this.audio.src||this.userStopped)return;
           this.isPlaying = false;
           this.needsGestureUnlock = true;
           this.syncPlayUI();
@@ -458,7 +477,11 @@ export class PixelCassettePlayer {
     this.needsGestureUnlock = false;
     this.cancelVolumeFade();
     this.audio.pause();
-    this.audio.currentTime = this.currentTrack.startTime || 0;
+    this.pendingSeekTime=this.currentTrack.startTime||0;
+    if(this.audio.readyState>=1){
+      this.audio.currentTime=this.pendingSeekTime;
+      this.pendingSeekTime=0;
+    }
     this.isPlaying = false;
     this.syncPlayUI();
     if (this.rafId) {
@@ -473,6 +496,9 @@ export class PixelCassettePlayer {
     if (this.isPlaying) {
       this.pause();
     } else {
+      this.userStopped=false;
+      if(this.isMutedByMaster)this.sound?.setMuted(false);
+      this.isMutedByMaster=false;
       this.unlockAndPlaySync();
     }
   }
@@ -481,21 +507,42 @@ export class PixelCassettePlayer {
     this.loadTrack(this.trackIndex + 1, { autoplay: true });
   }
 
+  // Changes are scoped to the deck, including labels updated during playback.
+  get english(){ return document.documentElement.lang==='en'; }
+
+  updateDeckLabels() {
+    const en=this.english, b=this.currentTrack.theme==='synthwave';
+    const text=(selector,label)=>{this.stageEl.querySelector(selector).textContent=label};
+    this.stageEl.setAttribute('aria-label',en?'Stage 10 · Retro boombox':'Stage 10 · Grabadora de casete retro');
+    text('.boombox-lead',en?'Pick a tape or drag the timeline to find your favorite part.':'Elige un casete o arrastra la cinta para buscar tu parte favorita.');
+    text('.boombox-vol-label',en?'VOLUME':'VOLUMEN');
+    text('.boombox-progress-meta span',en?'TAPE POSITION':'POSICIÓN DE LA CINTA');
+    text('#btn-boombox-stop span',en?'■ STOP':'■ DETENER');
+    text('#btn-boombox-flip span',en?'⇄ FLIP TAPE':'⇄ CAMBIAR LADO');
+    this.seek.setAttribute('aria-label',en?'Tape position':'Posición de la cinta');
+    for(const [button,letter,chosen] of [[this.btnSideA,'A',!b],[this.btnSideB,'B',b]]){
+      button.querySelector('.tape-side-tag').textContent=(en?'SIDE ':'LADO ')+letter;
+      button.setAttribute('aria-pressed',String(chosen));
+    }
+    this.sidePillEl.textContent=(en?'SIDE ':'LADO ')+(b?'B':'A');
+    this.subtitleEl.textContent=b?'80s SYNTHWAVE  /  CYBER SAX':'DAWN POP  /  EVERGREEN  /  118 BPM';
+    this.descEl.textContent=b?(en?'City lights, neon skies and a late-night sax solo.':'Luces de neón y un solo de saxo para recorrer la ciudad de noche.')
+      :(en?'The sun rises over the pines with a bright pop beat.':'Un amanecer entre pinos al ritmo del pop.');
+    this.updateProgressUI();
+    this.syncPlayUI();
+  }
+
   syncPlayUI() {
-    this.stageEl?.classList.toggle("is-boombox-playing", this.isPlaying);
-    if (this.statusBadgeEl) {
-      this.statusBadgeEl.textContent = this.isPlaying
-        ? `● SONANDO EN EL SITIO · ${this.currentTrack.side}`
-        : this.needsGestureUnlock
-          ? "🔊 TOCA PARA ACTIVAR SONIDO"
-          : "⏹ MÚSICA QUITAR / EN PAUSA";
-      this.statusBadgeEl.classList.toggle("is-live", this.isPlaying);
+    const en=this.english;
+    this.stageEl?.classList.toggle('is-boombox-playing',this.isPlaying);
+    if(this.statusBadgeEl){
+      this.statusBadgeEl.textContent=this.isPlaying?(en?'● PLAYING':'● SONANDO'):
+        this.needsGestureUnlock?(en?'PLAY TO START':'PULSA REPRODUCIR'):(en?'Ⅱ PAUSED':'Ⅱ EN PAUSA');
+      this.statusBadgeEl.classList.toggle('is-live',this.isPlaying);
     }
-    if (this.btnPlay) {
-      this.btnPlay.innerHTML = this.isPlaying
-        ? "<span>⏸ PAUSAR CASETE</span>"
-        : "<span>▶ REPRODUCIR CASETE</span>";
-    }
+    this.btnPlay.querySelector('span').textContent=this.isPlaying?(en?'Ⅱ PAUSE':'Ⅱ PAUSAR'):(en?'▶ PLAY':'▶ REPRODUCIR');
+    this.frame.setAttribute('aria-label',this.isPlaying?(en?'Flip tape':'Cambiar lado'):(en?'Play tape':'Reproducir casete'));
+    this.refreshDeck();
     this.onStateChange?.({
       isPlaying: this.isPlaying,
       needsGestureUnlock: this.needsGestureUnlock,
@@ -505,22 +552,18 @@ export class PixelCassettePlayer {
   }
 
   updateProgressUI() {
-    const cur =
-      this.audio.currentTime ||
-      this.pendingSeekTime ||
-      this.currentTrack.startTime ||
-      0;
-    const dur = this.audio.duration || 0;
-    const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 25;
-    if (this.progressFillEl) {
-      this.progressFillEl.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
+    const dur=Number.isFinite(this.audio.duration)?this.audio.duration:0;
+    const cur=this.pendingSeekTime||this.audio.currentTime||0;
+    const label=this.formatTime(cur)+' / '+(dur?this.formatTime(dur):'–:––');
+    if(this.seek.disabled!==!dur)this.seek.disabled=!dur;
+    if(dur&&Number(this.seek.max)!==dur)this.seek.max=String(dur);
+    this.seek.value=String(cur);
+    if(this.timeEl.textContent!==label){
+      this.timeEl.textContent=label;
+      this.seek.setAttribute('aria-valuetext',label);
     }
-    if (this.timeEl) {
-      const label = `${this.formatTime(cur)} / ${
-        dur > 0 ? this.formatTime(dur) : "3:12"
-      }`;
-      if (this.timeEl.textContent !== label) this.timeEl.textContent = label;
-    }
+    const fraction=dur?Math.min(1,cur/dur):0;
+    this.progressFillEl.style.transform='scaleX('+fraction.toFixed(4)+')';
   }
 
   bindEvents() {
@@ -560,10 +603,21 @@ export class PixelCassettePlayer {
       this.loadTrack(idx >= 0 ? idx : 0, { autoplay: true, startAtSec: 48 });
     });
 
-    this.canvas?.addEventListener("click", () => {
+    window.addEventListener("portfolio-lang-change",()=>this.updateDeckLabels());
+    this.seek.addEventListener("input",()=>{
+      if(!Number.isFinite(this.audio.duration))return;
+      this.pendingSeekTime=0;
+      this.audio.currentTime=Number(this.seek.value);
+      this.updateProgressUI();
+    });
+    this.audio.addEventListener("playing",()=>this.refreshDeck());
+    this.frame.addEventListener("keydown",e=>{
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!e.repeat)this.frame.click()}
+    });
+    this.frame.addEventListener("click", () => {
       this.sound?.playKeyDown(" ");
       if (!this.isPlaying) {
-        this.play();
+        this.togglePlay();
       } else {
         this.flipTrack();
       }
@@ -589,246 +643,74 @@ export class PixelCassettePlayer {
     });
   }
 
-  startLoop() {
-    if (this.rafId || !this.isPlaying || !this.isStageVisible) return;
-    this.lastTick = performance.now();
-    const tick = (now) => {
-      if (!this.isPlaying || !this.isStageVisible || document.visibilityState !== "visible") {
-        this.rafId = 0;
-        return;
-      }
-      const dt = Math.min(50, now - this.lastTick);
-      this.lastTick = now;
-      const speed = this.currentTrack.theme === "synthwave" ? 0.0062 : 0.0044;
-      this.reelAngle += dt * speed;
-      this.vuPhase += dt * 0.013;
-
-      // Generar notas pixeladas flotantes desde los parlantes
-      if (now - this.lastNoteAt > 680) {
-        this.lastNoteAt = now;
-        const fromLeft = Math.random() < 0.5;
-        this.floatingNotes.push({
-          x: fromLeft ? 148 + (Math.random() * 44 - 22) : 572 + (Math.random() * 44 - 22),
-          y: 128 + (Math.random() * 24 - 12),
-          vy: -0.55 - Math.random() * 0.45,
-          vx: (Math.random() - 0.5) * 0.45,
-          glyph: Math.random() < 0.5 ? "♪" : "♫",
-          color: Math.random() < 0.5 ? this.currentTrack.accentPrimary : this.currentTrack.accentSecondary,
-          life: 0,
-          maxLife: 78,
-        });
-      }
-
-      this.drawBoombox(now);
-      this.rafId = requestAnimationFrame(tick);
-    };
-    this.rafId = requestAnimationFrame(tick);
+  // Read a copy of the existing media signal only in browsers supporting
+  // captureStream. Never redirect the player's output or request a microphone.
+  readLevels() {
+    if(!this.analyser && this.sound?.ctx?.state==='running' && !this.meterAttempted){
+      this.attachMeter();
+    }
+    if(!this.analyser || this.sound?.ctx?.state!=='running')return null;
+    this.analyser.getByteFrequencyData(this.spectrum);
+    return this.spectrum;
   }
 
-  /**
-   * Renderiza la ilustración oficial Pixel-Art 16-bit (`pixel-boombox-hero.png`) con:
-   *  - Rebote dinámico de bajos (bass pump) en ambos woofers,
-   *  - Ecualizador LED 16-bit animado en vivo dentro de la pantalla LCD,
-   *  - Carretes giratorios del casete en la bahía central + color de cinta Lado A/B,
-   *  - Notas musicales flotantes al ritmo de la pista.
-   */
+  detachMeter(){
+    this.meterAttempted=false;
+    this.meterSource?.disconnect();
+    this.meterStream?.getTracks().forEach(t=>t.stop());
+    this.meterStream=this.meterSource=this.analyser=null;
+  }
+
+  attachMeter(){
+    const audioContext=this.sound?.ctx;
+    if(this.meterAttempted||audioContext?.state!=='running'||this.audio.readyState<2)return;
+    this.meterAttempted=true;
+    if(!this.audio.captureStream)return;
+    try{
+      const stream=this.meterStream=this.audio.captureStream();
+      if(!stream.getAudioTracks().length)throw new Error('Sin canal de audio');
+      this.meterSource=audioContext.createMediaStreamSource(stream);
+      const meter=this.analyser=audioContext.createAnalyser();
+      meter.fftSize=512;meter.smoothingTimeConstant=.66;
+      this.meterSource.connect(meter);
+      this.spectrum=new Uint8Array(meter.frequencyBinCount);
+    }catch{
+      this.detachMeter();
+      this.meterAttempted=true; // Ritmo decorativo hasta la próxima reproducción.
+    }
+  }
+
+  refreshDeck(){
+    if(!this.isStageVisible||document.hidden||this.reduceMotion.matches||!this.isPlaying){
+      cancelAnimationFrame(this.rafId);
+      this.rafId=0;
+      this.detachMeter();
+    }
+    this.drawBoombox(performance.now());
+    this.startLoop();
+  }
+
+  startLoop() {
+    if(this.rafId||!this.isStageVisible||!this.isPlaying||!this.renderDeck||document.hidden||this.reduceMotion.matches)return;
+    this.attachMeter();
+    let last=performance.now(),next=last;
+    const tick=now=>{
+      if(document.hidden||!this.isPlaying||!this.isStageVisible||this.reduceMotion.matches){
+        this.rafId=0;return;
+      }
+      if(now>=next){
+        const dt=Math.min(80,Math.max(0,now-last));last=now;
+        next=Math.max(next+1000/30,now+6);
+        const speed=this.currentTrack.theme==='synthwave' ? .0062 : .0044;
+        this.reelAngle=(this.reelAngle+dt*speed)%(Math.PI*200);
+        this.drawBoombox(now);
+      }
+      this.rafId=requestAnimationFrame(tick);
+    };
+    this.rafId=requestAnimationFrame(tick);
+  }
+
   drawBoombox(now) {
-    const ctx = this.ctx;
-    if (!ctx || !this.canvas) return;
-    ctx.imageSmoothingEnabled = false;
-
-    const W = this.canvas.width;
-    const H = this.canvas.height;
-    const isSynth = this.currentTrack.theme === "synthwave";
-    const accent = this.currentTrack.accentPrimary;
-    const accent2 = this.currentTrack.accentSecondary;
-
-    ctx.clearRect(0, 0, W, H);
-
-    // Pulso rítmico de bajos sincronizado con la música (suave y musical)
-    const bassBeat = this.isPlaying
-      ? Math.pow(Math.max(0, Math.sin(now * 0.014)), 3) * (0.45 + this.audio.volume * 0.75)
-      : 0;
-    const chassisBob = this.isPlaying ? Math.round(bassBeat * 2.5) : 0;
-
-    // Halo neón respirando detrás de la grabadora
-    const glowGrad = ctx.createRadialGradient(W * 0.5, H * 0.56, 40, W * 0.5, H * 0.56, W * 0.48);
-    glowGrad.addColorStop(
-      0,
-      isSynth
-        ? `rgba(255, 42, 109, ${(0.20 + bassBeat * 0.22).toFixed(3)})`
-        : `rgba(56, 189, 248, ${(0.18 + bassBeat * 0.20).toFixed(3)})`
-    );
-    glowGrad.addColorStop(
-      0.55,
-      isSynth
-        ? `rgba(34, 211, 238, ${(0.09 + bassBeat * 0.10).toFixed(3)})`
-        : `rgba(250, 204, 21, ${(0.08 + bassBeat * 0.09).toFixed(3)})`
-    );
-    glowGrad.addColorStop(1, "rgba(7, 5, 18, 0)");
-    ctx.fillStyle = glowGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    if (!this.boomboxImgLoaded) {
-      return;
-    }
-
-    // Encuadre centrado preservando proporción nativa (1134 x 652)
-    const imgRatio = this.boomboxImg.width / this.boomboxImg.height;
-    const maxH = H - 22;
-    const maxW = W - 40;
-    let drawW = maxW;
-    let drawH = drawW / imgRatio;
-    if (drawH > maxH) {
-      drawH = maxH;
-      drawW = drawH * imgRatio;
-    }
-    const ox = Math.round((W - drawW) * 0.5);
-    const oy = Math.round((H - drawH) * 0.5) - chassisBob;
-
-    // 1. Dibujar el cuerpo oficial Pixel-Art 16-bit de la grabadora
-    ctx.save();
-    ctx.shadowColor = isSynth ? "rgba(255, 42, 109, 0.35)" : "rgba(56, 189, 248, 0.32)";
-    ctx.shadowBlur = 18;
-    ctx.drawImage(this.boomboxImg, ox, oy, drawW, drawH);
-    ctx.restore();
-
-    // 2. ANIMACIÓN EN VIVO: Pantalla LCD Superior con Ecualizador LED 16-bit
-    const lcdX = Math.round(ox + drawW * 0.334);
-    const lcdY = Math.round(oy + drawH * 0.292);
-    const lcdW = Math.round(drawW * 0.332);
-    const lcdH = Math.round(drawH * 0.114);
-
-    // Fondo vidrio oscuro LCD para tapar las barras estáticas y renderizar el EQ vivo
-    ctx.fillStyle = "#11162d";
-    ctx.fillRect(lcdX, lcdY, lcdW, lcdH);
-    ctx.fillStyle = "rgba(125, 211, 252, 0.09)";
-    ctx.fillRect(lcdX + 2, lcdY + 2, lcdW - 4, Math.round(lcdH * 0.38));
-
-    const barCount = 12;
-    const gap = 3;
-    const barW = Math.max(4, Math.floor((lcdW - 14 - gap * (barCount - 1)) / barCount));
-    const startX = lcdX + Math.floor((lcdW - (barCount * barW + (barCount - 1) * gap)) * 0.5);
-    const maxBlocks = 6;
-    const blockH = Math.max(3, Math.floor((lcdH - 8) / maxBlocks) - 1);
-
-    for (let i = 0; i < barCount; i++) {
-      const wave = this.isPlaying
-        ? 0.22 +
-          0.78 *
-            Math.abs(
-              Math.sin(this.vuPhase * 1.45 + i * 0.52) *
-                Math.cos(this.vuPhase * 0.78 - i * 0.33)
-            ) *
-            (0.45 + this.audio.volume * 0.75)
-        : 0.16;
-      const lit = Math.max(1, Math.min(maxBlocks, Math.round(wave * maxBlocks)));
-      const bx = startX + i * (barW + gap);
-      for (let b = 0; b < lit; b++) {
-        const by = lcdY + lcdH - 4 - (b + 1) * (blockH + 1);
-        let col = "#4ade80";
-        if (isSynth) {
-          col = i >= 8 ? "#f43f5e" : i >= 4 ? "#facc15" : "#22d3ee";
-        } else {
-          col = i >= 8 ? "#d946ef" : i >= 5 ? "#facc15" : "#4ade80";
-        }
-        ctx.fillStyle = col;
-        ctx.fillRect(bx, by, barW, blockH);
-      }
-    }
-
-    // 3. ANIMACIÓN EN VIVO: Parlantes Woofers Izquierdo y Derecho con Bass-Pump real
-    const speakers = [
-      { u: 0.172, v: 0.676 },
-      { u: 0.828, v: 0.676 },
-    ];
-    const spkR = drawW * 0.122;
-    speakers.forEach((sp) => {
-      const sx = ox + drawW * sp.u;
-      const sy = oy + drawH * sp.v;
-      const pumpScale = 1 + bassBeat * 0.085;
-
-      // Recorte circular del cono del parlante original escalado con el golpe del bajo
-      if (bassBeat > 0.04) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(sx, sy, spkR * 0.92, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.translate(sx, sy);
-        ctx.scale(pumpScale, pumpScale);
-        ctx.drawImage(this.boomboxImg, ox - sx, oy - sy, drawW, drawH);
-        ctx.restore();
-
-        // Pulso del anillo neón exterior del woofer
-        ctx.save();
-        ctx.strokeStyle = isSynth ? "#ff2a6d" : "#38bdf8";
-        ctx.globalAlpha = 0.32 + bassBeat * 0.55;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(sx, sy, spkR * (0.98 + bassBeat * 0.06), 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-    });
-
-    // 4. ANIMACIÓN EN VIVO: Tinte temático del Casete (Synthwave vs Dawn) + Carretes Girando
-    const tapeX = Math.round(ox + drawW * 0.386);
-    const tapeY = Math.round(oy + drawH * 0.526);
-    const tapeW = Math.round(drawW * 0.228);
-    const tapeH = Math.round(drawH * 0.168);
-
-    if (isSynth) {
-      // Tinte neón magenta/púrpura sutil sobre la etiqueta cuando suena NEON OVERDRIVE (Lado B)
-      ctx.save();
-      ctx.globalCompositeOperation = "color";
-      ctx.fillStyle = "rgba(236, 72, 153, 0.72)";
-      ctx.fillRect(tapeX, tapeY, tapeW, tapeH);
-      ctx.restore();
-    }
-
-    // Carretes giratorios en pixel-art exactos sobre los dos ejes del casete
-    const reels = [
-      { u: 0.445, v: 0.638, phase: 0 },
-      { u: 0.555, v: 0.638, phase: 1.1 },
-    ];
-    reels.forEach((rl) => {
-      const rx = Math.round(ox + drawW * rl.u);
-      const ry = Math.round(oy + drawH * rl.v);
-      const rRad = Math.max(7, Math.round(drawW * 0.0145));
-
-      ctx.save();
-      ctx.translate(rx, ry);
-      ctx.rotate(this.reelAngle + rl.phase);
-      // 4 dientes pixelados girando dentro del carrete
-      ctx.fillStyle = isSynth ? "#22d3ee" : "#ffffff";
-      for (let t = 0; t < 4; t++) {
-        ctx.rotate(Math.PI / 2);
-        ctx.fillRect(-1.5, -rRad + 1, 3, 4);
-      }
-      ctx.restore();
-    });
-
-    // 5. Notas Musicales Pixeladas Flotantes (♪ ♫) al sonar la música
-    for (let i = this.floatingNotes.length - 1; i >= 0; i--) {
-      const n = this.floatingNotes[i];
-      n.life++;
-      if (n.life >= n.maxLife) {
-        this.floatingNotes.splice(i, 1);
-        continue;
-      }
-      n.x += n.vx + Math.sin(n.life * 0.14) * 0.4;
-      n.y += n.vy;
-      const alpha = Math.min(1, n.life / 12) * (1 - n.life / n.maxLife);
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.font = '900 18px "JetBrains Mono", monospace';
-      ctx.textAlign = "center";
-      ctx.strokeStyle = "#070512";
-      ctx.lineWidth = 4;
-      ctx.strokeText(n.glyph, n.x, n.y);
-      ctx.fillStyle = n.color;
-      ctx.fillText(n.glyph, n.x, n.y);
-      ctx.restore();
-    }
+    if(this.isStageVisible&&!document.hidden)this.renderDeck?.(now);
   }
 }
