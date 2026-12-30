@@ -12,6 +12,26 @@ El arnés recorre los 15 stages. La integración de Compilo Amatista en el stage
 
 Los archivos de [stage-motion.js](src/modules/stage-motion.js), [service-art.js](src/modules/service-art.js) y [refinements.css](src/refinements.css) contienen las mejoras compartidas de presentación. Cada escena gestiona el trabajo de su propio lienzo. Comprueba también la navegación interrumpida, el cambio de idioma y la preferencia de movimiento reducido al editar estos archivos.
 
+## Rendimiento de los 15 stages
+
+Ejecuta `npm run harness:perf` para revisar la web publicada en Chrome. Para una compilación local, levanta `npm run preview -- --port 4173` después del build y ejecuta `npm run harness:perf -- --url http://127.0.0.1:4173`. Puedes limitar la prueba con `--profile desktop` o `--profile mobile` y cambiar la carpeta con `--out RUTA`. Corre una prueba gráfica a la vez.
+
+El informe se guarda en `output/playwright/performance/report.json`. Los dos perfiles recorren el orden real del menú. Tras una pausa inicial se toman muestras de 2 segundos por escena. Al salir se esperan 480 ms y se observa el stage anterior durante 650 ms.
+
+- `rafHz` indica cuántas veces por segundo Chrome atendió el callback de animación. `p95Ms` indica el intervalo que el 95 % de las muestras no supera. Una tarea larga ocupa al menos 50 ms del hilo principal.
+- `drawHz` cuenta intervalos con llamadas de dibujo en al menos un canvas de la escena. No mide los fotogramas presentados por la GPU. Las animaciones CSS y los vídeos pueden funcionar sin esas llamadas. El modo móvil usa emulación y la misma GPU del equipo.
+- Revisa `warnings` si la sección seguía visible o si hubo dibujo en más de dos intervalos tras salir. Las cargas tardías pueden provocar dibujos puntuales. Comprueba el caso antes de atribuirlo a una animación continua.
+- Los recursos del propio sitio se anotan en la primera muestra tras terminar su descarga. La carga anticipada y la caché impiden atribuir todos los bytes a la escena visible. El sondeo se ejecuta solo en el navegador de prueba.
+
+## Habitación Lo-Fi y rendimiento
+
+La copia de la habitación parte de `83b1f99`. La escena vive en `src/modules/room08/` y su controlador en `src/modules/lofi-room-3d.js`. La cama se construye en `bed.js`, el deportivo y la figura en `collectibles.js`, y el escritorio en `desk.js`. La cabecera de la cama queda a la izquierda y el teclado del escritorio mira hacia el centro desde la derecha. En vertical, la cámara se aleja al desplazar la vista hacia la cama. La tecla V acerca la colección, C acerca el escritorio y 2 activa la carrera en pantalla. El enlace directo a la habitación se alinea al cargar y cede el control ante la primera interacción. La portada conserva sus huellas.
+
+- Ejecuta `npm run build` y después `npm run harness:room`. Prueba el enlace al 08, sus dos vecinos, la orientación lateral de la cama y del escritorio, la extrusión de las cinco poses (dos caras planas, contornos coincidentes, cantos a 90° y espesor de 0,28 unidades), las proporciones originales del dibujo, la estabilidad de la cabeza al escribir y el parpadeo, diez zonas interactivas con el ratón, las repisas con la tecla V y con gestos táctiles, los tres modos, RGB, biografía y desplazamiento táctil. Comprueba que el renderizado se detenga fuera de pantalla. Incluye vista horizontal con movimiento reducido. Guarda los datos en `output/playwright/room`. La instrumentación se añade a la respuesta local de la prueba en Chrome y queda fuera del sitio compilado.
+- Usa `npm run harness:all` para la compilación local. Solo si necesitas comprobar el sitio público, usa `npm run harness:all -- --live --out output/playwright/publicada`. Esta opción abre la web de GitHub Pages en Chrome sin cuenta ni permisos. No publica ni envía formularios. El móvil en esta modalidad usa 390 × 844 y DPR 2. Para repetir un intervalo, añade por ejemplo `--profile desktop --from 12 --to 14` y selecciona otra carpeta de salida.
+- Para comparar dos compilaciones conservadas, ejecuta `node scripts/compare-portfolio.mjs --before RUTA_ANTERIOR --after RUTA_ACTUAL --rounds 2 --seconds 13`. Sirve ambas de forma local y alterna el orden con contextos nuevos. Registra el trabajo de la portada, el primer dibujo, los dibujos completos del 13, las pausas, la transferencia por recurso, los logos del 14 y si el 13 sigue dibujando al salir. Usa una versión con la flor y otra con el retrato. No ejecutes otras pruebas gráficas a la vez.
+- Los intervalos rAF de la auditoría capturan la respuesta del navegador al entrar a cada sección. Los dibujos del lienzo de la comparativa miden envíos de trabajo, sin garantía de presentación física en pantalla. La emulación comparte GPU y CPU con el PC. Para medir temperatura, batería y velocidad de un teléfono, repite la navegación en un dispositivo real.
+
 ## Reproducir una entrega
 
 Usa Node.js 20 o posterior, npm y Chrome de escritorio. La entrega se verificó con Node 24. Abre una terminal en la carpeta que contiene `package.json`. La instalación inicial de dependencias requiere acceso al registro de npm.

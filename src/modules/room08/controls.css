@@ -1,0 +1,21 @@
+#stage-02-lofi-room .lofi-swipe-hint {
+  position: absolute;
+  bottom: max(112px, 15%);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: #100b21da;
+  color: #fff;
+  border: 1px solid #ddccff75;
+  padding: 5px 12px;
+  font: 600 12px 'Chakra Petch', sans-serif;
+  white-space: nowrap;
+  border-radius: 16px;
+  z-index: 2;
+}
+
+#stage-02-lofi-room button { touch-action: manipulation; }
+
+@media (orientation: landscape), (max-height: 540px) {
+  #stage-02-lofi-room .lofi-swipe-hint { display: none; }
+}

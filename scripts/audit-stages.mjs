@@ -1,4 +1,4 @@
-// Checks a local production build. No user profile, clipboard, camera or external navigation.
+// Checks a local production build or the public portfolio with --live. No user profile, clipboard, camera or external navigation.
 import { strict as assert } from "node:assert";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -7,12 +7,17 @@ import { chromium } from "playwright-core";
 import { preview } from "vite";
 
 const { values } = parseArgs({ options: {
+  from: { type: "string", default: "1" },
+  to: { type: "string", default: "15" },
+  live: { type: "boolean", default: false },
   dist: { type: "string", default: "dist" },
   out: { type: "string", default: "output/playwright/audit" },
   profile: { type: "string", default: "all" },
 } });
+const from=Number(values.from), to=Number(values.to);
+assert.ok(Number.isInteger(from) && Number.isInteger(to) && 1<=from && from<=to && to<=15);
 const dist = resolve(values.dist), out = resolve(values.out);
-assert.ok(existsSync(join(dist, "index.html")), "Ejecuta npm run build o especifica --dist CARPETA");
+assert.ok(values.live || existsSync(join(dist, "index.html")), "Ejecuta npm run build o especifica --dist CARPETA");
 assert.ok(["desktop", "mobile", "all"].includes(values.profile), "Usa desktop, mobile o all");
 const profiles = [
   { name: "desktop", width: 1440, height: 900, touch: false },
@@ -100,11 +105,14 @@ async function interact(page, stage, n, touch) {
       return "Muro inicial de 6 pósters, repisa de 5 piezas, regreso al muro y salida al 08";
     }
     case 8:
+      await active("#btn-mode-gaming", "is-active-mode");
+      await active("#btn-mode-design", "is-active-mode");
+      await active("#btn-mode-coding", "is-active-mode");
       await activate("#btn-toggle-bio");
       await page.locator('#btn-toggle-bio[aria-expanded="true"]').waitFor({ state: "attached" });
       await activate("#btn-close-bio");
       await page.locator('#btn-toggle-bio[aria-expanded="false"]').waitFor({ state: "attached" });
-      return "Abrir y cerrar biografía";
+      return "Alternar los tres modos, abrir y cerrar biografía";
     case 9:
       await active('[data-ascii-physics="matrix"]');
       await active('[data-ascii-physics="shimmer"]');
@@ -179,15 +187,23 @@ async function interact(page, stage, n, touch) {
 async function audit(browser, url, profile) {
   const { name, width, height, touch } = profile;
   const page = await browser.newPage({ viewport: { width, height }, locale: "es-CO",
-    isMobile: touch, hasTouch: touch, permissions: [], acceptDownloads: false });
-  page.setDefaultTimeout(12000);
+    deviceScaleFactor: values.live && touch ? 2 : 1, isMobile: touch, hasTouch: touch, permissions: [], acceptDownloads: false });
+  page.setDefaultTimeout(values.live ? 60000 : 30000);
+  await page.addInitScript(() => {
+    performance.setResourceTimingBufferSize(4000);
+    window.qaTasks = [];
+    if (PerformanceObserver.supportedEntryTypes.includes("longtask"))
+      new PerformanceObserver(list => {
+        for (const e of list.getEntries()) window.qaTasks.push([e.startTime, e.duration]);
+      }).observe({type:"longtask", buffered:true});
+  });
   const issue = msg => report.errors.push(name + " · " + msg);
   page.on("pageerror", e => issue(e.message));
   page.on("response", r => {
     if (r.url().startsWith(url) && r.status() >= 400) issue(r.status() + " " + new URL(r.url()).pathname);
   });
   try {
-    await page.goto(url + "?lang=es", { waitUntil: "domcontentloaded", timeout: 30000 });
+    await page.goto(url + "?lang=es", { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.evaluate(() => document.fonts.ready);
     const ids = await page.locator("#portfolio-scroll-container > section").evaluateAll(items => items.map(x => x.id));
     assert.equal(new Set(ids).size, 15);
@@ -197,6 +213,7 @@ async function audit(browser, url, profile) {
     }
     for (const [index, id] of ids.entries()) {
       const n = index + 1, number = String(n).padStart(2, "0");
+      if(n < from || n > to) continue;
       const stage = page.locator("#" + id), label = name + "-" + number;
       const item = { profile: name, stage: n, title: names[index], ok: false };
       report.stages.push(item);
@@ -211,15 +228,15 @@ async function audit(browser, url, profile) {
         if (n === 1 || n >= 5) {
           await page.waitForFunction(id => [...document.getElementById(id).querySelectorAll("canvas")]
             .some(c => c.offsetWidth > 0 && c.offsetHeight > 0 && c.width > 0 && c.height > 0), id,
-            { timeout: 10000 });
+            { timeout: 25000 });
         }
-        if (n === 13) await page.locator(`#${id}[data-portrait="ready"] #amatista-canvas`).waitFor({ timeout: 35000 });
+        if (n === 13) await page.locator(`#${id}[data-portrait="ready"] #amatista-canvas`).waitFor({ timeout: 60000 });
         if (n === 14) await stage.locator('.lev-logo-card canvas[data-source="logo"]').nth(27).waitFor({ state: "attached" });
-        const stats = await stage.evaluate(async el => {
+        const stats = await stage.evaluate(async (el, live) => {
           // Short diagnostic sample, not a sustained frame rate or a benchmarking threshold.
-          const frames = [];
+          const frames = [], began = performance.now();
           let last = await new Promise(requestAnimationFrame);
-          for (let sample = 0; sample < 12; sample++) {
+          for (let sample = 0; sample < 12 || (live && sample < 240 && performance.now() - began < 1600); sample++) {
             const now = await new Promise(requestAnimationFrame);
             frames.push(now - last);
             last = now;
@@ -229,7 +246,11 @@ async function audit(browser, url, profile) {
           const shown = e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden";
           return {
             top: Math.round(r.top), height: Math.round(r.height), width: Math.round(r.width),
-            frameMedianMs: +frames[6].toFixed(1), frameMaxMs: +frames[11].toFixed(1),
+            frameMedianMs: +frames[Math.floor(frames.length / 2)].toFixed(1), frameMaxMs: +frames.at(-1).toFixed(1),
+            p95Ms: +frames[Math.ceil(.95 * frames.length) - 1].toFixed(1),
+            rafFPS: +(1000 * frames.length / frames.reduce((a, b) => a + b, 0)).toFixed(1),
+            samples: frames.length, dpr: devicePixelRatio,
+            longTasks: window.qaTasks.filter(([t]) => t >= began && t <= last).length,
             overflowX: Math.max(0, el.scrollWidth - el.clientWidth),
             outside: [...el.querySelectorAll("button, a[href], input, select")].filter(shown).filter(e => {
               const b = e.getBoundingClientRect();
@@ -240,10 +261,15 @@ async function audit(browser, url, profile) {
               .map(img => img.getAttribute("src")),
             canvases: [...el.querySelectorAll("canvas")].filter(shown).length,
           };
-        });
+        }, values.live);
         Object.assign(item, stats);
+        if (n === 1 || n === 13) item.portrait = await page.evaluate(() =>
+          performance.getEntriesByType("resource").filter(e => /amatista/.test(e.name)).map(e => ({
+            path: new URL(e.name).pathname, start: e.startTime, durationMs: e.duration,
+            transferBytes: e.transferSize, encodedBytes: e.encodedBodySize
+          })));
         const capture = label + ".png";
-        await page.screenshot({ path: join(out, capture), scale: "css", timeout: 10000 });
+        await page.screenshot({ path: join(out, capture), scale: "css", timeout: 25000 });
         item.capture = capture;
         if (stats.overflowX > 1 || stats.outside.length) {
           report.warnings.push(label + " · Revisar desbordamiento horizontal (" + stats.overflowX +
@@ -267,12 +293,13 @@ async function audit(browser, url, profile) {
 
 let browser, server;
 try {
-  server = await preview({ configFile: false, build: { outDir: dist },
+  if (!values.live) server = await preview({ configFile: false, build: { outDir: dist },
     preview: { host: "127.0.0.1", port: 0, open: false } });
   browser = await chromium.launch(process.env.CHROME_PATH
     ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
   report.browser = browser.version();
-  const url = "http://127.0.0.1:" + server.httpServer.address().port + "/";
+  const url = values.live ? "https://camilo1120.github.io/" : "http://127.0.0.1:" + server.httpServer.address().port + "/";
+  report.url = url;
   for (const p of profiles) {
     try { await audit(browser, url, p); } catch (error) { report.errors.push(p.name + " · " + error.message); }
   }
@@ -280,10 +307,9 @@ try {
 finally {
   await browser?.close();
   await server?.close();
-  report.ok = report.errors.length === 0 && report.stages.length === profiles.length * 15;
+  report.ok = report.errors.length === 0 && report.stages.length === profiles.length * (to - from + 1);
   report.finishedAt = new Date().toISOString();
   save();
   console.log("Report", join(out, "report.json"));
   if (!report.ok) process.exitCode = 1;
 }
-

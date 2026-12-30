@@ -1200,6 +1200,37 @@ window.__portfolioI18n = i18n;
 syncMobileGameHudStage(0);
 
 
+// Direct links to the loft should also work after lazy assets change the scroll height.
+if (location.hash === "#stage-02-lofi-room" && stage02El) {
+  const guard = new AbortController();
+  const cancel = () => guard.abort();
+  for (const type of ["pointerdown", "wheel", "keydown", "touchstart", "hashchange"]) {
+    window.addEventListener(type, cancel, { passive: true, signal: guard.signal });
+  }
+  const align = () => {
+    if (!guard.signal.aborted && location.hash === "#stage-02-lofi-room")
+      stage02El.scrollIntoView({ behavior: "instant", block: "start" });
+  };
+  requestAnimationFrame(align);
+  // Posters, custom fonts and responsive panels above the room can change
+  // its position after the initial anchor scroll, especially in landscape.
+  const resizer = new ResizeObserver(() => {
+    if (Math.abs(stage02El.getBoundingClientRect().top) > 1) requestAnimationFrame(align);
+  });
+  for (const el of ORDERED_STAGES) {
+    if (el === stage02El) break;
+    resizer.observe(el);
+  }
+  const ready = document.readyState === "complete" ? Promise.resolve()
+    : new Promise(done => window.addEventListener("load", done, { once: true }));
+  const timeout = setTimeout(cancel, 6000);
+  guard.signal.addEventListener("abort", () => {
+    resizer.disconnect();
+    clearTimeout(timeout);
+  }, { once: true });
+  Promise.all([ensureLofiRoom(), document.fonts.ready, ready]).then(align);
+}
+
 // Restore the existing Stage 13 deep link after the DOM and fonts have settled.
 if (location.hash === "#stage-05-knight-ascii" && stage05El) {
   ensureAmatista();
