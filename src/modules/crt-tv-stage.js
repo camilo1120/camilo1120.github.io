@@ -6,11 +6,12 @@
  *    CH 03: IKAR Constructora — Recorrido Arquitectónico 3D Interior
  *    CH 04: Entre Mitos — Animación de Portada & Identidad Podcast
  * - Modo Game Boy Reels (Vertical 9:16 — transforma el televisor en consola portátil Game Boy):
- *    R01: CRBRO IA — ¿Qué IA usar en 2026? (Motion Graphics con IA)
- *    R02: CRBRO IA — Hablemos de Skills & Subagentes 3D (Motion Graphics con IA)
- *    R03: CRBRO IA — Web Restaurante con Realidad Aumentada (Motion + WebAR)
- *    R04: IKAR Constructora — Reel Obra Timelapse VFX
- *    R05: SIP 9 Años — Reel Corporativo Inmobiliario
+ *    R01: CRBRO IA — Marketing de principio a fin
+ *    R02: CRBRO IA — ¿Qué IA usar en 2026? (Motion Graphics con IA)
+ *    R03: CRBRO IA — Hablemos de Skills & Subagentes 3D (Motion Graphics con IA)
+ *    R04: CRBRO IA — Web Restaurante con Realidad Aumentada (Motion + WebAR)
+ *    R05: IKAR Constructora — Reel Obra Timelapse VFX
+ *    R06: SIP 9 Años — Reel Corporativo Inmobiliario
  */
 
 export const CRT_TV_CHANNELS = [
@@ -90,9 +91,27 @@ export const CRT_TV_CHANNELS = [
 
   // ==================== FORMATO REELS 9:16 (GAME BOY HANDHELD) ====================
   {
-    id: "crbro-que-ia",
+    id: "crbro-ia-52",
     format: "reel",
     ch: "R 01",
+    shortName: "CRBRO · MARKETING",
+    title: "CRBRO IA — MARKETING DE PRINCIPIO A FIN",
+    category: "REEL COMERCIAL · CRBRO IA",
+    durationLabel: "00:52",
+    resolution: "VERTICAL 9:16 · GAME BOY",
+    src: "/assets/videos/crbro-ia-52-reel.mp4",
+    poster: "/assets/videos/crbro-ia-52-poster.jpg",
+    isVertical: true,
+    description:
+      "Una campaña para Brío, desde el calendario de contenidos hasta la reserva de una mesa. Las latas de café pasan del diseño de producto a los videos y las publicaciones en redes.",
+    perSummary:
+      "<strong>Reto</strong> · Mostrar cómo trabaja CRBRO IA en menos de un minuto. <strong>Ejecución</strong> · Tipografía animada, producto en 3D y una demostración de la agenda digital.",
+    tags: ["CRBRO IA", "MOTION GRAPHICS", "3D"],
+  },
+  {
+    id: "crbro-que-ia",
+    format: "reel",
+    ch: "R 02",
     shortName: "CRBRO · ¿QUÉ IA USAR?",
     title: "CRBRO IA — ¿QUÉ IA USAR EN 2026? (MOTION IA)",
     category: "REEL MOTION GRAPHICS CON IA · CRBRO IA",
@@ -110,7 +129,7 @@ export const CRT_TV_CHANNELS = [
   {
     id: "crbro-skills",
     format: "reel",
-    ch: "R 02",
+    ch: "R 03",
     shortName: "CRBRO · SKILLS & AGENTES",
     title: "CRBRO IA — HABLEMOS DE SKILLS Y SUBAGENTES",
     category: "REEL MOTION GRAPHICS CON IA · CRBRO IA",
@@ -128,7 +147,7 @@ export const CRT_TV_CHANNELS = [
   {
     id: "crbro-restaurante-ar",
     format: "reel",
-    ch: "R 03",
+    ch: "R 04",
     shortName: "CRBRO · RESTAURANTE AR",
     title: "CRBRO IA — WEB RESTAURANTE + REALIDAD AUMENTADA",
     category: "REEL MOTION + WEBAR 3D · CRBRO IA",
@@ -146,7 +165,7 @@ export const CRT_TV_CHANNELS = [
   {
     id: "ikar-reel",
     format: "reel",
-    ch: "R 04",
+    ch: "R 05",
     shortName: "IKAR · REEL OBRA VFX",
     title: "IKAR CONSTRUCTORA — REEL TIMELAPSE OBRA VFX",
     category: "REEL VFX COMERCIAL · PREMIERE & AFTER EFFECTS",
@@ -164,7 +183,7 @@ export const CRT_TV_CHANNELS = [
   {
     id: "sip-9-anos",
     format: "reel",
-    ch: "R 05",
+    ch: "R 06",
     shortName: "SIP · 9 AÑOS REEL",
     title: "SERVICIOS INMOBILIARIOS PROFESIONALES — 9 AÑOS",
     category: "REEL CORPORATIVO · BRANDING & MOTION",
@@ -612,10 +631,10 @@ export class CrtTvStageController {
       this.showreelBtn.textContent = this.showreelMode
         ? isEn
           ? isGB
-            ? "■ REELS AUTOPLAY (R01→R05)"
+            ? "■ REELS AUTOPLAY (R01→R06)"
             : "■ SHOWREEL PLAYING (CH 01→04)"
           : isGB
-            ? "■ REELS AUTOPLAY (R01→R05)"
+            ? "■ REELS AUTOPLAY (R01→R06)"
             : "■ SHOWREEL ACTIVO (CH 01→04)"
         : isEn
           ? "▶ SHOWREEL · AUTOPLAY"
