@@ -8132,6 +8132,13 @@ button.game-prompt-pill:active,
   animation: exodoOpticalGlowPulse 3.6s ease-in-out infinite alternate;
 }
 
+/* Keep the animated glow composited over its own opaque background.
+   Release the layer outside the stage. The original keyframes stay intact. */
+@media (min-width: 901px) and (min-height: 541px) {
+  html.is-desktop-device #stage-04-exodo-hermes .exodo-bg-layer { isolation: isolate; }
+  html.is-desktop-device #stage-04-exodo-hermes:not(.stage-away) .exodo-bg-glow-cutout { will-change: filter, opacity; }
+}
+
 @keyframes exodoOpticalGlowPulse {
   0% {
     opacity: 0.72;

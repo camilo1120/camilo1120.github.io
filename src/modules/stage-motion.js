@@ -51,16 +51,23 @@ export function setupStageMotion(sections, jumpToStage, getDestination) {
     if (selector) el.querySelectorAll(selector).forEach((child, i) => reveal(child, 11, i * 25));
   };
   if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(entries => {
+    // Some snap positions leave a fractional pixel of an adjacent section.
+    // Pause its CSS animations without changing the original trigger on other stages.
+    const scoped = new Set(["stage-02-lofi-room", "stage-06-moon-assistant", "stage-04-exodo-hermes"]);
+    const observe = threshold => new IntersectionObserver(entries => {
       for (const e of entries) {
-        if (e.isIntersecting) enter(e.target);
+        if (e.isIntersecting && e.intersectionRatio >= threshold) enter(e.target);
         else {
           visible.delete(e.target);
           pause(e.target);
         }
       }
+    }, {threshold});
+    const observer = observe(0), edges = observe(.002);
+    sections.forEach(el => {
+      pause(el);
+      (scoped.has(el.id) ? edges : observer).observe(el);
     });
-    sections.forEach(el => { pause(el); observer.observe(el); });
   } else sections.forEach(enter);
   document.addEventListener("visibilitychange", () => sections.forEach(pause));
 

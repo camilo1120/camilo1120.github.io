@@ -8,6 +8,8 @@
     "build": "vite build",
     "test": "node scripts/verify-build.mjs",
     "harness": "node scripts/portfolio-harness.mjs",
+    "harness:parity": "node scripts/check-scene-parity.mjs",
+    "harness:compare-scenes": "node scripts/compare-scene-performance.mjs",
     "harness:perf": "node scripts/check-stage-performance.mjs",
     "harness:room": "node scripts/check-room.mjs",
     "harness:cover": "node scripts/check-cover.mjs",

@@ -304,7 +304,9 @@ export class HermesStageController {
       const scrollRoot = document.getElementById("portfolio-scroll-container") || null;
       const obs = new IntersectionObserver(
         ([entry]) => {
-          this.isVisible = entry.isIntersecting;
+          // isIntersecting can remain true for a zero-area edge touching the
+          // root. Do not keep the Canvas loop alive when another stage starts.
+          this.isVisible = entry.isIntersecting && entry.intersectionRatio >= .002;
           if (this.isVisible && document.visibilityState === "visible") {
             this.handleResize();
             if (!this.hasPlayedEntrance) {
@@ -322,7 +324,7 @@ export class HermesStageController {
             }
           }
         },
-        { root: scrollRoot, threshold: 0.05 }
+        { root: scrollRoot, threshold: 0.002 }
       );
       obs.observe(this.stageEl);
     } else {
@@ -444,8 +446,26 @@ export class HermesStageController {
     if (!this.canvas || !this.stageEl) return;
     const rect = this.stageEl.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(1280000 / Math.max(1, rect.width * rect.height)));
-    this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-    this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    const width = Math.max(1, Math.floor(rect.width * dpr));
+    const height = Math.max(1, Math.floor(rect.height * dpr));
+    const rasterChanged = this.canvas.width !== width || this.canvas.height !== height || this.dpr !== dpr;
+    if (rasterChanged) {
+      this.canvas.width = width;
+      this.canvas.height = height;
+      // The second per-row sine is independent of time. Cache one cycle's
+      // sine/cosine samples when the backing store changes.
+      const rowStep = 7 * dpr;
+      for (const col of this.dataColumns) {
+        const rows = Math.ceil((col.length * height) / rowStep) + 2;
+        col.rowSin = new Float64Array(rows);
+        col.rowCos = new Float64Array(rows);
+        for (let row = 0; row < rows; row++) {
+          const angle = row * rowStep * 0.09;
+          col.rowSin[row] = Math.sin(angle);
+          col.rowCos[row] = Math.cos(angle);
+        }
+      }
+    }
     this.dpr = dpr;
   }
 
@@ -497,17 +517,23 @@ export class HermesStageController {
 
     // 2. Columnas verticales de matriz de datos / glitch óptico (referencia web #1)
     ctx.save();
+    const rowStep = 7 * dpr;
+    const rowHeight = 3 * dpr;
+    const timePhase = t * 2;
     for (const col of this.dataColumns) {
       const cx = col.x * w - parX * 0.4;
       const topY = ((col.yStart + t * col.speed * 0.12) % 0.85) * h;
       const colH = col.length * h;
-      const step = 7 * dpr;
+      const startSin = Math.sin(topY * 0.09);
+      const startCos = Math.cos(topY * 0.09);
+      const phase = col.phase * 3 + timePhase;
       const pulse = 0.55 + 0.45 * Math.sin(t * 1.9 + col.phase);
       ctx.fillStyle = `rgba(182, 204, 255, ${(col.alpha * pulse).toFixed(3)})`;
-      for (let y = topY; y < topY + colH; y += step) {
-        if (Math.sin(y * 0.13 + col.phase * 3 + t * 2) > -0.15) {
-          const bw = (2 + (Math.abs(Math.sin(y * 0.09)) > 0.7 ? 2.5 : 0)) * dpr;
-          ctx.fillRect(cx, y % h, bw, 3 * dpr);
+      for (let row = 0, y = topY; y < topY + colH; row++, y += rowStep) {
+        if (Math.sin(y * 0.13 + phase) > -0.15) {
+          const sinY = startSin * col.rowCos[row] + startCos * col.rowSin[row];
+          const bw = (2 + (Math.abs(sinY) > 0.7 ? 2.5 : 0)) * dpr;
+          ctx.fillRect(cx, y % h, bw, rowHeight);
         }
       }
     }

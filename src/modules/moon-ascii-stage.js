@@ -1049,6 +1049,16 @@ class AsciiEyesRenderer {
     this.blink = { next: 2 + Math.random() * 2, start: -1, double: false };
     this.lastFrame = 0;
     this.animationFrame = 0;
+    this.eyeIndexByColumn = new Uint8Array(0);
+    this.irisIndexByCell = new Uint8Array(0);
+    this.onDocumentVisibilityChange = () => {
+      if (document.visibilityState === "visible") this.start();
+      else this.stop();
+    };
+    document.addEventListener(
+      "visibilitychange",
+      this.onDocumentVisibilityChange
+    );
 
     this.reference = new Image();
     this.reference.decoding = "async";
@@ -1094,6 +1104,8 @@ class AsciiEyesRenderer {
     if (!width || !height) return;
 
     const dpr = Math.min(1.6, window.devicePixelRatio || 1);
+    if (this.width === width && this.height === height && this.dpr === dpr) return;
+    this.dpr = dpr;
     this.canvas.width = Math.round(width * dpr);
     this.canvas.height = Math.round(height * dpr);
     this.context.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1116,23 +1128,87 @@ class AsciiEyesRenderer {
   }
 
   start() {
+    if (
+      this.animationFrame ||
+      !this.visible ||
+      document.visibilityState !== "visible"
+    ) return;
+
     const render = (timestamp) => {
-      this.animationFrame = window.requestAnimationFrame(render);
+      this.animationFrame = 0;
       if (!this.visible || document.visibilityState !== "visible") return;
+      this.animationFrame = window.requestAnimationFrame(render);
       const frameInterval = this.compact ? 1000 / 24 : 1000 / 45;
-      if (timestamp - this.lastFrame < frameInterval) return;
-      this.lastFrame = timestamp;
-      this.draw(timestamp / 1000);
+      if (timestamp - this.lastFrame >= frameInterval) {
+        this.lastFrame = timestamp;
+        this.draw(timestamp / 1000);
+      }
     };
     this.animationFrame = window.requestAnimationFrame(render);
   }
 
+  stop() {
+    if (!this.animationFrame) return;
+    window.cancelAnimationFrame(this.animationFrame);
+    this.animationFrame = 0;
+  }
+
   setVisible(visible) {
-    this.visible = visible;
+    const nextVisible = Boolean(visible);
+    if (this.visible === nextVisible) return;
+    this.visible = nextVisible;
+    if (nextVisible) this.start();
+    else this.stop();
   }
 
   dispose() {
-    window.cancelAnimationFrame(this.animationFrame);
+    this.visible = false;
+    this.stop();
+    document.removeEventListener(
+      "visibilitychange",
+      this.onDocumentVisibilityChange
+    );
+  }
+
+  buildEyeLookups() {
+    if (!this.columns || !this.rows || !this.eyeCenters.length) return;
+
+    const eyeIndexByColumn = new Uint8Array(this.columns);
+    for (let column = 0; column < this.columns; column += 1) {
+      const targetU = (column + 0.5) / this.columns;
+      const eyeIndex = this.eyeCenters.findIndex(
+        (eye) => Math.abs(targetU - eye.x) < this.artRect.width * 0.235
+      );
+      eyeIndexByColumn[column] = eyeIndex + 1;
+    }
+
+    const irisRx = this.artRect.width * 0.096;
+    const irisRy = this.artRect.height * 0.168;
+    const irisIndexByCell = new Uint8Array(this.columns * this.rows);
+    const irisFalloff = new Float64Array(irisIndexByCell.length);
+    const seeds = new Float64Array(irisIndexByCell.length);
+    for (let row = 0; row < this.rows; row += 1) {
+      const targetV = (row + 0.5) / this.rows;
+      const rowStart = row * this.columns;
+      for (let column = 0; column < this.columns; column += 1) {
+        const targetU = (column + 0.5) / this.columns;
+        const cell = rowStart + column;
+        seeds[cell] = hash(column * 1.37, row * 2.41);
+        const irisIndex = this.eyeCenters.findIndex((candidate) => {
+          const dx = (targetU - candidate.x) / irisRx;
+          const dy = (targetV - candidate.irisY) / irisRy;
+          const d2 = dx * dx + dy * dy;
+          if (d2 >= 1) return false;
+          irisFalloff[cell] = Math.pow(1 - d2, 0.72);
+          return true;
+        });
+        irisIndexByCell[rowStart + column] = irisIndex + 1;
+      }
+    }
+    this.cellSeeds = seeds;
+    this.irisFalloff = irisFalloff;
+    this.eyeIndexByColumn = eyeIndexByColumn;
+    this.irisIndexByCell = irisIndexByCell;
   }
 
   buildCharacterPortrait() {
@@ -1198,6 +1274,7 @@ class AsciiEyesRenderer {
             this.artRect.height,
       };
     });
+    this.buildEyeLookups();
 
     this.scratchContext.fillStyle = "#ffffff";
     this.scratchContext.fillRect(0, 0, this.columns, this.rows);
@@ -1324,14 +1401,6 @@ class AsciiEyesRenderer {
     return closure;
   }
 
-  getEyeAt(x) {
-    return (
-      this.eyeCenters.find(
-        (eye) => Math.abs(x - eye.x) < this.artRect.width * 0.235
-      ) ?? null
-    );
-  }
-
   drawClosedLids(closure) {
     if (closure < 0.58) return;
     const context = this.context;
@@ -1388,7 +1457,7 @@ class AsciiEyesRenderer {
       return baseChar;
     }
 
-    const cellSeed = hash(column * 1.37, row * 2.41);
+    const cellSeed = this.cellSeeds[row * this.columns + column];
     const isNearCursor = !this.compact && cursorDist < 0.15;
     const isSpeakingOrThinking = this.mood.speaking || this.mood.thinking;
 
@@ -1433,8 +1502,6 @@ class AsciiEyesRenderer {
     context.clearRect(0, 0, this.width, this.height);
     if (!this.glyphs.length) return;
 
-    const irisRx = this.artRect.width * 0.096;
-    const irisRy = this.artRect.height * 0.168;
     const blinkOpen = Math.max(0.045, 1 - closure);
     // Micro-paralaje orgánico de cejas/párpados para dar vida real al seguir el cursor
     const headShiftU = this.gaze.x * this.artRect.width * 0.011;
@@ -1442,9 +1509,12 @@ class AsciiEyesRenderer {
 
     for (let row = 0; row < this.rows; row += 1) {
       const targetV = (row + 0.5) / this.rows;
+      const rowStart = row * this.columns;
       for (let column = 0; column < this.columns; column += 1) {
         const targetU = (column + 0.5) / this.columns;
-        const eye = this.getEyeAt(targetU);
+        const cellIndex = rowStart + column;
+        const eyeIndex = this.eyeIndexByColumn[column] - 1;
+        const eye = eyeIndex >= 0 ? this.eyeCenters[eyeIndex] : null;
         let sampleV = targetV - headShiftV;
 
         if (eye && closure > 0.015 && targetV > 0.25 && targetV < 0.85) {
@@ -1460,18 +1530,11 @@ class AsciiEyesRenderer {
         }
 
         let sampleU = targetU - headShiftU;
-        const iris = this.eyeCenters.find((candidate) => {
-          const dx = (targetU - candidate.x) / irisRx;
-          const dy = (targetV - candidate.irisY) / irisRy;
-          return dx * dx + dy * dy < 1;
-        });
+        const irisIndex = this.irisIndexByCell[cellIndex] - 1;
+        const iris = irisIndex >= 0 ? this.eyeCenters[irisIndex] : null;
 
         if (iris) {
-          const dx = (targetU - iris.x) / irisRx;
-          const dy = (targetV - iris.irisY) / irisRy;
-          const dist2 = dx * dx + dy * dy;
-          const falloff = Math.pow(Math.max(0, 1 - dist2), 0.72);
-          // Desplazamiento claro, expresivo y simétrico del iris siguiendo el puntero en 360°
+          const falloff = this.irisFalloff[cellIndex];
           sampleU -= this.gaze.x * this.artRect.width * 0.052 * falloff;
           sampleV -= this.gaze.y * this.artRect.height * 0.046 * falloff;
 
@@ -1492,10 +1555,10 @@ class AsciiEyesRenderer {
         if (!baseCharacter || baseCharacter === " " || strength < 0.055)
           continue;
 
-        const cursorDist = Math.hypot(
-          targetU - this.pointerUV.u,
-          (targetV - this.pointerUV.v) * 0.65
-        );
+        // Only the two effects within 0.15 UV units use exact distance.
+        const dx = targetU - this.pointerUV.u;
+        const dy = (targetV - this.pointerUV.v) * 0.65;
+        const cursorDist = Math.abs(dx) > .15 || Math.abs(dy) > .15 ? 1 : Math.hypot(dx, dy);
         const character = this.resolveMutatingChar(
           baseCharacter,
           strength,
@@ -1711,6 +1774,7 @@ export class MoonAsciiStageController {
     const resizeObserver = new ResizeObserver(() => {
       this.mainEyes?.fit();
       this.compactEyes?.fit();
+      this.syncEyeVisibility();
     });
     if (this.eyesStageEl) resizeObserver.observe(this.eyesStageEl);
     if (this.compactCanvas?.parentElement) {
@@ -1911,6 +1975,15 @@ export class MoonAsciiStageController {
     });
   }
 
+  syncEyeVisibility() {
+    if (this.eyeStageVisible === undefined) return;
+    this.mainEyes?.setVisible(this.eyeStageVisible);
+    // Recheck the compact panel on responsive layout changes too.
+    const canvas = this.compactCanvas;
+    this.compactEyes?.setVisible(this.eyeStageVisible && canvas?.clientWidth > 0 &&
+      canvas.clientHeight > 0 && getComputedStyle(canvas).visibility !== "hidden");
+  }
+
   setupScrollGreetingObserver() {
     if (!this.stageEl || typeof IntersectionObserver === "undefined") return;
 
@@ -1927,10 +2000,10 @@ export class MoonAsciiStageController {
         const ratio = entry.intersectionRatio || 0;
         const activelyViewing = entry.isIntersecting && ratio >= 0.35;
         const stillInStage = entry.isIntersecting && ratio >= 0.22;
-
         this.isStageInView = stillInStage;
-        this.mainEyes?.setVisible(entry.isIntersecting);
-        this.compactEyes?.setVisible(entry.isIntersecting);
+        // Ignore zero-area and subpixel contacts at the scroll snap boundary.
+        this.eyeStageVisible = entry.isIntersecting && ratio >= .002;
+        this.syncEyeVisibility();
 
         if (activelyViewing && !this.hasAutoGreetedOnScroll) {
           // Espera 420ms para confirmar que el usuario se detuvo en Stage 08 (y no solo pasó haciendo scroll rápido)
@@ -1951,7 +2024,7 @@ export class MoonAsciiStageController {
           this.cancelPendingSpeechAndTimers();
         }
       },
-      { threshold: [0, 0.12, 0.22, 0.35, 0.55] }
+      { threshold: [0, 0.002, 0.12, 0.22, 0.35, 0.55] }
     );
 
     observer.observe(this.stageEl);

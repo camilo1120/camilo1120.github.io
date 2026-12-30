@@ -280,6 +280,13 @@ export class LofiRoom3DController {
     buildDesk(this,createDisplay);
     batchRoom(this);
     buildCharacter(this);
+    // The scene root never moves. Keep local matrices of the furniture, lights
+    // and props, while moving parents still propagate their world transforms.
+    const animated = new Set([this.camiloMesh, this.fridgeDoorPivot, ...this.pcFanRotors,
+      ...this.windowSlats.map(s => s.mesh), ...this.funkoHeads.map(h => h.mesh),
+      ...this.floatingVines.map(v => v.mesh)]);
+    this.scene.updateMatrixWorld(true);
+    this.scene.traverse(o => { if (!animated.has(o)) o.matrixAutoUpdate = false; });
     this.installRoomPan();
     this.setMode("coding");
     this.bindInteractions();
@@ -764,7 +771,11 @@ export class LofiRoom3DController {
     this.collectionPos.z = focalHeight/(2*Math.tan(this.camera.fov*Math.PI/360))-2.83;
     this.camera.updateProjectionMatrix();
     this.basePixelRatio = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(2200000 / (width * height)));
-    this.renderer.setDrawingBufferSize(width, height, this.basePixelRatio * this.resolutionScale);
+    const ratio = this.basePixelRatio * this.resolutionScale;
+    if (this.canvas.width !== Math.floor(width * ratio) || this.canvas.height !== Math.floor(height * ratio)
+        || this.renderer.getPixelRatio() !== ratio) {
+      this.renderer.setDrawingBufferSize(width, height, ratio);
+    }
     this.slowFrames = 0;
     this.fastFrames = 0;
   }
@@ -956,15 +967,17 @@ export class LofiRoom3DController {
     this.updateCamiloAnimation(elapsed);
 
     const typingSpeed = this.mode === "gaming" ? 18 : 14;
+    // Only the local Y translation of a key changes. Leave the other 15
+    // matrix entries and keys that kept the same state alone.
+    let keysChanged = false;
     for (const k of this.rgbKeyMeshes) {
-      const wave = Math.sin(elapsed * typingSpeed + k.idx * 1.7);
-      const isPressed = wave > 0.76 && this.currentPoseKey !== "thinking";
-      k.mesh.position.y = isPressed ? k.baseY - 0.024 : k.baseY;
-      k.mesh.updateMatrix();
-      this.keyBoard.setMatrixAt(k.idx,k.mesh.matrix);
+      const down = this.currentPoseKey !== "thinking" && Math.sin(elapsed * typingSpeed + k.idx * 1.7) > .76;
+      if (down === k.down) continue;
+      k.down = down;
+      this.keyBoard.instanceMatrix.array[k.idx * 16 + 13] = down ? k.baseY - .024 : k.baseY;
+      keysChanged = true;
     }
-
-    if (this.keyBoard) this.keyBoard.instanceMatrix.needsUpdate=true;
+    if (keysChanged) this.keyBoard.instanceMatrix.needsUpdate = true;
 
     for (const fh of this.funkoHeads) {
       fh.mesh.rotation.z = Math.sin(elapsed * 2.2 + fh.phase) * 0.05;

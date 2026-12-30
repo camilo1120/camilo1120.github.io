@@ -14,12 +14,19 @@ export function createDisplay(kind){
     ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
   }
   const colors=["#49e5fa","#c891fd","#ff97af","#ffd480","#aafddb"];
-  let last=-1,previous;
+  const grad=ctx.createLinearGradient(0,0,w,h);
+  grad.addColorStop(0,"#19183a");grad.addColorStop(1,"#412868");
+  let last=-1,previous,cursor;
   function update(t,mode="coding"){
     if(previous===mode&&t-last<.12)return;
     last=t;previous=mode;
-    const grad=ctx.createLinearGradient(0,0,w,h);
-    grad.addColorStop(0,"#19183a");grad.addColorStop(1,"#412868");
+    // Only the caret blinks on the vertical screen. Reuse its pixels and
+    // skip the texture upload unless the sampled frame actually changes.
+    if(portrait){
+      const on=t%1<.6;
+      if(on===cursor)return;
+      cursor=on;
+    }
     rect(0,0,w,h,grad);
     rect(0,0,w,23,"#4b428c");
     for(let i=0;i<3;i++)circle(12+14*i,12,4,colors[i+2]);

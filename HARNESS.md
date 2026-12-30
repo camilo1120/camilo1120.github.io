@@ -107,3 +107,20 @@ Si otra tarea cambia intencionalmente el alcance, define qué debe quedar intact
 2. Crea una función de prueba junto a `verifyLogos`. Llámala con `check` desde `exercise` y usa los identificadores reales del DOM.
 3. Comprueba que la prueba detecte el fallo en una copia temporal. Repite la ejecución sobre el cambio y revisa las capturas en los tres perfiles.
 4. Registra el punto de partida, los archivos cambiados, las pruebas y las limitaciones al entregar la copia. El informe y las imágenes son evidencias de esa ejecución y pueden renovarse con el mismo comando.
+
+## Revisión local de los stages 08, 09 y 12
+
+La referencia es la compilación limpia de `2f32738`. Guarda esa carpeta de distribución fuera de la copia en edición. Ambas versiones se sirven solo en 127.0.0.1. Los siguientes comandos suponen una referencia en `../perf-0812-base`. Ajusta la ruta si la guardaste en otra ubicación.
+
+```sh
+npm run build
+npm run harness:room
+npm run harness:all -- --from 7 --to 13 --out output/playwright/neighbors
+npm run harness:parity -- --before ../perf-0812-base
+npm run harness:compare-scenes -- --before ../perf-0812-base --rounds 2
+```
+
+- La comparación ejecuta Chrome en serie con contextos independientes y alterna el orden de las compilaciones. Toma muestras al entrar en 08, 09, 10, 12, 13 y volver al 08. En la copia detecta lienzos sin dibujo visible, trabajo de canvas con menos de un píxel de la sección visible, errores de página y animaciones CSS que no se pausan. Para inspeccionar solo una compilación usa `--single --after dist`.
+- El p95 mide intervalos entre llamadas de animación del navegador. Las tasas por canvas cuentan intervalos que contienen operaciones de dibujo. Los dos indicadores varían con la carga de la CPU y de la GPU. No abras dos pruebas gráficas simultáneas. El móvil se emula con un viewport de 390 × 844 a 2×.
+- La prueba de paridad compara las cinco poses y sus coordenadas, una secuencia de matrices de la habitación, imágenes del parpadeo y de la interfaz de Éxodo en instantes fijos, y las curvas del resplandor. Los accesos a los controladores se agregan únicamente en las rutas locales de la prueba. No compara píxel a píxel la página completa con animaciones aleatorias.
+- Si cambias las poses, conserva los PNG originales y codifica copias WebP sin pérdida con la opción de preservación de RGB transparente (por ejemplo, `cwebp -lossless -exact -m 6 -q 100`). Ejecuta `node scripts/prepare-room-outlines.mjs` antes de compilar. Verifica que WebP y PNG tengan los mismos datos RGBA y genera los contornos del personaje sin necesidad de leer los píxeles en el navegador.
