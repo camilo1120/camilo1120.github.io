@@ -1,12 +1,5 @@
-// ============================================================================
-// STAGE 15: CAMILO SENTADO — RIG 2.5D POR CAPAS RECORTADAS (PUPPET ENGINE)
-// Duplica y anima las 4 capas limpias recortadas de la ilustración original:
-//   1) Zapatilla trasera (contra-pulso al ritmo)
-//   2) Hoodie + Pantalón (respiración squash & stretch suave)
-//   3) Zapatilla frontal (zapateo rítmico con pivote en el talón)
-//   4) Cabeza + Gafas + Mano en mentón (pivote anatómico en cuello/muñeca)
-//   5) Parpadeo natural + destellos en lentes + notas musicales + silbido WebAudio
-// ============================================================================
+// Stage 15. Animate registered parts of the original contact illustration.
+import {createContactPuppet} from './contact-puppet.js';
 
 const LINK_TARGETS = {
   wa: {
@@ -59,12 +52,9 @@ const LINK_ORDER = ['wa', 'li', 'gh', 'ig'];
 const NOTE_GLYPHS = ['♪', '♫', '♬', '♩'];
 const NOTE_COLORS = ['#38bdf8', '#4ade80', '#facc15', '#ff4d6d', '#c084fc'];
 
-const LAYER_URLS = {
-  backShoe: '/assets/stage11-layers/layer-back-sneaker.png',
-  body: '/assets/stage11-layers/layer-body-hoodie.png',
-  frontShoe: '/assets/stage11-layers/layer-front-sneaker.png',
-  head: '/assets/stage11-layers/layer-head-hand.png',
-};
+const GAZE = { wa: [.45, -.58], li: [.96, -.42], gh: [.42, .8], ig: [.94, .61] };
+const clamp = x => Math.max(-1, Math.min(1, x));
+const smooth = x => x*x*(3-2*x);
 
 export function initStage11CamiloWatcher({ soundEngine } = {}) {
   const section = document.getElementById('stage-11-contact');
@@ -77,9 +67,10 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
   const btnWhistle = document.getElementById('btn-stage11-whistle');
   const btnNextLink = document.getElementById('btn-stage11-next-link');
 
-  if (!section || !canvas) return null;
+  if (!section || !canvas || !fallbackImg) return null;
 
   const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
   const stickers = Array.from(
     section.querySelectorAll('.holo-contact-sticker[data-sticker-id]')
   );
@@ -108,24 +99,80 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
   const airRings = [];
   let lastNoteSpawn = 0;
 
-  // Cargar las 4 capas recortadas del personaje + fallback completo
-  const layers = {};
-  let loadedCount = 0;
-  let layersReady = false;
-  const layerKeys = Object.keys(LAYER_URLS);
-
-  layerKeys.forEach((k) => {
-    const img = new Image();
-    img.onload = () => {
-      loadedCount += 1;
-      if (loadedCount === layerKeys.length) {
-        layersReady = true;
-        if (fallbackImg) fallbackImg.classList.add('is-canvas-ready');
+  let puppet, lastDraw = 0, beatPhase = 0, boost = 0;
+  let xLook = .45, yLook = -.58, lastChange = -1000;
+  let hasDrawn = false;
+  let isStageVisible = false, watcherRafId = 0;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const pointer = { x: 0, y: 0, until: 0, pending: false };
+  // A direct review link should show Camilo even when mobile stacks the card
+  // grid above the illustration. Stop aligning as soon as the visitor acts.
+  if (location.hash === '#stage-11-contact' || location.hash === '#stage11-camilo-rig') {
+    const guard = new AbortController();
+    const stop = () => guard.abort();
+    for (const type of ['pointerdown','touchstart','wheel','keydown','hashchange'])
+      window.addEventListener(type,stop,{passive:true,signal:guard.signal});
+    const align = () => {
+      if (guard.signal.aborted) return;
+      const board=section.querySelector('.stage11-stickers-board');
+      const scroller=document.getElementById('portfolio-scroll-container');
+      const inset=document.getElementById('mobile-game-hud')?.getBoundingClientRect().bottom || 0;
+      if (board && scroller && inset>0) {
+        const shelf=board.getBoundingClientRect();
+        const figure=canvas.getBoundingClientRect();
+        const top=Math.min(shelf.top,figure.top), bottom=Math.max(shelf.bottom,figure.bottom);
+        const gap=innerHeight-inset-(bottom-top);
+        // If both fit, show all four links with the character. On shorter
+        // phones prioritize the figure, leaving the cards one swipe above.
+        const delta=gap>=0 ? top-inset-gap/2 : figure.bottom-innerHeight+12;
+        scroller.scrollBy({top:delta,behavior:'instant'});
+        return;
       }
+      const tall = section.getBoundingClientRect().height > innerHeight+10;
+      (tall ? canvas : section).scrollIntoView({behavior:'instant',block:tall?'center':'start'});
     };
-    img.src = LAYER_URLS[k];
-    layers[k] = img;
-  });
+    requestAnimationFrame(align);
+    document.fonts.ready.then(align);
+    const timer = setTimeout(() => { align(); stop(); }, 1900);
+    guard.signal.addEventListener('abort',() => clearTimeout(timer),{once:true});
+  }
+  const schedule = () => {
+    if (!watcherRafId && puppet && isStageVisible && !document.hidden)
+      watcherRafId = requestAnimationFrame(renderFrame);
+  };
+  const pause = () => {
+    cancelAnimationFrame(watcherRafId);
+    watcherRafId = lastDraw = 0;
+    pointer.until = 0;
+  };
+  const fit = () => {
+    const scale = Math.round(Math.min(2, Math.max(1.5, window.devicePixelRatio || 1))*20)/20;
+    if (canvas.width !== 400*scale || canvas.height !== 360*scale) {
+      canvas.width = Math.round(400*scale);
+      canvas.height = Math.round(360*scale);
+      schedule();
+    }
+  };
+  fit();
+  window.addEventListener('resize', fit, {passive:true});
+  // Share the fallback's decode. Keep the still visible until the first successful draw.
+  const load = () => {
+    if (!puppet && fallbackImg.naturalWidth) {
+      puppet = createContactPuppet(fallbackImg);
+      schedule();
+    }
+  };
+  if (fallbackImg.complete) load();
+  else fallbackImg.addEventListener('load', load, {once:true});
+
+  section.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || !isStageVisible || reduced.matches || isHoverLocked) return;
+    pointer.clientX=e.clientX;
+    pointer.clientY=e.clientY;
+    pointer.pending=true;
+    pointer.until = performance.now()+1250;
+  }, {passive:true});
+  section.addEventListener('pointerleave', () => { pointer.until=0; });
 
   function triggerBlink(now = performance.now()) {
     blinkStartAt = now;
@@ -135,7 +182,10 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
   function setGazeTarget(key, { fromHover = false, burstNotes = false } = {}) {
     const target = LINK_TARGETS[key];
     if (!target) return;
+    if (activeKey !== key) lastChange = performance.now();
     activeKey = key;
+    pointer.until = 0;
+    schedule();
     currentLinkIdx = LINK_ORDER.indexOf(key);
     if (currentLinkIdx < 0) currentLinkIdx = 0;
 
@@ -156,7 +206,7 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
       el.classList.toggle('is-camilo-gazing', id === key);
     });
 
-    if (burstNotes) {
+    if (burstNotes && !reduced.matches) {
       spawnWhistleBurst(4, target.accent);
       triggerBlink();
     }
@@ -165,19 +215,43 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     }
   }
 
+  // The whistle uses a finite palette. Rasterize each glyph/colour once,
+  // then scale its small sprite rather than stroke & lay out text per frame.
+  const noteSprites = new Map();
+  function noteSprite(glyph,color) {
+    const key=glyph+color;
+    if (!noteSprites.has(key)) {
+      const tile=document.createElement('canvas');
+      tile.width=tile.height=80;
+      const brush=tile.getContext('2d');
+      brush.font='900 48px "Chakra Petch",sans-serif';
+      brush.textAlign='center';
+      brush.textBaseline='middle';
+      brush.lineJoin='round';
+      brush.lineWidth=10;
+      brush.strokeStyle='#090612';
+      brush.strokeText(glyph,40,40);
+      brush.fillStyle=color;
+      brush.fillText(glyph,40,40);
+      noteSprites.set(key,tile);
+    }
+    return noteSprites.get(key);
+  }
+
   function spawnWhistleNote(customColor = null, fast = false) {
     const glyph = NOTE_GLYPHS[Math.floor(Math.random() * NOTE_GLYPHS.length)];
     const color =
       customColor || NOTE_COLORS[Math.floor(Math.random() * NOTE_COLORS.length)];
     const target = LINK_TARGETS[activeKey] || LINK_TARGETS.wa;
 
+    if(whistleNotes.length>=20)whistleNotes.shift();
+    if(airRings.length>=10)airRings.shift();
     whistleNotes.push({
-      x: 206 + (Math.random() * 14 - 7),
-      y: 136 + (Math.random() * 10 - 5),
+      x: 212 + (Math.random() * 14 - 7),
+      y: 145 + (Math.random() * 10 - 5),
       vx: (fast ? 1.55 : 0.95) + Math.random() * 0.75,
       vy: -(fast ? 1.25 : 0.78) - Math.random() * 0.55 + target.rayAngle * 0.7,
-      glyph,
-      color,
+      sprite: noteSprite(glyph,color),
       size: 19 + Math.random() * 7,
       phase: Math.random() * Math.PI * 2,
       life: 0,
@@ -185,8 +259,8 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     });
 
     airRings.push({
-      x: 198,
-      y: 139,
+      x: 193,
+      y: 149,
       vx: 0.9 + Math.random() * 0.35,
       vy: -0.35 + target.rayAngle * 0.45,
       r: 3,
@@ -198,8 +272,10 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
   }
 
   function spawnWhistleBurst(count = 6, accentColor = null) {
+    if (reduced.matches) return;
     for (let i = 0; i < count; i++) {
       setTimeout(() => {
+        if (!isStageVisible || document.hidden || reduced.matches) return;
         spawnWhistleNote(i % 2 === 0 ? accentColor : null, true);
       }, i * 75);
     }
@@ -209,6 +285,8 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
   function playWhistleMelody() {
     const nowMs = performance.now();
     whistleBoostUntil = nowMs + 2600;
+    lastChange = nowMs;
+    schedule();
     clickBounceUntil = nowMs + 520;
     triggerBlink(nowMs);
     const target = LINK_TARGETS[activeKey] || LINK_TARGETS.wa;
@@ -311,7 +389,7 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     rigBox.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        playWhistleMelody();
+        if (!e.repeat) rigBox.click();
       }
     });
   }
@@ -323,110 +401,78 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     whistleNotes[i].y -= i * 18;
   }
 
-  // Observador de visibilidad para ahorrar 100% GPU cuando está fuera de pantalla
-  let isStageVisible = false;
-  let watcherRafId = 0;
-  const contactSection = document.getElementById('stage-11-contact') || canvas;
-  const scrollRoot = document.getElementById('portfolio-scroll-container') || null;
-  const resumeWatcherLoop = () => {
-    if (!watcherRafId && isStageVisible && document.visibilityState === 'visible') {
-      watcherRafId = requestAnimationFrame(renderFrame);
+  function syncVisibility() {
+    pause();
+    if (isStageVisible && !document.hidden) {
+      lastAutoSwitch = performance.now();
+      nextBlinkAt = lastAutoSwitch + 1750;
+      schedule();
     }
-  };
-  if ('IntersectionObserver' in window && contactSection) {
-    new IntersectionObserver(
-      ([entry]) => {
-        isStageVisible = entry.isIntersecting;
-        if (isStageVisible) {
-          resumeWatcherLoop();
-        } else if (watcherRafId) {
-          cancelAnimationFrame(watcherRafId);
-          watcherRafId = 0;
-        }
-      },
-      { root: scrollRoot, threshold: 0.03 }
-    ).observe(contactSection);
-  } else {
-    isStageVisible = true;
   }
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      resumeWatcherLoop();
-    } else if (watcherRafId) {
-      cancelAnimationFrame(watcherRafId);
-      watcherRafId = 0;
-    }
-  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      const entry=entries.at(-1);
+      isStageVisible = entry.isIntersecting && entry.intersectionRatio >= .002;
+      syncVisibility();
+    }, {root:document.getElementById('portfolio-scroll-container'),threshold:.002}).observe(canvas);
+  } else isStageVisible = true;
+  document.addEventListener('visibilitychange',syncVisibility);
+  reduced.addEventListener('change',syncVisibility);
 
-  // Render Loop 60fps — Rig Jerárquico 2.5D por Capas + Parpadeo + Zapateo + Notas
   function renderFrame(now) {
-    if (!isStageVisible || document.visibilityState !== 'visible') {
-      watcherRafId = 0;
-      return;
+    watcherRafId=0;
+    if (!isStageVisible || document.hidden || !puppet) return;
+    const still=reduced.matches;
+    if (!still) {
+      schedule();
+      if (lastDraw && now-lastDraw < 1000/60-1) return;
     }
-    watcherRafId = requestAnimationFrame(renderFrame);
-
-    if (!isHoverLocked && now - lastAutoSwitch > 3600) {
-      const nextIdx = (currentLinkIdx + 1) % LINK_ORDER.length;
-      setGazeTarget(LINK_ORDER[nextIdx], { fromHover: false, burstNotes: false });
+    const dt=lastDraw ? Math.min(50,now-lastDraw) : 1000/60;
+    lastDraw=now;
+    const frames=dt*.06;
+    if (!still && !isHoverLocked && now-lastAutoSwitch>3600)
+      setGazeTarget(LINK_ORDER[(currentLinkIdx+1)%LINK_ORDER.length]);
+    if (!still && now>=nextBlinkAt) triggerBlink(now);
+    const elapsed=now-blinkStartAt;
+    blinkPhase=still||!blinkStartAt||elapsed<0||elapsed>=245 ? 0 :
+      elapsed<81?smooth(elapsed/81):elapsed<116?1:1-smooth((elapsed-116)/129);
+    const isBoosted=!still&&now<whistleBoostUntil;
+    const target=LINK_TARGETS[activeKey];
+    const [tx,ty]=GAZE[activeKey];
+    const follow=!isHoverLocked && !still && now<pointer.until;
+    // Eyes arrive first, head follows, the fringe settles last.
+    if(follow&&pointer.pending){
+      const r=canvas.getBoundingClientRect();
+      pointer.x=clamp((pointer.clientX-r.left-r.width*.37)/(r.width*.58));
+      pointer.y=clamp((pointer.clientY-r.top-r.height*.33)/(r.height*.46));
+      pointer.pending=false;
     }
-
-    if (now >= nextBlinkAt) {
-      triggerBlink(now);
+    const lead=still?1:1-Math.exp(-dt/62), settle=still?1:1-Math.exp(-dt/187);
+    xLook+=((follow?pointer.x:tx)-xLook)*lead;
+    yLook+=((follow?pointer.y:ty)-yLook)*lead;
+    const tiltGoal=follow?yLook*.06:target.targetTilt*.72;
+    const lag=tiltGoal-curTilt;
+    curTilt+=lag*settle;
+    curLeanX+=((follow?xLook*5:target.targetLeanX)-curLeanX)*settle;
+    curBobY+=((follow?yLook*4:target.targetBobY)-curBobY)*settle;
+    curRayAngle+=(target.rayAngle-curRayAngle)*settle;
+    if (!still && now-lastNoteSpawn>(isBoosted?240:600)) {
+      lastNoteSpawn=now;
+      spawnWhistleNote(Math.random()>.45?target.accent:null,isBoosted);
     }
-    const blinkElapsed = now - blinkStartAt;
-    if (blinkElapsed >= 0 && blinkElapsed < 175) {
-      blinkPhase = Math.sin((blinkElapsed / 175) * Math.PI);
-    } else {
-      blinkPhase = 0;
-    }
-
-    const isBoosted = now < whistleBoostUntil;
-    const spawnInterval = isBoosted ? 240 : 600;
-    if (now - lastNoteSpawn > spawnInterval) {
-      lastNoteSpawn = now;
-      const target = LINK_TARGETS[activeKey] || LINK_TARGETS.wa;
-      spawnWhistleNote(Math.random() > 0.45 ? target.accent : null, isBoosted);
-    }
-
-    const t = now * 0.001;
-    const target = LINK_TARGETS[activeKey] || LINK_TARGETS.wa;
-
-    curTilt += (target.targetTilt - curTilt) * 0.095;
-    curLeanX += (target.targetLeanX - curLeanX) * 0.095;
-    curBobY += (target.targetBobY - curBobY) * 0.095;
-    curRayAngle += (target.rayAngle - curRayAngle) * 0.095;
-
-    const W = canvas.width;
-    const H = canvas.height;
-    ctx.clearRect(0, 0, W, H);
-
-    // Ritmo lo-fi para cabeza, respiración y zapateo de zapatillas
-    const speedMult = isBoosted ? 7.4 : 4.2;
-    const ampMult = isBoosted ? 1.48 : 1.0;
-    const beatSin = Math.sin(t * speedMult);
-    const beatCos = Math.cos(t * speedMult * 0.5);
-    const breathSin = Math.sin(t * 2.4);
-
-    // Rebote elástico al hacer clic
-    let popScaleX = 1;
-    let popScaleY = 1;
-    if (now < clickBounceUntil) {
-      const p = 1 - (clickBounceUntil - now) / 520;
-      const spring = Math.sin(p * Math.PI * 3) * Math.exp(-p * 4.5) * 0.065;
-      popScaleX = 1 + spring;
-      popScaleY = 1 - spring;
-    }
-
-    const headAngle = curTilt + beatSin * 0.072 * ampMult;
-    const headShiftX = curLeanX * 0.72 + beatCos * 2.8 * ampMult;
-    const headShiftY = curBobY * 0.65 + Math.abs(beatSin) * 3.8 * ampMult + breathSin * 1.4;
-    const bodyScaleX = (1 + breathSin * 0.015) * popScaleX;
-    const bodyScaleY = (1 - breathSin * 0.018) * popScaleY;
-    const frontShoeRot = -Math.max(0, beatSin) * 0.135 * ampMult;
-    const frontShoeLift = -Math.max(0, beatSin) * 4.2 * ampMult;
-    const backShoeRot = -Math.max(0, -beatSin) * 0.075 * ampMult;
-
+    boost+=((isBoosted?1:0)-boost)*(1-Math.exp(-dt/140));
+    if(!still) beatPhase=(beatPhase+dt*.001*(4.2+boost*3.2))%(2*Math.PI);
+    const beatSin=still?0:Math.sin(beatPhase);
+    const t=still?0:now*.001;
+    const breath=still?0:Math.sin(t*2.4);
+    const p=still?1:Math.min(1,Math.max(0,(now-lastChange)/580));
+    const spring=Math.sin(p*Math.PI)*Math.exp(-p*1.22);
+    const click=still?0:Math.max(0,(clickBounceUntil-now)/520);
+    const tap=Math.sin(click*Math.PI*2)*click;
+    const headShiftX=curLeanX*.27;
+    const headShiftY=curBobY*.22+Math.abs(beatSin)*1.6;
+    ctx.setTransform(canvas.width/400,0,0,canvas.height/360,0,0);
+    ctx.clearRect(0,0,400,360);
     // 0. Sombra de piso reactiva al pulso con halo neón del link activo
     ctx.save();
     const ringPulse = 1 + Math.max(0, beatSin) * 0.04;
@@ -439,139 +485,15 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     ctx.stroke();
     ctx.restore();
 
-    // Dibujar Rig Jerárquico de 4 Capas Recortadas (331x332 mapeado a 306x307 en (24, 30))
-    if (layersReady) {
-      const drawW = 306;
-      const drawH = 307;
-      const baseX = 24;
-      const baseY = 30;
-      const sx = drawW / 331;
-      const sy = drawH / 332;
-
-      // CAPA 1: ZAPATILLA TRASERA (contra-pulso en el talón trasero)
-      const backPivotX = baseX + 258 * sx;
-      const backPivotY = baseY + 306 * sy;
-      ctx.save();
-      ctx.translate(backPivotX, backPivotY);
-      ctx.rotate(backShoeRot);
-      ctx.drawImage(
-        layers.backShoe,
-        baseX - backPivotX,
-        baseY - backPivotY,
-        drawW,
-        drawH
-      );
-      ctx.restore();
-
-      // CAPA 2: HOODIE + BRAZOS + PANTALÓN (respiración suave desde cadera)
-      const hipPivotX = baseX + 148 * sx;
-      const hipPivotY = baseY + 305 * sy;
-      ctx.save();
-      ctx.translate(hipPivotX, hipPivotY);
-      ctx.scale(bodyScaleX, bodyScaleY);
-      ctx.rotate(breathSin * 0.012);
-      ctx.drawImage(
-        layers.body,
-        baseX - hipPivotX,
-        baseY - hipPivotY,
-        drawW,
-        drawH
-      );
-      ctx.restore();
-
-      // CAPA 3: ZAPATILLA FRONTAL ADIDAS (zapateo limpio pivoteando en talón)
-      const shoePivotX = baseX + 150 * sx;
-      const shoePivotY = baseY + 308 * sy;
-      ctx.save();
-      ctx.translate(shoePivotX, shoePivotY + frontShoeLift);
-      ctx.rotate(frontShoeRot);
-      ctx.drawImage(
-        layers.frontShoe,
-        baseX - shoePivotX,
-        baseY - shoePivotY,
-        drawW,
-        drawH
-      );
-      ctx.restore();
-
-      // CAPA 4: CABEZA + GAFAS + MANO EN MENTÓN (pivote en cuello/muñeca)
-      const neckPivotX = baseX + 152 * sx;
-      const neckPivotY = baseY + 162 * sy;
-      ctx.save();
-      ctx.translate(neckPivotX + headShiftX, neckPivotY + headShiftY);
-      ctx.rotate(headAngle);
-      ctx.scale(popScaleX, popScaleY);
-      ctx.drawImage(
-        layers.head,
-        baseX - neckPivotX,
-        baseY - neckPivotY,
-        drawW,
-        drawH
-      );
-
-      // CAPA 5A: DESTELLO DE LENTES SUTIL + PÁRPADOS ANIMADOS AL PARPADEAR
-      // Coordenadas locales exactas de ojos en sprite 331x332:
-      // Ojo izq: (117, 111) r=(17, 20), Ojo der: (164, 96) r=(14, 18), inclinación gafas -14deg
-      const leftEyeX = baseX - neckPivotX + 117 * sx;
-      const leftEyeY = baseY - neckPivotY + 111 * sy;
-      const rightEyeX = baseX - neckPivotX + 164 * sx;
-      const rightEyeY = baseY - neckPivotY + 96 * sy;
-
-      // Brillo ocular vivo (sigue ligeramente el ritmo)
-      if (blinkPhase < 0.5) {
-        const glintPulse = 0.65 + 0.35 * Math.sin(t * 5.2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${glintPulse.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(leftEyeX + 3.5, leftEyeY - 5.5, 2.3, 0, Math.PI * 2);
-        ctx.arc(rightEyeX + 2.8, rightEyeY - 4.8, 2.0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Párpado cartoon cerrándose limpiamente dentro del marco de las gafas
-      if (blinkPhase > 0.03) {
-        const drawEyelid = (ex, ey, rx, ry) => {
-          ctx.save();
-          ctx.translate(ex, ey);
-          ctx.rotate(-0.24);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-          ctx.clip();
-
-          // Párpado tono piel cálida descendiendo desde arriba
-          const lidH = ry * 2.15 * blinkPhase;
-          ctx.fillStyle = '#f2b88c';
-          ctx.fillRect(-rx - 2, -ry - 2, rx * 2 + 4, lidH);
-
-          // Línea de pestaña cartoon en el borde inferior del párpado
-          ctx.beginPath();
-          ctx.moveTo(-rx - 1, -ry + lidH - 1);
-          ctx.quadraticCurveTo(0, -ry + lidH + 3.2, rx + 1, -ry + lidH - 1);
-          ctx.lineWidth = 2.6;
-          ctx.strokeStyle = '#1b110d';
-          ctx.stroke();
-          ctx.restore();
-        };
-        drawEyelid(leftEyeX, leftEyeY, 15.5, 18.5);
-        drawEyelid(rightEyeX, rightEyeY, 13.0, 16.5);
-      }
-
-      // Reflejo diagonal neón sutil en el cristal al silbar
-      if (isBoosted) {
-        ctx.save();
-        ctx.globalAlpha = 0.24;
-        ctx.strokeStyle = target.accent;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(leftEyeX - 11, leftEyeY - 9);
-        ctx.lineTo(leftEyeX - 3, leftEyeY - 15);
-        ctx.moveTo(rightEyeX - 9, rightEyeY - 8);
-        ctx.lineTo(rightEyeX - 2, rightEyeY - 13);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      ctx.restore();
-    }
+    puppet(ctx,{
+      t,beat:beatSin*(1+.35*boost),breath,gazeX:xLook,gazeY:yLook,
+      blink:blinkPhase,brow:2.1*spring+.25*boost,
+      tilt:curTilt+.026*beatSin+.02*tap,sway:headShiftX,bob:headShiftY,tap,
+      drag:still?0:clamp(lag*8+.65*Math.cos(beatPhase)+tap),
+      accent:target.accent,sweep:p*2-1,shine:spring,
+      whistle:isBoosted && now>whistleBoostUntil-2590 && now<whistleBoostUntil-1430 ? 1:0
+    });
+    if (!hasDrawn) { fallbackImg.classList.add('is-canvas-ready'); hasDrawn=true; }
 
     // Líneas de acción cómic (≡) animadas apuntando hacia el link activo
     const tickOriginX = 252 + headShiftX * 0.9;
@@ -607,17 +529,19 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
       ctx.restore();
     });
 
+    if (still) return;
+
     // Anillos de aire de silbido saliendo de la boca
     for (let i = airRings.length - 1; i >= 0; i--) {
       const ring = airRings[i];
-      ring.life += 1;
+      ring.life += frames;
       if (ring.life >= ring.maxLife) {
         airRings.splice(i, 1);
         continue;
       }
       const p = ring.life / ring.maxLife;
-      ring.x += ring.vx;
-      ring.y += ring.vy;
+      ring.x += ring.vx*frames;
+      ring.y += ring.vy*frames;
       const radius = ring.r + (ring.maxR - ring.r) * p;
       const alpha = (1 - p) * 0.75;
 
@@ -634,14 +558,14 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
     // Notas musicales flotantes del silbido (♪ ♫ ♬ ♩)
     for (let i = whistleNotes.length - 1; i >= 0; i--) {
       const n = whistleNotes[i];
-      n.life += 1;
+      n.life += frames;
       if (n.life >= n.maxLife) {
         whistleNotes.splice(i, 1);
         continue;
       }
       const p = n.life / n.maxLife;
-      n.x += n.vx;
-      n.y += n.vy + Math.sin(t * 5 + n.phase) * 0.42;
+      n.x += n.vx*frames;
+      n.y += (n.vy + Math.sin(t * 5 + n.phase) * 0.42)*frames;
 
       const fadeIn = Math.min(1, n.life / 10);
       const fadeOut = 1 - Math.pow(p, 1.6);
@@ -652,23 +576,14 @@ export function initStage11CamiloWatcher({ soundEngine } = {}) {
       ctx.globalAlpha = alpha;
       ctx.translate(n.x, n.y);
       ctx.rotate(Math.sin(t * 4 + n.phase) * 0.22);
-      ctx.scale(scale, scale);
-      ctx.font = `900 ${Math.round(n.size)}px "Chakra Petch", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = '#090612';
-      ctx.strokeText(n.glyph, 0, 0);
-
-      ctx.fillStyle = n.color;
-      ctx.fillText(n.glyph, 0, 0);
+      const radius = n.size*scale*20/24;
+      ctx.drawImage(n.sprite,-radius,-radius,radius*2,radius*2);
       ctx.restore();
     }
   }
 
   setGazeTarget('wa', { fromHover: false, burstNotes: false });
-  resumeWatcherLoop();
+  schedule();
 
   return {
     setGazeTarget,

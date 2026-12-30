@@ -618,30 +618,38 @@ openVibeSandboxBtn?.addEventListener("click", async () => {
   }
 });
 
-// Stage 15. Read geometry once per animation frame, only during interaction.
-document.querySelectorAll(".holo-contact-sticker").forEach(sticker => {
-  let frame = 0;
-  let x, y;
+// Only the four contact passes tilt. Cache their bounds on entry and move
+// a prepainted reflection instead of rerasterizing gradients with every event.
+const reduceFoil = matchMedia("(prefers-reduced-motion: reduce)");
+stage11ContactEl?.querySelectorAll(".holo-contact-sticker").forEach(sticker => {
+  let frame = 0, bounds, x, y;
   const reset = () => {
-    cancelAnimationFrame(frame);
+    if(frame) cancelAnimationFrame(frame);
     frame = 0;
-    sticker.style.removeProperty("--holo-x");
-    sticker.style.removeProperty("--holo-y");
+    bounds = null;
+    for(const key of ["--tilt-x","--tilt-y","--shine-x","--shine-y"]) sticker.style.removeProperty(key);
   };
-  sticker.addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const norm = (v, length) => Math.max(-1, Math.min(1, v * 2 / length - 1));
+  const move = e => {
+    if (e.pointerType === "touch" || reduceFoil.matches) return;
     x = e.clientX;
     y = e.clientY;
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      const r = sticker.getBoundingClientRect();
-      sticker.style.setProperty("--holo-x", ((x - r.left) * 100 / r.width).toFixed(1) + "%");
-      sticker.style.setProperty("--holo-y", ((y - r.top) * 100 / r.height).toFixed(1) + "%");
+      bounds ??= sticker.getBoundingClientRect();
+      const u=norm(x-bounds.left,bounds.width), v=norm(y-bounds.top,bounds.height);
+      sticker.style.setProperty("--tilt-x", (-v*10).toFixed(2)+"deg");
+      sticker.style.setProperty("--tilt-y", (u*8).toFixed(2)+"deg");
+      sticker.style.setProperty("--shine-x", (u*33).toFixed(1)+"%");
+      sticker.style.setProperty("--shine-y", (v*16).toFixed(1)+"%");
     });
-  });
+  };
+  sticker.addEventListener("pointerenter", move);
+  sticker.addEventListener("pointermove", move);
   sticker.addEventListener("pointerleave", reset);
   sticker.addEventListener("pointercancel", reset);
+  reduceFoil.addEventListener("change", reset);
 });
 
 // Stage 06: Packaging 3D controls (on-demand PackagingLab)

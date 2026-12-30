@@ -54,6 +54,14 @@ try {
       await p.waitForFunction(()=>window.room?.renderer.info.render.frame>=6 && Object.keys(room.poses).length===5);
       await p.waitForTimeout(2400);
       await snap("");
+      await p.waitForFunction(()=>room.camiloHalo?.material.uniforms.rim.value.image?.width===1120);
+      result.halo=await p.evaluate(()=>{
+        const r=window.room, mesh=r.camiloMesh, halo=r.camiloHalo, mat=halo.material;
+        const atlas=mat.uniforms.rim.value.image;
+        return {atlas:[atlas.width,atlas.height],triangles:halo.geometry.index.count/3,
+          attached:halo.parent===mesh,visible:halo.visible,depthTest:mat.depthTest,depthWrite:mat.depthWrite};
+      });
+      assert.deepEqual(result.halo,{atlas:[1120,320],triangles:2,attached:true,visible:true,depthTest:true,depthWrite:false});
       result.geometry=await p.evaluate(()=>{
         const r=window.room, gl=r.renderer.getContext(), ext=gl.getExtension("WEBGL_debug_renderer_info");
         const info=r.renderer.info.render;
@@ -112,11 +120,13 @@ try {
         const frames=[];
         try{
           r.mode="coding";r.nextBlinkAt=10;r.blinkUntil=0;r.lastFrameSwitch=0;
-          for(const t of [1,1.25,1.51,1.7]){
+          for(const t of [1,1.25,1.51,1.7,2,3.95]){
+            if(t===2)r.mode="gaming";
+            if(t===3.95)r.mode="design";
             if(t===1.51)r.blinkUntil=1.645;
             r.updateCamiloAnimation(t);
             const m=r.camiloMesh,pose=r.poses[r.currentPoseKey];
-            frames.push({key:r.currentPoseKey,rigid:m.scale.toArray().every(v=>v===1),
+            frames.push({key:r.currentPoseKey,tile:r.camiloHalo.material.uniforms.tile.value,rigid:m.scale.toArray().every(v=>v===1),
               match:m.geometry===pose.geo && m.material.uniforms.art.value===pose.texture});
           }
         }finally{
@@ -126,6 +136,9 @@ try {
         return {frames,shared:r.poses.typing1.portrait===r.poses.typingAlt.portrait};
       });
       assert.ok(result.animation.shared && result.animation.frames.every(x=>x.rigid && x.match));
+      const rimOrder=["typing1","typingAlt","typingBlink","gaming","thinking"];
+      for (const f of result.animation.frames) assert.equal(f.tile,rimOrder.indexOf(f.key),"Halo desalineado con la pose");
+      assert.equal(new Set(result.animation.frames.map(f=>f.tile)).size,5);
       assert.equal(result.animation.frames[2].key,"typingBlink");
       assert.notEqual(result.animation.frames[3].key,"typingBlink");
       result.rendersPerSecond=await p.evaluate(async()=>{

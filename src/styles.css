@@ -7004,155 +7004,206 @@ button.game-prompt-pill:active,
   font-size: 10.5px !important;
 }
 
-/* Highlight pulse on the Holographic Sticker Camilo is currently looking at */
-.holo-contact-sticker.holo-sticker--big.is-camilo-gazing {
-  outline: 3px dashed rgba(255, 255, 255, 0.72);
-  outline-offset: 5px;
-}
-
-/* 2x2 Showcase Board of 4 LARGE Interactive Peel-Corner Holographic Social Stickers */
+/* Stage 15 · dimensional vinyl with individual chrome finishes */
+#stage-11-contact .stage11-camilo-rig {filter:none;max-width:100%}
 .stage11-stickers-board {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 28px;
-  padding: 6px;
+  width:100%;
+  display:grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap:26px 28px;
+  padding:6px;
+  container:tickets / inline-size;
 }
-
-.holo-contact-sticker.holo-sticker--big {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 22px 26px 24px 24px;
-  border-radius: 22px 22px 6px 22px;
-  border: 3.5px solid #ffffff;
-  color: #090612;
-  text-decoration: none;
-  transform: rotate(var(--sticker-rot, 0deg));
+#stage-11-contact .holo-sticker--wa {
+  --edge:#168b69; --ink:#052b28; --cast:#40ff99; --paper:#c1ffd6; --flare:#79ff63;
+  --chrome:linear-gradient(119deg,#26ed94 0%,#b4ffc0 20%,#62ffc7 29%,#3bdfb6 35%,#9dffe6 51%,#c5ffbe 61%,#5fffc1 69%,#18c8b9 86%,#82ff72);
+}
+#stage-11-contact .holo-sticker--li {
+  --edge:#1257ae; --ink:#071c49; --cast:#49ceff; --paper:#c7f4ff; --flare:#5bbdff;
+  --chrome:linear-gradient(136deg,#559aff 0%,#98f6ff 18%,#65c3ff 36%,#beefff 58%,#52c1ff 72%,#5695ff 87%,#85f9ff);
+}
+#stage-11-contact .holo-sticker--gh {
+  --edge:#7939a9; --ink:#25103d; --cast:#ce92ff; --paper:#ebdaff; --flare:#da92ff;
+  --chrome:linear-gradient(125deg,#bb79ff,#efafff 21%,#b09bff 43%,#e1c1ff 56%,#b885ff 67%,#9778f9 84%,#faa2ff);
+}
+#stage-11-contact .holo-sticker--ig {
+  --edge:#bd374e; --ink:#3d0d27; --cast:#ff7c80; --paper:#ffebe2; --flare:#ffdf6e;
+  --chrome:linear-gradient(53deg,#ffbc45,#ffda72 17%,#ff9975 34%,#ffa2a4 53%,#ff76a7 71%,#f76096 80%,#ffbe7a);
+}
+#stage-11-contact .holo-contact-sticker {
+  --shine-x:-37%;
+  --shine-y:2%;
+  --plate-edge:linear-gradient(137deg,#fff 2%,#7b7992 15%,#fffbff 29%,#554f74 44%,#ddffff 54%,white 61%,#7c7391 84%,#fffafa 96%);
+  position:relative;
+  display:flex;
+  flex-flow:column;
+  align-items:stretch;
+  justify-content:center;
+  isolation:isolate;
+  gap:clamp(12px,2cqw,17px);
+  padding:16px 24% 19px clamp(14px,2.5cqw,24px);
+  min-height:clamp(138px,18.5cqw,162px);
+  min-width:0;
+  border:2.5px solid transparent;
+  border-radius:28px 28px 9px 28px;
+  color:var(--ink);
+  background:
+    linear-gradient(117deg,transparent 9%,#fffc 12%,#fff2 17%,transparent 20%,#2621501f 38%,#fff3 39%,#ffffff6b 41%,transparent 48%,#fff5 58%,#11003029 66%,#fff6 67%,transparent 73%) padding-box,
+    radial-gradient(ellipse at 65% -5%,#fffe,transparent 40%) padding-box,
+    var(--chrome) padding-box,
+    var(--plate-edge) border-box;
+  transform:rotate(var(--sticker-rot));
+  transform-origin:50% 55%;
   box-shadow:
-    8px 8px 0 var(--sticker-shadow, #a855f7),
-    13px 13px 0 rgba(0, 0, 0, 0.92),
-    inset 0 2px 2px rgba(255, 255, 255, 0.9);
-  transition:
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  overflow: hidden;
+    inset 0 0 0 1px #210d3d54, inset 0 2px 3px #fffc, inset 0 -4px 5px #20103122,
+    1px 1px 0 var(--ink),2px 2px 0 var(--edge),3px 3px 0 var(--cast),4px 4px 0 var(--edge),
+    5px 5px 0 var(--ink),6px 6px 0 var(--edge),7px 7px 0 #100d20,8px 8px 0 #080616,10px 15px 12px #02000b70;
+  transition:transform .26s cubic-bezier(.2,.82,.24,1);
+  text-decoration:none;
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+/* Embossed halftone under the drawings. The moving reflection is a separate layer. */
+#stage-11-contact .holo-contact-sticker::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(var(--ink) 1px,transparent 1.3px) center/5px 5px;
+  mask-image:radial-gradient(ellipse 30% 85% at 100% 76%,black,transparent);
+  opacity:.36;
+  z-index:-1;
+}
+#stage-11-contact .holo-contact-sticker::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  z-index:-1;
+  inset:-24% -13%;
+  background:linear-gradient(115deg,transparent 25%,#252a5829 35%,#ffffff21 39%,#fdfbfdc9 47%,#fff8 49%,#fff2 50%,var(--glint, #fff3) 55%,transparent 67%);
+  transform:translate(var(--shine-x),var(--shine-y));
+  opacity:.4;
+  transition:transform .54s ease-out, opacity .24s;
+}
+#stage-11-contact .is-camilo-gazing {
+  --shine-x:24%;
+  outline:2px solid var(--cast);
+  outline-offset:4px;
+}
+#stage-11-contact .is-camilo-gazing::after { opacity:.88; }
+#stage-11-contact .holo-contact-sticker:focus-visible { outline:3px solid #fff62a;outline-offset:5px; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  #stage-11-contact .holo-contact-sticker:hover {
+    transform:perspective(820px) translateY(-5px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) scale(1.035);
+    transition-duration:.15s;
+    z-index:2;
+  }
+  #stage-11-contact .holo-contact-sticker:hover::after { opacity:1;transition-duration:.16s; }
+  #stage-11-contact .holo-contact-sticker:hover .holo-peel { transform:scale(1.38); }
+}
+#stage-11-contact .holo-contact-sticker:active,
+#stage-11-contact .holo-contact-sticker.is-cartoon-squish {
+  transform:translate(3px,4px) scale(.976) !important;
 }
 
-.holo-sticker--big.holo-sticker--wa {
-  --sticker-shadow: #4ade80;
-  background:
-    radial-gradient(circle at var(--holo-x, 32%) var(--holo-y, 28%), rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.14) 38%, transparent 66%),
-    linear-gradient(125deg, #86efac 0%, #a5f3fc 26%, #fef08a 52%, #6ee7b7 78%, #67e8f9 100%);
+.foil-emblem {
+  position:absolute;
+  width:21%;
+  right:3.5%;
+  top:50%;
+  transform:translateY(-56%) rotate(5deg);
+  pointer-events:none;
+  overflow:visible;
+  filter:drop-shadow(1px 2px 0 var(--ink)) drop-shadow(1px 1px 0 #fffb);
+  transition:transform .24s cubic-bezier(.22,1,.36,1);
 }
-
-.holo-sticker--big.holo-sticker--li {
-  --sticker-shadow: #38bdf8;
-  background:
-    radial-gradient(circle at var(--holo-x, 32%) var(--holo-y, 28%), rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.14) 38%, transparent 66%),
-    linear-gradient(125deg, #93c5fd 0%, #e0f2fe 26%, #c4b5fd 54%, #67e8f9 80%, #bae6fd 100%);
+.foil-silver {fill:var(--paper)}
+.foil-back {fill:var(--flare)}
+@media (prefers-reduced-motion:no-preference) {
+  #stage-11-contact .holo-contact-sticker:is(:hover,:focus-visible) .foil-emblem {
+    transform: translate(2%,-61%) rotate(-5deg) scale(1.1);
+  }
 }
-
-.holo-sticker--big.holo-sticker--gh {
-  --sticker-shadow: #a855f7;
-  background:
-    radial-gradient(circle at var(--holo-x, 32%) var(--holo-y, 28%), rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.14) 38%, transparent 66%),
-    linear-gradient(125deg, #d8b4fe 0%, #e0f2fe 28%, #fbcfe8 56%, #a5f3fc 82%, #c4b5fd 100%);
+#stage-11-contact .holo-peel {
+  width:24px;height:24px;
+  background:linear-gradient(135deg,#474254 0%,#e7f3ff 24%,#fff7fc 42%,#a8bed5 49%,#27203a 50%,#060819 67%);
+  border-radius:5px 0 0 0;
+  box-shadow:-3px -2px 6px #1a103b66;
+  transition:transform .2s ease-out;
+  transform-origin:bottom right;
+  z-index:1;
 }
-
-.holo-sticker--big.holo-sticker--ig {
-  --sticker-shadow: #ff4d6d;
-  background:
-    radial-gradient(circle at var(--holo-x, 32%) var(--holo-y, 28%), rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.14) 38%, transparent 66%),
-    linear-gradient(125deg, #fda4af 0%, #fde68a 28%, #f9a8d4 56%, #bae6fd 82%, #fed7aa 100%);
-}
-
-.holo-contact-sticker.holo-sticker--big:hover {
-  transform: rotate(0deg) translate(-5px, -6px) scale(1.035);
-  box-shadow:
-    12px 12px 0 var(--sticker-shadow, #a855f7),
-    18px 18px 0 rgba(0, 0, 0, 0.94),
-    0 0 32px rgba(255, 255, 255, 0.25);
-}
-
-.holo-contact-sticker.holo-sticker--big:active,
-.holo-contact-sticker.holo-sticker--big.is-cartoon-squish {
-  transform: rotate(0deg) translate(4px, 4px) scale(0.97) !important;
-  box-shadow: 2px 2px 0 var(--sticker-shadow, #a855f7) !important;
-}
-
 .holo-sticker-badge {
-  align-self: flex-start;
-  padding: 3px 10px;
-  background: #090612;
-  color: #ffffff;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  border: 2px solid #ffffff;
-  transform: skewX(-10deg);
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+  font:900 clamp(9px,1.3cqw,12px)/1.3 var(--font-mono);
+  letter-spacing:.06em;
+  align-self:flex-start;
+  padding:3px 10px;
+  transform:skewX(-10deg);
+  color:white;
+  background:var(--ink);
+  box-shadow:2px 2px 0 #ffffffbd;
 }
-
-.holo-sticker-main {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+.holo-sticker-badge::after {
+  content:"";
+  position:absolute;
+  left:calc(100% + 5px);
+  top:0;
+  height:100%;
+  width:5px;
+  background:var(--ink);
+  box-shadow:8px 0 var(--ink),15px 0 0 -1px var(--ink);
 }
-
-.holo-sticker--big .holo-svg-icon {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  color: #090612;
-  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.72));
-}
-
-.holo-sticker-text {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
+.holo-sticker-main { display:flex;align-items:center;gap:clamp(8px,1.4cqw,14px);min-width:0; }
+#stage-11-contact .holo-svg-icon {width:clamp(29px,5cqw,44px);height:auto;color:inherit;filter:drop-shadow(0 1px 0 #fff9)}
+.holo-sticker-text {display:flex;flex-direction:column;gap:5px;min-width:0}
 .holo-sticker--big .holo-label {
-  font-family: var(--font-display);
-  font-size: clamp(22px, 2.2vw, 30px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  color: #090612;
+  font:italic 1000 clamp(19px,3.55cqw,34px)/1 "Arial Black",Arial,sans-serif;
+  letter-spacing:-.05em;
+  transform:scaleX(1.05);
+  transform-origin:left;
+  text-shadow:0 1px #fff9;
 }
-
 .holo-handle {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: rgba(9, 6, 18, 0.78);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font:800 clamp(9px,1.22cqw,11px)/1.22 var(--font-mono);
+  letter-spacing:-.025em;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+@container tickets (max-width:705px) {
+  #stage-11-contact .holo-contact-sticker { min-height:128px;gap:11px;padding:14px 24% 16px 13px;border-radius:19px 19px 7px 19px; }
+  #stage-11-contact .holo-peel {width:18px;height:18px;}
+  .holo-sticker--big .holo-label {font-size:clamp(21px,3.6cqw,25px);}
+  .holo-handle {font-size:10px;}
+}
+@container tickets (min-width:450px) and (max-width:580px) {
+  .holo-sticker--big .holo-label {font-size:17px;transform:none;}
+  .holo-handle {font-size:9px;}
+  #stage-11-contact .holo-svg-icon {width:24px;}
+  .holo-sticker-badge {font-size:8px;}
+  .holo-sticker-badge::after {display:none;}
+}
+@media(max-width:980px) {
+  #stage-11-contact .stage11-main-stage .stage11-stickers-board {gap:21px 18px !important;}
+  #stage-11-contact .holo-contact-sticker {transform:rotate(calc(var(--sticker-rot) * .46));}
+}
+@media(max-width:740px) and (orientation:landscape){
+  html.is-mobile-landscape #stage-11-contact .stage11-main-stage .stage11-stickers-board {grid-template-columns:minmax(0,1fr) !important;}
+}
+@media (prefers-reduced-motion:reduce){
+  #stage-11-contact .holo-contact-sticker,
+  #stage-11-contact .stage11-camilo-rig {transform:none !important;transition:none !important;}
+  #stage-11-contact .holo-contact-sticker::after { transform:translateX(-12%);transition:none; }
 }
 
-/* Signature Dynamic Curled Peel-Back Corner on Big Stickers */
-.holo-sticker--big .holo-peel {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 34px;
-  height: 34px;
-  background: linear-gradient(315deg, #090612 46%, #ffffff 48%, #d4d4d8 64%, #ffffff 100%);
-  box-shadow: -4px -4px 10px rgba(0, 0, 0, 0.34);
-  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), height 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+/* Keep the character and the four links within reach on a phone. */
+@media (max-width: 600px) and (orientation: portrait) {
+  #stage-11-contact .stage11-main-stage .stage11-stickers-board {row-gap:17px !important;}
+  #stage-11-contact .holo-contact-sticker {padding-block:10px;gap:8px;}
+  #stage-11-contact .stage11-camilo-rig {height:clamp(224px,29.5svh,286px);}
 }
-
-.holo-sticker--big:hover .holo-peel {
-  width: 46px;
-  height: 46px;
+@media (max-width: 980px) and (orientation:landscape) and (max-height:520px) {
+  #stage-11-contact .stage11-camilo-rig {height:clamp(185px,57svh,264px);}
+  #stage-11-contact .stage11-main-stage .stage11-stickers-board {gap:16px !important;}
 }
 
 .stage11-footer-nav {

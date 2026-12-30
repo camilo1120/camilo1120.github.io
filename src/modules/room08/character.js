@@ -25,6 +25,42 @@ function cutout(image,key){
   return geo;
 }
 
+// One shared atlas holds the soft, precomputed silhouette for each pose.
+const HALO_WIDTH=2.5, HALO_HEIGHT=4.14;
+const HALO_KEYS=["typing1","typingAlt","typingBlink","gaming","thinking"];
+
+function makeHaloMaterial(room,texture){
+  return new T.ShaderMaterial({
+    uniforms:{rim:{value:texture},tile:{value:0},
+      monitor:{value:room.mats.neonCyan.emissive},edge:{value:room.mats.neonPurple.emissive}},
+    transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+    blending:T.AdditiveBlending,toneMapped:false,
+    vertexShader:`
+      varying vec2 st;
+      varying vec2 local;
+      void main(){
+        st=uv;
+        local=position.xy;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      uniform sampler2D rim;
+      uniform float tile;
+      uniform vec3 monitor,edge;
+      varying vec2 st,local;
+      void main(){
+        float mask=texture2D(rim,vec2((st.x+tile)/5.,st.y)).r;
+        vec3 cyan=mix(vec3(.008,.53,1.),monitor,.15);
+        vec3 violet=mix(vec3(.28,.025,.94),edge,.18);
+        vec3 warm=vec3(1.,.22,.045);
+        vec3 tint=mix(violet,cyan,smoothstep(-1.15,.9,local.x));
+        tint=mix(tint,warm,.21*(1.-smoothstep(-1.2,-.65,local.x)));
+        gl_FragColor=vec4(tint,mask*.53);
+        #include <colorspace_fragment>
+      }`
+  });
+}
+
 export function buildCharacter(room){
   const material=new T.ShaderMaterial({
     uniforms:{
@@ -72,6 +108,17 @@ export function buildCharacter(room){
       }`
   });
   const mesh=room.camiloMesh=new T.Mesh(new T.BufferGeometry(),material);
+  const rim=new T.TextureLoader().load("/assets/lofi-camilo/rim.webp");
+  rim.colorSpace=T.NoColorSpace;
+  rim.minFilter=T.LinearFilter;
+  rim.magFilter=T.LinearFilter;
+  rim.generateMipmaps=false;
+  const halo=new T.Mesh(new T.PlaneGeometry(HALO_WIDTH,HALO_HEIGHT),makeHaloMaterial(room,rim));
+  halo.position.z=FRONT-.012;
+  halo.raycast=()=>{};
+  halo.renderOrder=3;
+  mesh.add(halo);
+  room.camiloHalo=halo;
   mesh.visible=false;
   room.camiloBasePos=new T.Vector3(2.64,1.83,.255);
   mesh.position.copy(room.camiloBasePos);
@@ -98,6 +145,7 @@ export function poseCharacter(room,key,t){
   const mesh=room.camiloMesh,u=mesh.material.uniforms;
   if(mesh.geometry!==pose.geo){
     mesh.geometry=pose.geo;
+    room.camiloHalo.material.uniforms.tile.value=HALO_KEYS.indexOf(key in room.poses?key:"typing1");
     u.art.value=pose.texture;
     u.portrait.value=pose.portrait;
     mesh.visible=true;
